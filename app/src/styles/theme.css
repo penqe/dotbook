@@ -1436,9 +1436,9 @@ dialog.acquire-dialog::backdrop {
   }
 
   .bitmap-screen {
-    width: 100%;
-    height: auto;
-    max-height: 24dvh;
+    height: min(24dvh, 224px, calc((100vw - 84px) * 128 / 224));
+    width: auto;
+    max-width: 100%;
     aspect-ratio: 224 / 128;
   }
 
