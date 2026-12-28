@@ -7,8 +7,8 @@ interface KentenTextProps {
 }
 
 /**
- * Renders inline collectible entities with the "Hotaru-ten" (8-bit blinking firefly dots)
- * style when undiscovered, settling into a calm vermilion seal (shuin) once collected.
+ * Renders inline collectible LORE tokens using pure `display: inline` flow
+ * so multi-character phrases wrap naturally across vertical-rl lines without splitting columns.
  */
 export function KentenText({
   tokens,
@@ -26,16 +26,15 @@ export function KentenText({
           <button
             key={`${token.entityId}-${index}`}
             type="button"
-            className={`hotaru-btn${isCollected ? " collected" : ""}`}
+            className={`lore-inline${isCollected ? " collected" : ""}`}
             onClick={() => onSelectEntity(token.entityId, token.surface)}
             title={
               isCollected
-                ? `${token.surface}（採集済み・カードを見る）`
-                : `${token.surface}（なにかが光っている…タップして採集！）`
+                ? `${token.surface}（採集済み・LOREを見る）`
+                : `${token.surface}（タップしてLOREを採集）`
             }
           >
-            <span className="hotaru-label">{token.surface}</span>
-            <span className="hotaru-mark" aria-hidden="true" />
+            {token.surface}
           </button>
         );
       })}

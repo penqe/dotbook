@@ -323,13 +323,23 @@ button:focus-visible {
   gap: 4px;
 }
 
+@keyframes slot-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.28;
+  }
+}
+
 .side-slot {
   width: 10px;
   height: 10px;
   border: 1.5px solid #f6c953;
   border-radius: 1px;
   background: rgba(246, 201, 83, 0.2);
-  animation: hotaru-blink 1.2s steps(2, end) infinite;
+  animation: slot-blink 1.2s steps(2, end) infinite;
 }
 
 .side-slot.done {
@@ -428,13 +438,11 @@ button:focus-visible {
 }
 
 .reader-body {
-  padding: 10px 12px 12px;
+  padding: 0;
 }
 
 /* Stacked Parallel Vertical-RL Stage: Top = Modern, Bottom = Original Kojiki */
 .parallel-stage {
-  border: 2px solid var(--border-pixel);
-  border-radius: var(--radius-sm);
   overflow: hidden;
   background: #fbf8ef;
 }
@@ -444,9 +452,9 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   background: var(--bg-panel);
-  border-bottom: 1.5px solid rgba(35, 33, 30, 0.25);
+  border-bottom: 1px solid rgba(35, 33, 30, 0.22);
 }
 
 .tier-bar-original {
@@ -458,7 +466,6 @@ button:focus-visible {
   font-family: var(--font-pixel);
   font-size: 0.72rem;
   padding: 1px 6px;
-  border-radius: 2px;
   background: var(--bg-rpg);
   color: var(--ink-rpg);
 }
@@ -469,24 +476,22 @@ button:focus-visible {
 
 .tier-hint {
   font-family: var(--font-pixel);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--accent-vermilion);
 }
 
 .mode-switch {
   display: inline-flex;
   border: 1.5px solid var(--border-pixel);
-  border-radius: 3px;
-  overflow: hidden;
   background: var(--bg-card);
 }
 
 .mode-btn {
   border: none;
   background: transparent;
-  padding: 1px 8px;
+  padding: 2px 9px;
   font-family: var(--font-pixel);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   color: var(--ink-muted);
 }
 
@@ -501,31 +506,31 @@ button:focus-visible {
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 10px 12px;
+  padding: 12px 14px;
   background:
     repeating-linear-gradient(
       to left,
       transparent 0,
-      transparent 33px,
-      rgba(35, 33, 30, 0.055) 33px,
-      rgba(35, 33, 30, 0.055) 34px
+      transparent 39px,
+      rgba(35, 33, 30, 0.05) 39px,
+      rgba(35, 33, 30, 0.05) 40px
     ),
     #fbf8ef;
 }
 
 .tier-modern {
-  height: 186px;
+  height: 224px;
 }
 
 .tier-original {
-  height: 150px;
+  height: 184px;
   background:
     repeating-linear-gradient(
       to left,
       transparent 0,
-      transparent 33px,
-      rgba(35, 33, 30, 0.06) 33px,
-      rgba(35, 33, 30, 0.06) 34px
+      transparent 39px,
+      rgba(35, 33, 30, 0.055) 39px,
+      rgba(35, 33, 30, 0.055) 40px
     ),
     #f4eee0;
 }
@@ -533,101 +538,94 @@ button:focus-visible {
 .vertical-prose {
   margin: 0;
   white-space: pre-line;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
 }
 
 .prose-modern {
-  font-size: 0.98rem;
-  line-height: 2.05;
+  font-size: 1.12rem;
+  line-height: 2.15;
 }
 
 .prose-original {
   font-family: var(--font-classic);
-  font-size: 0.94rem;
-  line-height: 2;
-  color: #2b2620;
+  font-size: 1.18rem;
+  line-height: 2.1;
+  color: #231f1a;
 }
 
 .prose-reading {
   font-family: var(--font-classic);
-  font-size: 0.86rem;
-  line-height: 1.95;
-  color: #3f3932;
+  font-size: 1.06rem;
+  line-height: 2.05;
+  color: #35302a;
 }
 
-/* Hotaru-ten (8-bit blinking firefly dots) -> Shuin (vermilion seal) */
-@keyframes hotaru-blink {
+/* Pure inline LORE trigger: wraps naturally across vertical-rl lines without breaking columns */
+@keyframes lore-glint {
   0%,
   100% {
-    opacity: 1;
-    transform: translateX(0);
+    text-emphasis-color: #c94a38;
+    -webkit-text-emphasis-color: #c94a38;
+    background-color: rgba(246, 201, 83, 0.24);
   }
   50% {
-    opacity: 0.25;
-    transform: translateX(1px);
+    text-emphasis-color: #e6a817;
+    -webkit-text-emphasis-color: #e6a817;
+    background-color: rgba(246, 201, 83, 0.08);
   }
 }
 
-.hotaru-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 3px 2px 1px;
-  margin: 1px 0;
+.lore-inline {
+  display: inline;
+  padding: 1px 0;
+  margin: 0;
   border: none;
-  border-radius: 3px;
-  background-color: rgba(246, 201, 83, 0.2);
-  background-image: radial-gradient(rgba(201, 74, 56, 0.26) 1px, transparent 1px);
-  background-size: 4px 4px;
+  background-color: rgba(246, 201, 83, 0.22);
   color: var(--ink);
   font: inherit;
   font-weight: 700;
-  transition: background-color 140ms ease;
+  text-align: inherit;
+  text-emphasis-style: filled dot;
+  -webkit-text-emphasis-style: filled dot;
+  text-emphasis-position: over right;
+  -webkit-text-emphasis-position: over right;
+  text-emphasis-color: #c94a38;
+  -webkit-text-emphasis-color: #c94a38;
+  animation: lore-glint 1.4s steps(2, end) infinite;
 }
 
-.hotaru-btn:hover {
+.lore-inline:hover {
   background-color: rgba(246, 201, 83, 0.42);
 }
 
-.hotaru-mark {
-  position: absolute;
-  inset-inline: 3px;
-  inset-block-start: -7px;
-  block-size: 4px;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    #d97706 0 3px,
-    transparent 3px 9px
-  );
-  animation: hotaru-blink 1.1s steps(2, end) infinite;
-  pointer-events: none;
+.lore-inline.collected {
+  animation: none;
+  background-color: transparent;
+  font-weight: 500;
+  text-emphasis-style: none;
+  -webkit-text-emphasis-style: none;
+  border-right: 1.5px solid rgba(47, 125, 87, 0.55);
+  padding-right: 1px;
 }
 
-.hotaru-btn.collected {
-  background-color: rgba(47, 125, 87, 0.12);
-  background-image: none;
-}
-
-.hotaru-btn.collected:hover {
-  background-color: rgba(47, 125, 87, 0.22);
-}
-
-/* Vermilion seal (shuin) stamp at the tail of collected words */
-.hotaru-btn.collected .hotaru-mark {
-  position: static;
+.lore-inline.collected::after {
+  content: "";
   display: inline-block;
-  inline-size: 9px;
-  block-size: 9px;
-  margin-inline-start: 3px;
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-start: 2px;
+  vertical-align: middle;
   background: var(--accent-vermilion);
   border: 1px solid #7f1d1d;
-  border-radius: 1px;
-  animation: none;
-  box-shadow: inset 0 0 0 1.5px #fbf8ef;
+  box-shadow: inset 0 0 0 1px #fbf8ef;
+}
+
+.lore-inline.collected:hover {
+  background-color: rgba(47, 125, 87, 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hotaru-mark {
+  .lore-inline {
     animation: none;
   }
 }
@@ -1157,16 +1155,19 @@ dialog.acquire-dialog::backdrop {
   }
 
   .workspace {
-    padding: 8px 8px calc(68px + var(--safe-bottom));
-    gap: 10px;
+    padding: 0 0 calc(60px + var(--safe-bottom));
+    gap: 0;
   }
 
   .pixel-box {
-    box-shadow: var(--shadow-pixel-sm);
+    border-inline: none;
+    border-top: none;
+    outline: none;
+    box-shadow: none;
   }
 
   .scene-header {
-    padding: 8px 10px;
+    padding: 6px 10px;
     gap: 6px;
     flex-wrap: wrap;
   }
@@ -1177,16 +1178,16 @@ dialog.acquire-dialog::backdrop {
   }
 
   .scene-title {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     line-height: 1.3;
   }
 
   .bitmap-console {
-    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    grid-template-columns: 42px minmax(0, 1fr) 42px;
   }
 
   .bitmap-screen {
-    height: 132px;
+    height: 140px;
   }
 
   .side-slot {
@@ -1199,50 +1200,50 @@ dialog.acquire-dialog::backdrop {
   }
 
   .scene-caption {
-    padding: 5px 9px;
-    font-size: 0.72rem;
+    padding: 5px 10px;
+    font-size: 0.74rem;
     line-height: 1.35;
   }
 
   .reader-body {
-    padding: 8px 8px 10px;
+    padding: 0;
   }
 
   .tier-bar {
-    padding: 3px 8px;
+    padding: 4px 10px;
   }
 
   .tier-badge,
   .tier-hint,
   .mode-btn {
-    font-size: 0.66rem;
+    font-size: 0.7rem;
   }
 
   .vertical-tier {
-    padding: 8px 9px;
+    padding: 10px 12px;
   }
 
   .tier-modern {
-    height: 152px;
+    height: 204px;
   }
 
   .tier-original {
-    height: 124px;
+    height: 172px;
   }
 
   .prose-modern {
-    font-size: 0.92rem;
-    line-height: 1.94;
+    font-size: 1.12rem;
+    line-height: 2.08;
   }
 
   .prose-original {
-    font-size: 0.88rem;
-    line-height: 1.9;
+    font-size: 1.18rem;
+    line-height: 2.04;
   }
 
   .prose-reading {
-    font-size: 0.8rem;
-    line-height: 1.85;
+    font-size: 1.04rem;
+    line-height: 1.98;
   }
 
   .note-item {
