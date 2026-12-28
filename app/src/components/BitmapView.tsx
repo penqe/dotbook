@@ -9,28 +9,31 @@ import { PixelIcon } from "./PixelIcon";
 interface BitmapViewProps {
   choreography: string;
   alt: string;
-  caption: string;
+  title: string;
   sceneOrder: number;
   totalScenes: number;
   sceneEntityIds: string[];
   collectedIds: Set<string>;
+  onOpenMenu?: () => void;
 }
 
 /**
  * bitmap-view console:
  * - Center: 224x128 (28x16 tiles of 8x8px), strict 512-color (RGB 8-step),
  *   16x24px top-down RPG puppetry highlight playback ("Illusion City" style)
+ *   with jagged bitmap-font stage title overlaid inside the viewport
  * - Left bezel: per-scene LORE collection gauge slots
- * - Right bezel: scene counter, play/pause toggle & 512C lamp
+ * - Right bezel: scene counter (tappable for scene menu), play/pause toggle & 512C lamp
  */
 export function BitmapView({
   choreography,
   alt,
-  caption,
+  title,
   sceneOrder,
   totalScenes,
   sceneEntityIds,
   collectedIds,
+  onOpenMenu,
 }: BitmapViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(true);
@@ -104,15 +107,25 @@ export function BitmapView({
             role="img"
             aria-label={alt}
           />
+          <figcaption className="bitmap-stage-title">
+            <span className="bitmap-stage-title-text">{title}</span>
+          </figcaption>
         </div>
 
         {/* Right 8-bit gauge panel: scene counter, play/pause & 512C lamp */}
         <div className="bitmap-side bitmap-side-right">
           <span className="side-label">CH.1</span>
-          <span className="side-scene-num">
-            {String(sceneOrder).padStart(2, "0")}
-            <small>/{String(totalScenes).padStart(2, "0")}</small>
-          </span>
+          <button
+            type="button"
+            className="side-scene-btn"
+            aria-label={`場面 ${sceneOrder} / ${totalScenes}（タップで場面選択）`}
+            onClick={onOpenMenu}
+          >
+            <span className="side-scene-num">
+              {String(sceneOrder).padStart(2, "0")}
+              <small>/{String(totalScenes).padStart(2, "0")}</small>
+            </span>
+          </button>
           <button
             type="button"
             className="side-play-btn"
@@ -127,11 +140,6 @@ export function BitmapView({
           </span>
         </div>
       </div>
-
-      <figcaption className="scene-caption">
-        <PixelIcon name="play" size={12} />
-        <span>{caption}</span>
-      </figcaption>
     </figure>
   );
 }

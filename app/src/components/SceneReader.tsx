@@ -1,34 +1,41 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { CompiledChapter, CompiledScene } from "@dotbook/core";
 import { BitmapView } from "./BitmapView";
 import { KentenText } from "./KentenText";
 import { PixelIcon } from "./PixelIcon";
+import type { OriginalDisplayMode } from "./MenuModal";
 
 interface SceneReaderProps {
   chapter: CompiledChapter;
   sceneIndex: number;
-  maxSceneIndex: number;
   collectedIds: Set<string>;
+  originalMode: OriginalDisplayMode;
   onSelectScene: (index: number) => void;
   onSelectEntity: (entityId: string, surface: string) => void;
+  onOpenMenu: () => void;
+  onOpenDex: () => void;
 }
 
 export function SceneReader({
   chapter,
   sceneIndex,
-  maxSceneIndex,
   collectedIds,
+  originalMode,
   onSelectScene,
   onSelectEntity,
+  onOpenMenu,
+  onOpenDex,
 }: SceneReaderProps) {
-  const [originalMode, setOriginalMode] = useState<"kanbun" | "reading">(
-    "kanbun",
-  );
   const modernScrollRef = useRef<HTMLDivElement>(null);
   const originalScrollRef = useRef<HTMLDivElement>(null);
   const syncingSourceRef = useRef<"modern" | "original" | null>(null);
   const rafUnlockRef = useRef<number>(0);
   const scene: CompiledScene = chapter.scenes[sceneIndex];
+  const prevScene = sceneIndex > 0 ? chapter.scenes[sceneIndex - 1] : null;
+  const nextScene =
+    sceneIndex < chapter.scenes.length - 1
+      ? chapter.scenes[sceneIndex + 1]
+      : null;
 
   const syncScroll = (source: "modern" | "original") => {
     if (syncingSourceRef.current && syncingSourceRef.current !== source) {
@@ -44,7 +51,10 @@ export function SceneReader({
     const toMax = toEl.scrollWidth - toEl.clientWidth;
     if (fromMax <= 0 || toMax <= 0) return;
 
-    const ratio = Math.min(1, Math.max(0, Math.abs(fromEl.scrollLeft) / fromMax));
+    const ratio = Math.min(
+      1,
+      Math.max(0, Math.abs(fromEl.scrollLeft) / fromMax),
+    );
     syncingSourceRef.current = source;
     toEl.scrollLeft = -(ratio * toMax);
 
@@ -73,11 +83,12 @@ export function SceneReader({
       <BitmapView
         choreography={scene.art.choreography ?? `kuniumi-0${scene.order}`}
         alt={scene.art.alt}
-        caption={`${scene.title} — ${scene.art.caption}`}
+        title={scene.title}
         sceneOrder={scene.order}
         totalScenes={chapter.scenes.length}
         sceneEntityIds={scene.entityIds}
         collectedIds={collectedIds}
+        onOpenMenu={onOpenMenu}
       />
 
       <div className="reader-body">
@@ -89,6 +100,18 @@ export function SceneReader({
             aria-label="現代文（縦組み）"
             onScroll={() => syncScroll("modern")}
           >
+            {prevScene && (
+              <button
+                type="button"
+                className="scroll-edge-nav prev"
+                aria-label={`まえの場面へ: ${prevScene.title}`}
+                onClick={() => onSelectScene(sceneIndex - 1)}
+              >
+                <PixelIcon name="arrow_right" size={12} />
+                <span className="scroll-edge-label">まえの場面</span>
+              </button>
+            )}
+
             <p className="vertical-prose prose-modern">
               <KentenText
                 tokens={scene.modernTokens}
@@ -96,38 +119,39 @@ export function SceneReader({
                 onSelectEntity={onSelectEntity}
               />
             </p>
-          </div>
 
-          <div className="tier-bar tier-bar-original">
-            <span className="tier-badge original">古事記</span>
-            {scene.original_reading && (
-              <div className="mode-switch" role="group" aria-label="原文表示切替">
-                <button
-                  type="button"
-                  className="mode-btn"
-                  aria-pressed={originalMode === "kanbun"}
-                  onClick={() => setOriginalMode("kanbun")}
-                >
-                  原文
-                </button>
-                <button
-                  type="button"
-                  className="mode-btn"
-                  aria-pressed={originalMode === "reading"}
-                  onClick={() => setOriginalMode("reading")}
-                >
-                  書き下し
-                </button>
-              </div>
+            {nextScene ? (
+              <button
+                type="button"
+                className="scroll-edge-nav next"
+                aria-label={`つぎの場面へ: ${nextScene.title}`}
+                onClick={() => onSelectScene(sceneIndex + 1)}
+              >
+                <span className="scroll-edge-label">つぎの場面へ</span>
+                <span className="scroll-edge-sub">{nextScene.title}</span>
+                <PixelIcon name="arrow_left" size={12} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="scroll-edge-nav next is-finish"
+                aria-label="第1章おわり・ずかんを見る"
+                onClick={onOpenDex}
+              >
+                <span className="scroll-edge-label">第1章おわり</span>
+                <span className="scroll-edge-sub">ずかんを見る</span>
+                <PixelIcon name="nav_dex" size={14} />
+              </button>
             )}
           </div>
+
           <div
             ref={originalScrollRef}
             className="vertical-tier tier-original"
             aria-label="古事記 原文（縦組み）"
             onScroll={() => syncScroll("original")}
           >
-            {originalMode === "kanbun" ? (
+            {originalMode === "kanbun" || !scene.original_reading ? (
               <p className="vertical-prose prose-original">
                 <KentenText
                   tokens={scene.originalTokens}
@@ -143,47 +167,6 @@ export function SceneReader({
           </div>
         </div>
       </div>
-
-      <footer className="scene-footer">
-        <button
-          type="button"
-          className={`nav-btn${sceneIndex < chapter.scenes.length - 1 ? " primary" : ""}`}
-          disabled={sceneIndex === chapter.scenes.length - 1}
-          onClick={() => onSelectScene(sceneIndex + 1)}
-        >
-          <PixelIcon name="arrow_left" size={14} />
-          <span>つぎへ</span>
-        </button>
-
-        <div className="scene-dots" aria-label="シーン移動（右から左へ進みます）">
-          {chapter.scenes.map((s, idx) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`scene-dot${
-                idx === sceneIndex
-                  ? " active"
-                  : idx <= maxSceneIndex
-                    ? " visited"
-                    : ""
-              }`}
-              aria-label={`シーン${s.order}: ${s.title}`}
-              aria-current={idx === sceneIndex ? "step" : undefined}
-              onClick={() => onSelectScene(idx)}
-            />
-          ))}
-        </div>
-
-        <button
-          type="button"
-          className="nav-btn"
-          disabled={sceneIndex === 0}
-          onClick={() => onSelectScene(sceneIndex - 1)}
-        >
-          <span>まえへ</span>
-          <PixelIcon name="arrow_right" size={14} />
-        </button>
-      </footer>
     </article>
   );
 }

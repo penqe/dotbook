@@ -491,6 +491,20 @@ const SPRITES: Record<string, string[]> = {
     "............",
     "............",
   ],
+  menu: [
+    "....kkkk....",
+    "....kmmk....",
+    ".kk.kmmk.kk.",
+    ".kmmkmmkmmk.",
+    "..kmmmmmmk..",
+    "kkmmkcckmmkk",
+    "kkmmkcckmmkk",
+    "..kmmmmmmk..",
+    ".kmmkmmkmmk.",
+    ".kk.kmmk.kk.",
+    "....kmmk....",
+    "....kkkk....",
+  ],
 };
 
 interface PixelIconProps {

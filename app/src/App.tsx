@@ -8,6 +8,7 @@ import {
   type CollectionTab,
 } from "./components/CollectionPanel";
 import { AcquireModal } from "./components/AcquireModal";
+import { MenuModal, type OriginalDisplayMode } from "./components/MenuModal";
 import { PixelIcon } from "./components/PixelIcon";
 
 const STORAGE_KEY = "dotbook:kojiki:01:progress:v1";
@@ -50,6 +51,9 @@ export function App() {
   const [progress, setProgress] = useState<ReadingProgress>(loadProgress);
   const [collectionTab, setCollectionTab] = useState<CollectionTab>("dex");
   const [mobilePane, setMobilePane] = useState<MobilePane>("reader");
+  const [originalMode, setOriginalMode] =
+    useState<OriginalDisplayMode>("kanbun");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [modalState, setModalState] = useState<{
     entityId: string;
     isNew: boolean;
@@ -149,8 +153,13 @@ export function App() {
                 />
               </span>
             </div>
-            <button type="button" className="reset-btn" onClick={handleReset}>
-              はじめから
+            <button
+              type="button"
+              className="menu-btn"
+              aria-label="メニュー・設定"
+              onClick={() => setMenuOpen(true)}
+            >
+              <PixelIcon name="menu" size={14} />
             </button>
           </div>
         </div>
@@ -161,10 +170,15 @@ export function App() {
           <SceneReader
             chapter={chapter}
             sceneIndex={sceneIndex}
-            maxSceneIndex={progress.maxSceneIndex}
             collectedIds={collectedSet}
+            originalMode={originalMode}
             onSelectScene={handleSelectScene}
             onSelectEntity={handleCollectFromText}
+            onOpenMenu={() => setMenuOpen(true)}
+            onOpenDex={() => {
+              setCollectionTab("dex");
+              setMobilePane("dex");
+            }}
           />
         </div>
 
@@ -235,6 +249,18 @@ export function App() {
         resolved={resolvedModalEntity}
         isNewDiscovery={modalState?.isNew ?? false}
         onClose={() => setModalState(null)}
+      />
+
+      <MenuModal
+        open={menuOpen}
+        chapter={chapter}
+        sceneIndex={sceneIndex}
+        maxSceneIndex={progress.maxSceneIndex}
+        originalMode={originalMode}
+        onChangeOriginalMode={setOriginalMode}
+        onSelectScene={handleSelectScene}
+        onReset={handleReset}
+        onClose={() => setMenuOpen(false)}
       />
     </div>
   );

@@ -156,7 +156,8 @@ button:focus-visible {
   transition: width 220ms steps(6, end);
 }
 
-.reset-btn {
+.reset-btn,
+.menu-btn {
   background: var(--bg-card);
   border: 2px solid var(--border-pixel);
   border-radius: 0;
@@ -166,11 +167,19 @@ button:focus-visible {
   box-shadow: var(--shadow-pixel-sm);
 }
 
-.reset-btn:hover {
+.menu-btn {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px 6px;
+}
+
+.reset-btn:hover,
+.menu-btn:hover {
   background: var(--bg-panel);
 }
 
 .reset-btn:active,
+.menu-btn:active,
 .nav-btn:active:not(:disabled) {
   transform: translate(2px, 2px);
   box-shadow: none;
@@ -358,11 +367,25 @@ button:focus-visible {
   color: #9ae6b4;
 }
 
+.side-scene-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 2px 3px;
+  color: inherit;
+  line-height: 1;
+}
+
+.side-scene-btn:hover {
+  border-color: rgba(246, 201, 83, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .side-scene-num {
   font-size: 0.92rem;
   color: #fbf8ef;
   line-height: 1.1;
   text-align: center;
+  display: block;
 }
 
 .side-scene-num small {
@@ -423,18 +446,31 @@ button:focus-visible {
   image-rendering: crisp-edges;
 }
 
-.scene-caption {
+/* Jagged 8-bit bitmap-font scene title overlaid inside bitmap-screen */
+.bitmap-stage-title {
+  position: absolute;
+  inset: auto 0 0 0;
   margin: 0;
-  padding: 6px 12px;
-  background: var(--bg-rpg);
-  color: var(--ink-rpg);
+  padding: 3px 6px 2px;
+  background: rgba(16, 19, 27, 0.78);
+  border-top: 1px solid rgba(251, 248, 239, 0.28);
+  pointer-events: none;
+  text-align: center;
+}
+
+.bitmap-stage-title-text {
+  display: block;
   font-family: var(--font-pixel);
-  font-size: 0.8rem;
-  letter-spacing: 0.03em;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  border-top: 1.5px solid #2c3549;
+  font-size: 13px;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  color: #fbf8ef;
+  text-shadow: 1px 1px 0 #000000;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .reader-body {
@@ -445,59 +481,6 @@ button:focus-visible {
 .parallel-stage {
   overflow: hidden;
   background: #fbf8ef;
-}
-
-.tier-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 12px;
-  background: var(--bg-panel);
-  border-bottom: 1px solid rgba(35, 33, 30, 0.22);
-}
-
-.tier-bar-original {
-  border-top: 2px solid var(--border-pixel);
-  background: #eae2cf;
-}
-
-.tier-badge {
-  font-family: var(--font-pixel);
-  font-size: 0.72rem;
-  padding: 1px 6px;
-  background: var(--bg-rpg);
-  color: var(--ink-rpg);
-}
-
-.tier-badge.original {
-  background: #4a3f35;
-}
-
-.tier-hint {
-  font-family: var(--font-pixel);
-  font-size: 0.72rem;
-  color: var(--accent-vermilion);
-}
-
-.mode-switch {
-  display: inline-flex;
-  border: 1.5px solid var(--border-pixel);
-  background: var(--bg-card);
-}
-
-.mode-btn {
-  border: none;
-  background: transparent;
-  padding: 2px 9px;
-  font-family: var(--font-pixel);
-  font-size: 0.72rem;
-  color: var(--ink-muted);
-}
-
-.mode-btn[aria-pressed="true"] {
-  background: var(--bg-rpg);
-  color: var(--ink-rpg);
 }
 
 .vertical-tier {
@@ -519,11 +502,12 @@ button:focus-visible {
 }
 
 .tier-modern {
-  height: 224px;
+  height: 248px;
 }
 
 .tier-original {
-  height: 184px;
+  height: 204px;
+  border-top: 2px solid var(--border-pixel);
   background:
     repeating-linear-gradient(
       to left,
@@ -533,6 +517,76 @@ button:focus-visible {
       rgba(35, 33, 30, 0.055) 40px
     ),
     #f4eee0;
+}
+
+/* Scroll-end scene navigation buttons embedded at the right/left ends of vertical-rl prose */
+.scroll-edge-nav {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid var(--border-pixel);
+  border-radius: 0;
+  font-family: var(--font-pixel);
+  letter-spacing: 0.08em;
+  text-orientation: upright;
+  flex-shrink: 0;
+}
+
+.scroll-edge-nav.prev {
+  width: 34px;
+  margin-block-end: 14px;
+  padding: 8px 4px;
+  background: var(--bg-panel);
+  color: var(--ink-muted);
+  border-style: dashed;
+  font-size: 0.74rem;
+}
+
+.scroll-edge-nav.prev:hover {
+  background: var(--bg-card);
+  color: var(--ink);
+  border-style: solid;
+}
+
+.scroll-edge-nav.next {
+  min-width: 52px;
+  margin-block-start: 16px;
+  padding: 10px 8px;
+  background: var(--accent-vermilion);
+  color: #fffdf7;
+  box-shadow: var(--shadow-pixel-sm);
+  font-size: 0.84rem;
+}
+
+.scroll-edge-nav.next:hover {
+  filter: brightness(1.06);
+}
+
+.scroll-edge-nav.next:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.scroll-edge-nav.next.is-finish {
+  background: var(--accent-matcha);
+}
+
+.scroll-edge-label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.scroll-edge-sub {
+  font-size: 0.7rem;
+  opacity: 0.9;
+  max-height: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .vertical-prose {
@@ -1113,6 +1167,182 @@ dialog.acquire-dialog::backdrop {
   color: var(--ink);
 }
 
+/* Consolidated Menu / Settings Modal (dark RPG window theme) */
+.menu-dialog {
+  max-width: 420px;
+}
+
+.menu-dialog .dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 2px solid rgba(251, 248, 239, 0.22);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.menu-dialog .dialog-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 0.92rem;
+  color: #f6c953;
+}
+
+.menu-dialog .dialog-close {
+  border: 2px solid rgba(251, 248, 239, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-rpg);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.menu-dialog .dialog-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.menu-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-section-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  color: #cbd2e0;
+  letter-spacing: 0.04em;
+}
+
+.menu-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border: 2px solid rgba(251, 248, 239, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.menu-mode-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 10px;
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  color: #cbd2e0;
+}
+
+.menu-mode-btn + .menu-mode-btn {
+  border-left: 2px solid rgba(251, 248, 239, 0.4);
+}
+
+.menu-mode-btn[aria-pressed="true"] {
+  background: #f6c953;
+  color: #161a24;
+  font-weight: 700;
+}
+
+.menu-scene-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.menu-scene-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--ink-rpg);
+  border: 2px solid rgba(251, 248, 239, 0.3);
+  font-family: var(--font-pixel);
+  font-size: 0.82rem;
+}
+
+.menu-scene-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.menu-scene-item.is-current {
+  background: var(--bg-paper);
+  color: var(--ink);
+  border-color: #f6c953;
+}
+
+.menu-scene-num {
+  font-weight: 700;
+  color: #f6c953;
+  flex-shrink: 0;
+}
+
+.menu-scene-item.is-current .menu-scene-num {
+  color: var(--accent-vermilion);
+}
+
+.menu-scene-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-scene-now {
+  font-size: 0.66rem;
+  padding: 1px 4px;
+  background: var(--accent-vermilion);
+  color: #fffdf7;
+  flex-shrink: 0;
+}
+
+.menu-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1.5px dashed rgba(251, 248, 239, 0.28);
+}
+
+.menu-reset-btn {
+  background: rgba(201, 74, 56, 0.16);
+  border: 2px solid #e06c5c;
+  padding: 6px 10px;
+  font-family: var(--font-pixel);
+  font-size: 0.76rem;
+  color: #ffb8ae;
+}
+
+.menu-reset-btn:hover {
+  background: rgba(201, 74, 56, 0.3);
+}
+
+.menu-dialog .dialog-ok-btn {
+  background: #f6c953;
+  color: #161a24;
+  border: 2px solid #fffdf7;
+  padding: 6px 16px;
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
 /* Compact single-screen mobile layout (< 960px): zero vertical page scroll */
 @media (max-width: 959px) {
   .app-shell {
@@ -1161,9 +1391,8 @@ dialog.acquire-dialog::backdrop {
     height: 7px;
   }
 
-  .reset-btn {
-    padding: 2px 6px;
-    font-size: 0.7rem;
+  .menu-btn {
+    padding: 3px 5px;
   }
 
   .workspace {
@@ -1207,7 +1436,15 @@ dialog.acquire-dialog::backdrop {
   }
 
   .bitmap-screen {
-    height: 124px;
+    height: clamp(128px, 17dvh, 154px);
+  }
+
+  .bitmap-stage-title {
+    padding: 2px 5px 1px;
+  }
+
+  .bitmap-stage-title-text {
+    font-size: 12px;
   }
 
   .side-slot {
@@ -1217,15 +1454,6 @@ dialog.acquire-dialog::backdrop {
 
   .side-scene-num {
     font-size: 0.78rem;
-  }
-
-  .scene-caption {
-    padding: 4px 10px;
-    font-size: 0.72rem;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   .reader-body {
@@ -1243,21 +1471,10 @@ dialog.acquire-dialog::backdrop {
     flex-direction: column;
   }
 
-  .tier-bar {
-    flex-shrink: 0;
-    padding: 2px 10px;
-  }
-
-  .tier-badge,
-  .tier-hint,
-  .mode-btn {
-    font-size: 0.68rem;
-  }
-
   .vertical-tier {
     min-height: 0;
     height: auto;
-    padding: 8px 12px;
+    padding: 10px 12px;
   }
 
   .tier-modern {
@@ -1269,38 +1486,31 @@ dialog.acquire-dialog::backdrop {
   }
 
   .prose-modern {
-    font-size: 1.1rem;
-    line-height: 2.02;
+    font-size: 1.12rem;
+    line-height: 2.04;
   }
 
   .prose-original {
-    font-size: 1.16rem;
-    line-height: 1.98;
+    font-size: 1.18rem;
+    line-height: 2.0;
   }
 
   .prose-reading {
-    font-size: 1.02rem;
-    line-height: 1.94;
+    font-size: 1.04rem;
+    line-height: 1.96;
   }
 
-  .scene-footer {
-    flex-shrink: 0;
-    padding: 5px 10px;
-    gap: 6px;
+  .scroll-edge-nav.prev {
+    width: 30px;
+    margin-block-end: 10px;
+    font-size: 0.7rem;
   }
 
-  .nav-btn {
-    padding: 4px 9px;
-    font-size: 0.76rem;
-  }
-
-  .scene-dots {
-    gap: 4px;
-  }
-
-  .scene-dot {
-    width: 8px;
-    height: 8px;
+  .scroll-edge-nav.next {
+    min-width: 46px;
+    margin-block-start: 12px;
+    padding: 8px 6px;
+    font-size: 0.8rem;
   }
 
   .collection-panel {
