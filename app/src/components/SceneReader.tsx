@@ -70,17 +70,10 @@ export function SceneReader({
 
   return (
     <article className="pixel-box reader-card" aria-label="絵物語ビューア">
-      <div className="scene-header">
-        <span className="scene-step-badge">
-          SCENE {scene.order} / {chapter.scenes.length}
-        </span>
-        <h2 className="scene-title">{scene.title}</h2>
-      </div>
-
       <BitmapView
         choreography={scene.art.choreography ?? `kuniumi-0${scene.order}`}
         alt={scene.art.alt}
-        caption={scene.art.caption}
+        caption={`${scene.title} — ${scene.art.caption}`}
         sceneOrder={scene.order}
         totalScenes={chapter.scenes.length}
         sceneEntityIds={scene.entityIds}
@@ -90,10 +83,6 @@ export function SceneReader({
       <div className="reader-body">
         {/* Stacked vertical-rl parallel stage: Top = Modern, Bottom = Original Kojiki */}
         <div className="parallel-stage" aria-label="現代文と原文の縦組み対照">
-          <div className="tier-bar">
-            <span className="tier-badge modern">現代文</span>
-            <span className="tier-hint">光る LORE をタップで採集</span>
-          </div>
           <div
             ref={modernScrollRef}
             className="vertical-tier tier-modern"
@@ -110,7 +99,7 @@ export function SceneReader({
           </div>
 
           <div className="tier-bar tier-bar-original">
-            <span className="tier-badge original">古事記・原文</span>
+            <span className="tier-badge original">古事記</span>
             {scene.original_reading && (
               <div className="mode-switch" role="group" aria-label="原文表示切替">
                 <button
