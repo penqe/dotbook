@@ -7,7 +7,7 @@
     "build:content": "pnpm --filter @dotbook/core build:content",
     "dev": "pnpm build:content && pnpm --filter @dotbook/app dev",
     "build": "pnpm build:content && pnpm --filter @dotbook/app build",
-    "typecheck": "pnpm --filter @dotbook/core typecheck && pnpm --filter @dotbook/app typecheck"
+    "typecheck": "pnpm build:content && pnpm --filter @dotbook/core typecheck && pnpm --filter @dotbook/app typecheck"
   },
   "engines": {
     "node": ">=20.0.0",
