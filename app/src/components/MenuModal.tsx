@@ -80,18 +80,18 @@ export function MenuModal({
             <button
               type="button"
               className="menu-mode-btn"
-              aria-pressed={originalMode === "kanbun"}
-              onClick={() => onChangeOriginalMode("kanbun")}
-            >
-              原文（漢文）
-            </button>
-            <button
-              type="button"
-              className="menu-mode-btn"
               aria-pressed={originalMode === "reading"}
               onClick={() => onChangeOriginalMode("reading")}
             >
               書き下し
+            </button>
+            <button
+              type="button"
+              className="menu-mode-btn"
+              aria-pressed={originalMode === "kanbun"}
+              onClick={() => onChangeOriginalMode("kanbun")}
+            >
+              原文（漢文）
             </button>
           </div>
         </section>

@@ -430,7 +430,7 @@ button:focus-visible {
 
 .bitmap-screen {
   position: relative;
-  height: 176px;
+  height: 208px;
   max-width: 100%;
   aspect-ratio: 224 / 128;
   background: #10131b;
@@ -1436,15 +1436,18 @@ dialog.acquire-dialog::backdrop {
   }
 
   .bitmap-screen {
-    height: clamp(128px, 17dvh, 154px);
+    width: 100%;
+    height: auto;
+    max-height: 24dvh;
+    aspect-ratio: 224 / 128;
   }
 
   .bitmap-stage-title {
-    padding: 2px 5px 1px;
+    padding: 3px 6px 2px;
   }
 
   .bitmap-stage-title-text {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .side-slot {
@@ -1496,8 +1499,8 @@ dialog.acquire-dialog::backdrop {
   }
 
   .prose-reading {
-    font-size: 1.04rem;
-    line-height: 1.96;
+    font-size: 1.12rem;
+    line-height: 2.0;
   }
 
   .scroll-edge-nav.prev {

@@ -52,7 +52,7 @@ export function App() {
   const [collectionTab, setCollectionTab] = useState<CollectionTab>("dex");
   const [mobilePane, setMobilePane] = useState<MobilePane>("reader");
   const [originalMode, setOriginalMode] =
-    useState<OriginalDisplayMode>("kanbun");
+    useState<OriginalDisplayMode>("reading");
   const [menuOpen, setMenuOpen] = useState(false);
   const [modalState, setModalState] = useState<{
     entityId: string;
