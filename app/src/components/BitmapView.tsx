@@ -1,0 +1,133 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  renderPuppetryFrame,
+  STAGE_H,
+  STAGE_W,
+} from "../stage/stageEngine";
+
+interface BitmapViewProps {
+  choreography: string;
+  alt: string;
+  caption: string;
+  sceneOrder: number;
+  totalScenes: number;
+  sceneEntityIds: string[];
+  collectedIds: Set<string>;
+}
+
+/**
+ * bitmap-view console:
+ * - Center: 224x128 (28x16 tiles of 8x8px), strict 512-color (RGB 8-step),
+ *   16x24px top-down RPG puppetry highlight playback ("Illusion City" style)
+ * - Left bezel: per-scene LORE collection gauge slots
+ * - Right bezel: scene counter, play/pause toggle & 512C lamp
+ */
+export function BitmapView({
+  choreography,
+  alt,
+  caption,
+  sceneOrder,
+  totalScenes,
+  sceneEntityIds,
+  collectedIds,
+}: BitmapViewProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [playing, setPlaying] = useState(true);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    if (!playing || prefersReduced) {
+      renderPuppetryFrame(ctx, choreography, 2600);
+      return;
+    }
+
+    let rafId = 0;
+    const start = performance.now();
+
+    const loop = (now: number) => {
+      renderPuppetryFrame(ctx, choreography, now - start);
+      rafId = requestAnimationFrame(loop);
+    };
+
+    rafId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(rafId);
+  }, [choreography, playing]);
+
+  const collectedInScene = sceneEntityIds.filter((id) =>
+    collectedIds.has(id),
+  ).length;
+  const allCollected =
+    sceneEntityIds.length > 0 && collectedInScene === sceneEntityIds.length;
+
+  return (
+    <figure className="bitmap-view" aria-label={alt}>
+      <div className="bitmap-console">
+        {/* Left 8-bit gauge panel: LORE collection slots */}
+        <div
+          className="bitmap-side bitmap-side-left"
+          aria-label={`この場面の LORE ${collectedInScene} / ${sceneEntityIds.length}`}
+        >
+          <span className="side-label">LORE</span>
+          <div className="side-slots">
+            {sceneEntityIds.map((id) => {
+              const done = collectedIds.has(id);
+              return (
+                <span
+                  key={id}
+                  className={`side-slot${done ? " done" : ""}`}
+                  aria-hidden="true"
+                />
+              );
+            })}
+          </div>
+          <span className={`side-count${allCollected ? " all-done" : ""}`}>
+            {collectedInScene}/{sceneEntityIds.length}
+          </span>
+        </div>
+
+        {/* Center 224x128 (28x16 8px tiles) 512-color RPG puppetry stage */}
+        <div className="bitmap-screen">
+          <canvas
+            ref={canvasRef}
+            className="bitmap-canvas"
+            width={STAGE_W}
+            height={STAGE_H}
+            role="img"
+            aria-label={alt}
+          />
+        </div>
+
+        {/* Right 8-bit gauge panel: scene counter, play/pause & 512C lamp */}
+        <div className="bitmap-side bitmap-side-right">
+          <span className="side-label">CH.1</span>
+          <span className="side-scene-num">
+            {String(sceneOrder).padStart(2, "0")}
+            <small>/{String(totalScenes).padStart(2, "0")}</small>
+          </span>
+          <button
+            type="button"
+            className="side-play-btn"
+            aria-label={playing ? "操演を一時停止" : "操演を再生"}
+            onClick={() => setPlaying((p) => !p)}
+          >
+            {playing ? "❚❚" : "▶"}
+          </button>
+          <span className="side-lamp-row" aria-hidden="true">
+            <span className="side-led" />
+            <span>512C</span>
+          </span>
+        </div>
+      </div>
+
+      <figcaption className="scene-caption">{caption}</figcaption>
+    </figure>
+  );
+}

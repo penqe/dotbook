@@ -1,0 +1,7 @@
+book_id: kojiki
+series: dotbook-kojiki
+title: 古事記
+subtitle: 8bit 絵物語でめぐる、にほんのはじまり
+tagline: 圏点をタップして、神さまと島とアイテムをポケットにつめよう。
+chapters:
+  - 01-kuniumi.yaml

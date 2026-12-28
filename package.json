@@ -1,0 +1,16 @@
+{
+  "name": "dotbook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "8bit-inspired interactive picture-story reader with kenten entity collection, progressive genealogy graph, and blank map.",
+  "scripts": {
+    "build:content": "pnpm --filter @dotbook/core build:content",
+    "dev": "pnpm build:content && pnpm --filter @dotbook/app dev",
+    "build": "pnpm build:content && pnpm --filter @dotbook/app build",
+    "typecheck": "pnpm --filter @dotbook/core typecheck && pnpm --filter @dotbook/app typecheck"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}

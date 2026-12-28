@@ -1,0 +1,112 @@
+relations:
+  - id: rel-couple
+    from: deity:izanagi
+    to: deity:izanami
+    kind: spouse_of
+    label: ふたりで国生み
+    unlock_at: scene-01
+
+  - id: rel-order
+    from: place:takamagahara
+    to: deity:izanagi
+    kind: located_at
+    label: 任務を依頼
+    unlock_at: scene-01
+
+  - id: rel-spear
+    from: [deity:izanagi, deity:izanami]
+    to: item:amenonuboko
+    kind: wields
+    label: 授かった矛
+    unlock_at: scene-01
+
+  - id: rel-onogoro
+    from: item:amenonuboko
+    to: place:onogoro
+    kind: created
+    label: 塩のしずくから
+    unlock_at: scene-02
+
+  - id: rel-pillar
+    from: place:onogoro
+    to: item:amenomihashira
+    kind: located_at
+    label: 島に立てた柱
+    unlock_at: scene-02
+
+  - id: rel-hiruko
+    from: [deity:izanagi, deity:izanami]
+    to: deity:hiruko
+    kind: parent_of
+    label: 最初の子（舟で流す）
+    unlock_at: scene-03
+
+  - id: rel-awashima
+    from: [deity:izanagi, deity:izanami]
+    to: place:awashima
+    kind: parent_of
+    label: 数の外
+    unlock_at: scene-03
+
+  - id: rel-awaji
+    from: [deity:izanagi, deity:izanami]
+    to: place:awaji
+    kind: created
+    label: 大八島 #1
+    unlock_at: scene-04
+
+  - id: rel-iyo
+    from: [deity:izanagi, deity:izanami]
+    to: place:iyo-no-futana
+    kind: created
+    label: 大八島 #2（4面）
+    unlock_at: scene-04
+
+  - id: rel-oki
+    from: [deity:izanagi, deity:izanami]
+    to: place:oki
+    kind: created
+    label: 大八島 #3
+    unlock_at: scene-05
+
+  - id: rel-tsukushi
+    from: [deity:izanagi, deity:izanami]
+    to: place:tsukushi
+    kind: created
+    label: 大八島 #4（4面）
+    unlock_at: scene-05
+
+  - id: rel-iki
+    from: [deity:izanagi, deity:izanami]
+    to: place:iki
+    kind: created
+    label: 大八島 #5
+    unlock_at: scene-05
+
+  - id: rel-tsushima
+    from: [deity:izanagi, deity:izanami]
+    to: place:tsushima
+    kind: created
+    label: 大八島 #6
+    unlock_at: scene-05
+
+  - id: rel-sado
+    from: [deity:izanagi, deity:izanami]
+    to: place:sado
+    kind: created
+    label: 大八島 #7
+    unlock_at: scene-05
+
+  - id: rel-oyamato
+    from: [deity:izanagi, deity:izanami]
+    to: place:oyamato
+    kind: created
+    label: 大八島 #8
+    unlock_at: scene-06
+
+  - id: rel-oyashima
+    from: place:oyamato
+    to: concept:oyashima
+    kind: aspect_of
+    label: 8島そろう
+    unlock_at: scene-06

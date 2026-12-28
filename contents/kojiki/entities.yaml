@@ -1,0 +1,321 @@
+entities:
+  - id: deity:izanagi
+    name: イザナギ
+    reading: いざなぎのみこと
+    roles: [deity]
+    aliases: ["伊邪那岐命", "伊弉諾尊"]
+    icon: "🔱"
+    color: "#2b6cb0"
+    stages:
+      - unlock_at: scene-01
+        title: 国をつくるお父さん神
+        quip: "とりあえず長い棒で海を混ぜてみる、行動派の神さま。"
+        description: "高天原の命令をうけ、イザナミといっしょに地上づくりを担当した男神。名前の『いざな』は『誘う（いざなう）』が由来とも。"
+      - unlock_at: scene-06
+        title: 大八島をうみだした立役者
+        quip: "やり直しにもめげず、8つの島をコンプリートした。"
+        description: "一度の失敗を天つ神に相談して立て直し、みごと日本列島の原型となる大八島を生み終えた。"
+
+  - id: deity:izanami
+    name: イザナミ
+    reading: いざなみのみこと
+    roles: [deity]
+    aliases: ["伊邪那美命", "伊弉冉尊"]
+    icon: "🌸"
+    color: "#c53030"
+    stages:
+      - unlock_at: scene-01
+        title: 国をつくるお母さん神
+        quip: "いいと思ったら先に声をかけちゃう、ストレートな性格。"
+        description: "イザナギのパートナーとなる女神。天の浮橋から海をかき混ぜ、数多くの島と神々を生み出す。"
+      - unlock_at: scene-06
+        title: 大八島の母
+        quip: "たくさんの島を生んだあと、つぎは神さまをどんどん生む予定。"
+        description: "8つの大きな島々を生み終えた母なる神。しかし次章『神生み』で、火の神を産んだことから運命が大きく変わっていく。"
+
+  - id: place:takamagahara
+    name: 高天原
+    reading: たかまがはら
+    roles: [place]
+    aliases: ["高天の原"]
+    icon: "☁️"
+    color: "#d69e2e"
+    stages:
+      - unlock_at: scene-01
+        title: 雲の上の本社ビル
+        quip: "困ったときに相談すると、だいたい占いで答えてくれる。"
+        description: "天つ神（あまつかみ）たちが暮らす、天上の世界。国生みのミッションをイザナギ・イザナミに発注した場所。"
+
+  - id: item:amenonuboko
+    name: 天沼矛
+    reading: あめのぬぼこ
+    roles: [item]
+    aliases: ["天之瓊矛", "沼矛"]
+    icon: "✨"
+    color: "#b7791f"
+    stages:
+      - unlock_at: scene-01
+        title: 玉で飾られたスーパーかき混ぜ棒
+        quip: "『沼』は『瓊（ぬ＝玉）』のこと。かなりゴージャス。"
+        description: "天つ神から授かった宝の矛。海をこおろこおろとかき混ぜ、しずくから最初の島・オノゴロ島を生み出した。"
+
+  - id: place:onogoro
+    name: オノゴロ島
+    reading: おのごろじま
+    roles: [place]
+    aliases: ["淤能碁呂島", "磤馭慮島"]
+    icon: "🏝️"
+    color: "#2f855a"
+    stages:
+      - unlock_at: scene-02
+        title: 塩のしずくでできた最初の拠点
+        quip: "『自ずから凝り固まった島』でオノゴロ。ネーミングが素直。"
+        description: "天沼矛の先から落ちた塩が固まって生まれた小さな島。イザナギとイザナミが降り立ち、国生みのベースキャンプにした。"
+
+  - id: item:amenomihashira
+    name: 天の御柱
+    reading: あめのみはしら
+    roles: [item, place]
+    aliases: ["天之御柱"]
+    icon: "🏛️"
+    color: "#805ad5"
+    stages:
+      - unlock_at: scene-02
+        title: ぐるぐる回って出会うための柱
+        quip: "右回り・左回りのルールを間違えるとやり直しになる。"
+        description: "オノゴロ島に立てられた大きな柱。二柱の神がこの柱を反対まわりに歩いて出会い、結婚の儀式を行った。"
+
+  - id: deity:hiruko
+    name: 水蛭子
+    reading: ひるこ
+    roles: [deity]
+    aliases: ["蛭子神", "えびす様（後世の伝承）"]
+    icon: "🛶"
+    color: "#319795"
+    stages:
+      - unlock_at: scene-03
+        title: 葦の舟で旅立った最初の子
+        quip: "のちに商売繁盛の『えびす様』として大逆転する説あり。"
+        description: "儀式の順番を間違えて最初に生まれた子。葦の舟に乗せて海へ流されたが、後世には海から福を運ぶ神として親しまれた。"
+
+  - id: place:awashima
+    name: 淡島
+    reading: あわしま
+    roles: [place, deity]
+    aliases: ["阿波島"]
+    icon: "🫧"
+    color: "#4fd1c5"
+    stages:
+      - unlock_at: scene-03
+        title: 泡みたいにカウント外になった島
+        quip: "せっかく生まれたのに『ノーカン』にされたちょっと不憫な島。"
+        description: "水蛭子の次に生まれたが、やはり正規の子の数には入れられなかった島。"
+
+  - id: place:awaji
+    name: 淡道之穂之狭別島
+    reading: あはぢのほのさわけのしま
+    roles: [place, deity]
+    aliases: ["淡路島"]
+    icon: "🌾"
+    color: "#38a169"
+    stages:
+      - unlock_at: scene-04
+        title: 大八島・記念すべき第1号
+        quip: "名前が長いけど、いまの淡路島のこと。阿波への通り道。"
+        description: "やり直しの儀式のあと、最初に生まれた島。古事記では島そのものが神さまの名前を持っている。"
+
+  - id: place:iyo-no-futana
+    name: 伊予之二名島
+    reading: いよのふたなのしま
+    roles: [place, deity]
+    aliases: ["四国"]
+    aspects:
+      - name: 愛比売
+        reading: えひめ
+        note: 伊予国（愛媛県）の顔。いまの県名のルーツ！
+      - name: 飯依比古
+        reading: いひよりひこ
+        note: 讃岐国（香川県）の顔。おいしいごはんとうどんの気配。
+      - name: 大宜都比売
+        reading: おほげつひめ
+        note: 阿波国（徳島県）の顔。食べ物の神さま。
+      - name: 建依別
+        reading: たけよりわけ
+        note: 土佐国（高知県）の顔。たくましい武人のイメージ。
+    icon: "🍊"
+    color: "#dd6b20"
+    stages:
+      - unlock_at: scene-04
+        title: 体はひとつ、顔がよっつの島
+        quip: "のちの四国。神話の時点ですでに4県ぶんのキャラが立っている。"
+        description: "『身ひとつにして面四つあり』と描かれるユニークな島神。4つの顔それぞれが伊予・讃岐・阿波・土佐を表す。"
+
+  - id: place:oki
+    name: 隠岐之三子島
+    reading: おきのみつごのしま
+    roles: [place, deity]
+    aliases: ["天之忍許呂別", "隠岐諸島"]
+    icon: "🌊"
+    color: "#3182ce"
+    stages:
+      - unlock_at: scene-05
+        title: 日本海にうかぶ三つ子の島
+        quip: "別名は『天之忍許呂別』。早口ことばみたい。"
+        description: "3番目の大八島。日本海に浮かぶ隠岐諸島にあたり、島前・島後などの島々からなる。"
+
+  - id: place:tsukushi
+    name: 筑紫島
+    reading: つくしのしま
+    roles: [place, deity]
+    aliases: ["九州"]
+    aspects:
+      - name: 白日別
+        reading: しらひわけ
+        note: 筑紫国（福岡・佐賀あたり）の顔。
+      - name: 豊日別
+        reading: とよひわけ
+        note: 豊国（大分・福岡東部）の顔。
+      - name: 建日向日豊久士比泥別
+        reading: たけひむかひとよくじひねわけ
+        note: 肥国（熊本・長崎あたり）の顔。名前がすごい長い。
+      - name: 建日別
+        reading: たけひわけ
+        note: 熊曽国（鹿児島・宮崎あたり）の顔。
+    icon: "🌋"
+    color: "#e53e3e"
+    stages:
+      - unlock_at: scene-05
+        title: 西のビッグアイランド（顔よっつ）
+        quip: "四国につづいて九州も4面スタイル。しかも名前に『日』が多い。"
+        description: "4番目の大八島。現在の九州。こちらも『身ひとつにして面四つ』として4つの神名を持つ。"
+
+  - id: place:iki
+    name: 伊伎島
+    reading: いきのしま
+    roles: [place, deity]
+    aliases: ["天比登都柱", "壱岐島"]
+    icon: "⚓"
+    color: "#2b6cb0"
+    stages:
+      - unlock_at: scene-05
+        title: 海のまんなかのひとつの柱
+        quip: "別名は『天比登都柱（あめひとつばしら）』。なんだか強そう。"
+        description: "5番目の大八島。九州と対馬のあいだに浮かぶ壱岐島。古代の海上交通の要所。"
+
+  - id: place:tsushima
+    name: 津島
+    reading: つしま
+    roles: [place, deity]
+    aliases: ["天之狭手依比売", "対馬"]
+    icon: "🧭"
+    color: "#2c7a7b"
+    stages:
+      - unlock_at: scene-05
+        title: 朝鮮海峡を見わたす国境の島
+        quip: "『津』は港のこと。大陸へわたる大事な中継スポット。"
+        description: "6番目の大八島。現在の対馬。別名に『比売（ひめ）』がつく女神の名を持つ。"
+
+  - id: place:sado
+    name: 佐度島
+    reading: さどのしま
+    roles: [place, deity]
+    aliases: ["佐渡島"]
+    icon: "⛰️"
+    color: "#4a5568"
+    stages:
+      - unlock_at: scene-05
+        title: 北の海にぽかりと浮かぶ島
+        quip: "古事記では別名なしのシンプル登録。でも存在感はばっちり。"
+        description: "7番目の大八島。日本海に浮かぶ佐渡島。大倭豊秋津島と『双子』のように続けて生まれたとも伝えられる。"
+
+  - id: place:oyamato
+    name: 大倭豊秋津島
+    reading: おほやまととよあきづしま
+    roles: [place, deity]
+    aliases: ["天御虚空豊秋津根別", "本州"]
+    icon: "🌅"
+    color: "#d69e2e"
+    stages:
+      - unlock_at: scene-06
+        title: ラストを飾るビッグボス・本州
+        quip: "『秋津』はトンボ。空から見たらトンボの形に似てる……かも？"
+        description: "8番目に生まれた最大の島、現在の本州。別名は『天御虚空豊秋津根別（あまつみそらとよあきづねわけ）』。"
+
+  - id: concept:oyashima
+    name: 大八島国
+    reading: おほやしまぐに
+    roles: [concept, place]
+    aliases: ["大八洲"]
+    icon: "🗾"
+    color: "#2f855a"
+    stages:
+      - unlock_at: scene-06
+        title: 日本のいちばん古いニックネーム
+        quip: "北海道と沖縄はまだこれから。まずは8つの島でグランドオープン！"
+        description: "イザナギとイザナミが最初に生んだ8つの島（淡路・四国・隠岐・九州・壱岐・対馬・佐渡・本州）の総称。"
+
+  - id: concept:tadayou
+    name: 多陀用幣流之國
+    reading: ただよへるのくに
+    roles: [concept]
+    aliases: ["漂へる国", "くらげなすただよへる"]
+    icon: "🪼"
+    color: "#3182ce"
+    stages:
+      - unlock_at: scene-01
+        title: クラゲみたいにぷかぷかの大地
+        quip: "まだ固まっていない地球を『クラゲみたい』と表現するセンス。"
+        description: "古事記の冒頭で、未完成の地上を『久羅下那州多陀用幣流（くらげなすただよへる）』と描いた有名な一節。"
+
+  - id: concept:koworokoworo
+    name: 許袁呂許袁呂
+    reading: こをろこをろ
+    roles: [concept]
+    aliases: ["こおろこおろ"]
+    icon: "🌀"
+    color: "#2b6cb0"
+    stages:
+      - unlock_at: scene-01
+        title: 海をかき混ぜる8bit的オノマトペ
+        quip: "古事記の擬音はだいたい声に出すと楽しい。"
+        description: "天沼矛で塩水をかき混ぜる音を表す万葉仮名。現代語でいえば『ごろごろ・くるくる』のような響き。"
+
+  - id: concept:yahirodono
+    name: 八尋殿
+    reading: やひろどの
+    roles: [concept]
+    aliases: ["大きなお屋敷"]
+    icon: "🏯"
+    color: "#975a16"
+    stages:
+      - unlock_at: scene-02
+        title: めちゃくちゃ広い新居
+        quip: "『尋（ひろ）』は両手を広げた長さ。つまり豪邸。"
+        description: "イザナギとイザナミがオノゴロ島に建てた立派な御殿。ここで国生みの儀式が行われた。"
+
+  - id: concept:mi-hitotsu
+    name: 身一而有面四
+    reading: みひとつにしておもよつあり
+    roles: [concept]
+    aliases: ["身ひとつにして面四つ"]
+    icon: "🎭"
+    color: "#c05621"
+    stages:
+      - unlock_at: scene-04
+        title: ひとつの体に、よっつの顔
+        quip: "四国と九州の4つの国を、1柱の神さまの『4つの顔』として描く発想。"
+        description: "古事記ならではの立体的な地理表現。伊予之二名島（四国）と筑紫島（九州）の両方に使われている。"
+
+  - id: concept:matanona
+    name: 亦名
+    reading: またのな
+    roles: [concept]
+    aliases: ["またの名"]
+    icon: "🏷️"
+    color: "#718096"
+    stages:
+      - unlock_at: scene-05
+        title: 古事記名物「別名セット登録」
+        quip: "神さまも島も、本名と別名をセットで持っていることがとても多い。"
+        description: "『亦名（またのな）』は別名のこと。地域ごとの呼び名や神格の違いをぜんぶ抱え込む、古事記の懐の深さが表れている。"
+

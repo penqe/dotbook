@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+app/src/generated/
+app/ios/
+app/android/

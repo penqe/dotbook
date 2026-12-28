@@ -1,0 +1,121 @@
+{
+  "map_id": "kojiki-world-01",
+  "title": "大八島・白地図",
+  "width": 1000,
+  "height": 760,
+  "realms": [
+    {
+      "id": "takamagahara",
+      "name": "高天原（天上）",
+      "description": "雲の上の天つ神の世界",
+      "y_band": [0, 175]
+    },
+    {
+      "id": "ashihara",
+      "name": "葦原中国（大八島）",
+      "description": "こおろこおろと固まった地上の島々",
+      "y_band": [175, 760]
+    }
+  ],
+  "pins": [
+    {
+      "entity_id": "place:takamagahara",
+      "realm": "takamagahara",
+      "x": 500,
+      "y": 90,
+      "modern_name": "天上界",
+      "unlock_at": "scene-01",
+      "shape": "star"
+    },
+    {
+      "entity_id": "place:onogoro",
+      "realm": "ashihara",
+      "x": 518,
+      "y": 546,
+      "modern_name": "淡路島南・沼島付近",
+      "unlock_at": "scene-02",
+      "shape": "pillar"
+    },
+    {
+      "entity_id": "place:awashima",
+      "realm": "ashihara",
+      "x": 548,
+      "y": 524,
+      "modern_name": "瀬戸内海（伝承地諸説）",
+      "unlock_at": "scene-03",
+      "shape": "island"
+    },
+    {
+      "entity_id": "place:awaji",
+      "realm": "ashihara",
+      "x": 515,
+      "y": 510,
+      "modern_name": "淡路島",
+      "unlock_at": "scene-04",
+      "shape": "island"
+    },
+    {
+      "entity_id": "place:iyo-no-futana",
+      "realm": "ashihara",
+      "x": 455,
+      "y": 552,
+      "modern_name": "四国",
+      "unlock_at": "scene-04",
+      "shape": "island"
+    },
+    {
+      "entity_id": "place:oki",
+      "realm": "ashihara",
+      "x": 438,
+      "y": 388,
+      "modern_name": "隠岐諸島",
+      "unlock_at": "scene-05",
+      "shape": "island"
+    },
+    {
+      "entity_id": "place:tsukushi",
+      "realm": "ashihara",
+      "x": 286,
+      "y": 584,
+      "modern_name": "九州",
+      "unlock_at": "scene-05",
+      "shape": "island"
+    },
+    {
+      "entity_id": "place:iki",
+      "realm": "ashihara",
+      "x": 244,
+      "y": 512,
+      "modern_name": "壱岐島",
+      "unlock_at": "scene-05",
+      "shape": "island"
+    },
+    {
+      "entity_id": "place:tsushima",
+      "realm": "ashihara",
+      "x": 218,
+      "y": 460,
+      "modern_name": "対馬",
+      "unlock_at": "scene-05",
+      "shape": "island"
+    },
+    {
+      "entity_id": "place:sado",
+      "realm": "ashihara",
+      "x": 652,
+      "y": 318,
+      "modern_name": "佐渡島",
+      "unlock_at": "scene-05",
+      "shape": "island"
+    },
+    {
+      "entity_id": "place:oyamato",
+      "realm": "ashihara",
+      "x": 612,
+      "y": 456,
+      "modern_name": "本州",
+      "unlock_at": "scene-06",
+      "shape": "shrine"
+    }
+  ]
+}
