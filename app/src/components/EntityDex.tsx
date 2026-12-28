@@ -4,6 +4,7 @@ import type {
   ReadingProgress,
 } from "@dotbook/core";
 import { resolveEntity } from "@dotbook/core";
+import { PixelIcon } from "./PixelIcon";
 
 interface EntityDexProps {
   book: CompiledBook;
@@ -44,9 +45,7 @@ export function EntityDex({
               aria-label="未採集のカード"
             >
               <div className="dex-card-head">
-                <span className="dex-icon" aria-hidden="true">
-                  ？
-                </span>
+                <PixelIcon name="locked" size={20} />
                 <span className="dex-name">？？？</span>
               </div>
               <p className="dex-quip">光る LORE をタップして採集しよう</p>
@@ -62,9 +61,7 @@ export function EntityDex({
             onClick={() => onInspectEntity(entity.id)}
           >
             <div className="dex-card-head">
-              <span className="dex-icon" aria-hidden="true">
-                {entity.icon}
-              </span>
+              <PixelIcon name={entity.id} size={22} />
               <span className="dex-name">{entity.name}</span>
             </div>
             <div className="dex-roles">

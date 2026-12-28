@@ -8,6 +8,7 @@ import {
   type CollectionTab,
 } from "./components/CollectionPanel";
 import { AcquireModal } from "./components/AcquireModal";
+import { PixelIcon } from "./components/PixelIcon";
 
 const STORAGE_KEY = "dotbook:kojiki:01:progress:v1";
 
@@ -189,7 +190,7 @@ export function App() {
           aria-current={mobilePane === "reader" ? "page" : undefined}
           onClick={() => setMobilePane("reader")}
         >
-          <span aria-hidden="true">📖</span>
+          <PixelIcon name="nav_book" size={18} />
           <span>よむ</span>
         </button>
         <button
@@ -201,7 +202,7 @@ export function App() {
             setMobilePane("dex");
           }}
         >
-          <span aria-hidden="true">🃏</span>
+          <PixelIcon name="nav_dex" size={18} />
           <span>ずかん</span>
         </button>
         <button
@@ -213,7 +214,7 @@ export function App() {
             setMobilePane("graph");
           }}
         >
-          <span aria-hidden="true">🕸️</span>
+          <PixelIcon name="nav_graph" size={18} />
           <span>そうかんず</span>
         </button>
         <button
@@ -225,7 +226,7 @@ export function App() {
             setMobilePane("map");
           }}
         >
-          <span aria-hidden="true">🗺️</span>
+          <PixelIcon name="nav_map" size={18} />
           <span>しろちず</span>
         </button>
       </nav>

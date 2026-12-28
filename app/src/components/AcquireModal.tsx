@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { ResolvedEntity } from "@dotbook/core";
+import { PixelIcon } from "./PixelIcon";
 
 interface AcquireModalProps {
   resolved: ResolvedEntity | null;
@@ -93,14 +94,17 @@ export function AcquireModal({
       {resolved && (
         <div className="dialog-body">
           <p className="dialog-kicker">
-            {isNewDiscovery
-              ? `★ ${resolved.entity.name} を みつけた！ ずかんに とうろくした！`
-              : `◆ ずかんメモ：${resolved.entity.name}`}
+            <PixelIcon name={isNewDiscovery ? "star" : "diamond"} size={14} />
+            <span>
+              {isNewDiscovery
+                ? ` LORE「${resolved.entity.name}」を みつけた！`
+                : ` LORE メモ：${resolved.entity.name}`}
+            </span>
           </p>
 
           <div className="dialog-head">
             <div className="dialog-avatar" aria-hidden="true">
-              {resolved.entity.icon}
+              <PixelIcon name={resolved.entity.id} size={36} />
             </div>
             <div>
               <h1 id="acquire-dialog-title" className="dialog-title">

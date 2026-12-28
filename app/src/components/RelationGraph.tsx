@@ -122,7 +122,7 @@ export function RelationGraph({
           })}
 
           {/* Entity nodes */}
-          {chapter.collectibleEntityIds.map((id, idx) => {
+          {Object.keys(NODE_POSITIONS).map((id, idx) => {
             const entity = book.entities[id];
             if (!entity) return null;
             const pos = getPos(id, idx);
@@ -140,24 +140,34 @@ export function RelationGraph({
               >
                 <rect
                   x={pos.x - 52}
-                  y={pos.y - 20}
+                  y={pos.y - 18}
                   width="104"
-                  height="40"
-                  rx="6"
+                  height="36"
                   fill={isCollected ? "#fffdf7" : "#ebe4d2"}
                   stroke={isCollected ? "#23211e" : "#9c9484"}
                   strokeWidth={isCollected ? 2 : 1.5}
-                  strokeDasharray={isCollected ? undefined : "4 3"}
+                  strokeDasharray={isCollected ? undefined : "4 2"}
                 />
+                {isCollected && (
+                  <rect
+                    x={pos.x - 48}
+                    y={pos.y - 4}
+                    width="8"
+                    height="8"
+                    fill={entity.color}
+                    stroke="#23211e"
+                    strokeWidth="1.5"
+                  />
+                )}
                 <text
-                  x={pos.x}
+                  x={isCollected ? pos.x + 4 : pos.x}
                   y={pos.y + 4}
                   textAnchor="middle"
-                  fontSize="11.5"
+                  fontSize="11"
                   fill={isCollected ? "#23211e" : "#8a8273"}
                   fontFamily="var(--font-pixel)"
                 >
-                  {isCollected ? `${entity.icon} ${shortName}` : "？"}
+                  {isCollected ? shortName : "？"}
                 </text>
               </g>
             );

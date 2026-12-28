@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CompiledChapter, CompiledScene } from "@dotbook/core";
 import { BitmapView } from "./BitmapView";
 import { KentenText } from "./KentenText";
+import { PixelIcon } from "./PixelIcon";
 
 interface SceneReaderProps {
   chapter: CompiledChapter;
@@ -25,12 +26,47 @@ export function SceneReader({
   );
   const modernScrollRef = useRef<HTMLDivElement>(null);
   const originalScrollRef = useRef<HTMLDivElement>(null);
+  const syncingSourceRef = useRef<"modern" | "original" | null>(null);
+  const rafUnlockRef = useRef<number>(0);
   const scene: CompiledScene = chapter.scenes[sceneIndex];
+
+  const syncScroll = (source: "modern" | "original") => {
+    if (syncingSourceRef.current && syncingSourceRef.current !== source) {
+      return;
+    }
+    const fromEl =
+      source === "modern" ? modernScrollRef.current : originalScrollRef.current;
+    const toEl =
+      source === "modern" ? originalScrollRef.current : modernScrollRef.current;
+    if (!fromEl || !toEl) return;
+
+    const fromMax = fromEl.scrollWidth - fromEl.clientWidth;
+    const toMax = toEl.scrollWidth - toEl.clientWidth;
+    if (fromMax <= 0 || toMax <= 0) return;
+
+    const ratio = Math.min(1, Math.max(0, Math.abs(fromEl.scrollLeft) / fromMax));
+    syncingSourceRef.current = source;
+    toEl.scrollLeft = -(ratio * toMax);
+
+    cancelAnimationFrame(rafUnlockRef.current);
+    rafUnlockRef.current = requestAnimationFrame(() => {
+      syncingSourceRef.current = null;
+    });
+  };
 
   useEffect(() => {
     if (modernScrollRef.current) modernScrollRef.current.scrollLeft = 0;
     if (originalScrollRef.current) originalScrollRef.current.scrollLeft = 0;
   }, [sceneIndex]);
+
+  // Keep original/reading scroll aligned with modern tier when toggling mode
+  useEffect(() => {
+    syncScroll("modern");
+  }, [originalMode]);
+
+  useEffect(() => {
+    return () => cancelAnimationFrame(rafUnlockRef.current);
+  }, []);
 
   return (
     <article className="pixel-box reader-card" aria-label="絵物語ビューア">
@@ -62,6 +98,7 @@ export function SceneReader({
             ref={modernScrollRef}
             className="vertical-tier tier-modern"
             aria-label="現代文（縦組み）"
+            onScroll={() => syncScroll("modern")}
           >
             <p className="vertical-prose prose-modern">
               <KentenText
@@ -99,6 +136,7 @@ export function SceneReader({
             ref={originalScrollRef}
             className="vertical-tier tier-original"
             aria-label="古事記 原文（縦組み）"
+            onScroll={() => syncScroll("original")}
           >
             {originalMode === "kanbun" ? (
               <p className="vertical-prose prose-original">
@@ -124,7 +162,8 @@ export function SceneReader({
           disabled={sceneIndex === chapter.scenes.length - 1}
           onClick={() => onSelectScene(sceneIndex + 1)}
         >
-          ◀ つぎへ
+          <PixelIcon name="arrow_left" size={14} />
+          <span>つぎへ</span>
         </button>
 
         <div className="scene-dots" aria-label="シーン移動（右から左へ進みます）">
@@ -152,7 +191,8 @@ export function SceneReader({
           disabled={sceneIndex === 0}
           onClick={() => onSelectScene(sceneIndex - 1)}
         >
-          まえへ ▶
+          <span>まえへ</span>
+          <PixelIcon name="arrow_right" size={14} />
         </button>
       </footer>
     </article>

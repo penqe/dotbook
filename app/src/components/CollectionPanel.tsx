@@ -8,6 +8,7 @@ import { getMapPinStates, getVisibleRelations } from "@dotbook/core";
 import { EntityDex } from "./EntityDex";
 import { RelationGraph } from "./RelationGraph";
 import { BlankMap } from "./BlankMap";
+import { PixelIcon } from "./PixelIcon";
 
 export type CollectionTab = "dex" | "graph" | "map";
 
@@ -66,7 +67,8 @@ export function CollectionPanel({
           tabIndex={activeTab === "dex" ? 0 : -1}
           onClick={() => onChangeTab("dex")}
         >
-          🃏 ずかん
+          <PixelIcon name="nav_dex" size={16} />
+          <span>ずかん</span>
           <span className="tab-count">
             {progress.collectedIds.length}/{chapter.collectibleEntityIds.length}
           </span>
@@ -81,7 +83,8 @@ export function CollectionPanel({
           tabIndex={activeTab === "graph" ? 0 : -1}
           onClick={() => onChangeTab("graph")}
         >
-          🕸️ そうかんず
+          <PixelIcon name="nav_graph" size={16} />
+          <span>そうかんず</span>
           <span className="tab-count">{relationCount}</span>
         </button>
 
@@ -94,7 +97,8 @@ export function CollectionPanel({
           tabIndex={activeTab === "map" ? 0 : -1}
           onClick={() => onChangeTab("map")}
         >
-          🗺️ しろちず
+          <PixelIcon name="nav_map" size={16} />
+          <span>しろちず</span>
           <span className="tab-count">
             {mapCount}/{book.map.pins.length}
           </span>

@@ -4,6 +4,7 @@ import {
   STAGE_H,
   STAGE_W,
 } from "../stage/stageEngine";
+import { PixelIcon } from "./PixelIcon";
 
 interface BitmapViewProps {
   choreography: string;
@@ -118,7 +119,7 @@ export function BitmapView({
             aria-label={playing ? "操演を一時停止" : "操演を再生"}
             onClick={() => setPlaying((p) => !p)}
           >
-            {playing ? "❚❚" : "▶"}
+            <PixelIcon name={playing ? "pause" : "play"} size={12} />
           </button>
           <span className="side-lamp-row" aria-hidden="true">
             <span className="side-led" />
@@ -127,7 +128,10 @@ export function BitmapView({
         </div>
       </div>
 
-      <figcaption className="scene-caption">{caption}</figcaption>
+      <figcaption className="scene-caption">
+        <PixelIcon name="play" size={12} />
+        <span>{caption}</span>
+      </figcaption>
     </figure>
   );
 }
