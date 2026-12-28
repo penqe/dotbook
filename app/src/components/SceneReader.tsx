@@ -120,14 +120,14 @@ export function SceneReader({
       <footer className="scene-footer">
         <button
           type="button"
-          className="nav-btn"
-          disabled={sceneIndex === 0}
-          onClick={() => onSelectScene(sceneIndex - 1)}
+          className={`nav-btn${sceneIndex < chapter.scenes.length - 1 ? " primary" : ""}`}
+          disabled={sceneIndex === chapter.scenes.length - 1}
+          onClick={() => onSelectScene(sceneIndex + 1)}
         >
-          ◀ まえへ
+          ◀ つぎへ
         </button>
 
-        <div className="scene-dots" aria-label="シーン移動">
+        <div className="scene-dots" aria-label="シーン移動（右から左へ進みます）">
           {chapter.scenes.map((s, idx) => (
             <button
               key={s.id}
@@ -148,11 +148,11 @@ export function SceneReader({
 
         <button
           type="button"
-          className={`nav-btn${sceneIndex < chapter.scenes.length - 1 ? " primary" : ""}`}
-          disabled={sceneIndex === chapter.scenes.length - 1}
-          onClick={() => onSelectScene(sceneIndex + 1)}
+          className="nav-btn"
+          disabled={sceneIndex === 0}
+          onClick={() => onSelectScene(sceneIndex - 1)}
         >
-          つぎへ ▶
+          まえへ ▶
         </button>
       </footer>
     </article>

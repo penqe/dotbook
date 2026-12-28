@@ -679,6 +679,7 @@ button:focus-visible {
 
 .scene-dots {
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 6px;
 }
