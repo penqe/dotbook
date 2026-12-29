@@ -97,6 +97,7 @@ export function SceneReader({
     <article className="pixel-box reader-card" aria-label="絵物語ビューア">
       <BitmapView
         choreography={scene.art.choreography ?? `kuniumi-0${scene.order}`}
+        stage={scene.art.stage}
         alt={scene.art.alt}
         title={scene.title}
         sceneOrder={scene.order}

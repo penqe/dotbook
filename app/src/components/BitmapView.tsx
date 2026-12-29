@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { BlockStage } from "@dotbook/core";
 import {
   renderPuppetryFrame,
   STAGE_H,
@@ -8,6 +9,7 @@ import { PixelIcon } from "./PixelIcon";
 
 interface BitmapViewProps {
   choreography: string;
+  stage?: BlockStage;
   alt: string;
   title: string;
   sceneOrder: number;
@@ -21,13 +23,14 @@ interface BitmapViewProps {
 /**
  * bitmap-view console:
  * - Center: 224x128 (28x16 tiles of 8x8px), strict 512-color (RGB 8-step),
- *   16x24px top-down RPG puppetry highlight playback ("Illusion City" style)
+ *   2:1 isometric voxel block diorama with back-to-front buildup wipe & 16x24px SD puppetry
  *   with jagged bitmap-font stage title overlaid inside the viewport
  * - Left bezel: per-scene LORE collection gauge slots
  * - Right bezel: scene counter (tappable for scene menu), play/pause toggle & 512C lamp
  */
 export function BitmapView({
   choreography,
+  stage,
   alt,
   title,
   sceneOrder,
@@ -51,7 +54,8 @@ export function BitmapView({
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     if (!playing || prefersReduced) {
-      renderPuppetryFrame(ctx, choreography, 2600);
+      // Render completed post-buildup frame when paused or reduced-motion is active
+      renderPuppetryFrame(ctx, choreography, 3600, stage);
       return;
     }
 
@@ -59,13 +63,13 @@ export function BitmapView({
     const start = performance.now();
 
     const loop = (now: number) => {
-      renderPuppetryFrame(ctx, choreography, now - start);
+      renderPuppetryFrame(ctx, choreography, now - start, stage);
       rafId = requestAnimationFrame(loop);
     };
 
     rafId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafId);
-  }, [choreography, playing]);
+  }, [choreography, stage, playing]);
 
   const collectedInScene = sceneEntityIds.filter((id) =>
     collectedIds.has(id),
