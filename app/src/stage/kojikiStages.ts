@@ -194,7 +194,6 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
     ],
     effects: [{ type: "floating_cloud", x: 34, y: 18, scale: 1, drift: 4 }],
     cues: [
-      { type: "birds", count: 2, yBand: 14 },
       {
         type: "primordial_drift",
         centerX: 7.4,
@@ -414,7 +413,6 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
     cues: [
       { type: "splash", startMs: 2600, endMs: 3200, x: 6.8, y: 5.1, z: 0 },
       { type: "splash", startMs: 3400, endMs: 4000, x: 7.3, y: 5.3, z: 0 },
-      { type: "birds", count: 2, yBand: 16 },
     ],
   },
 
@@ -526,7 +524,6 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       { type: "floating_cloud", x: 180, y: 16, scale: 0.85, drift: 3 },
     ],
     cues: [
-      { type: "birds", count: 2, yBand: 14 },
       { type: "splash", startMs: 6150, endMs: 6900, x: 7.5, y: 2, z: 0 },
       { type: "sparkle_burst", startMs: 6250, endMs: 7500, x: 7.5, y: 2, z: 1 },
       { type: "splash", startMs: 7750, endMs: 8500, x: 8, y: 7, z: 0 },
@@ -627,7 +624,6 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       { type: "floating_cloud", x: 184, y: 14, scale: 0.75, drift: 3 },
     ],
     cues: [
-      { type: "birds", count: 2, yBand: 12 },
       { type: "splash", startMs: 1350, endMs: 2050, x: 0, y: 1, z: 0 },
       { type: "sparkle_burst", startMs: 1450, endMs: 2400, x: 0, y: 1, z: 1 },
       { type: "splash", startMs: 2850, endMs: 3650, x: 4, y: 11, z: 0 },
@@ -734,7 +730,6 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       { type: "floating_cloud", x: 186, y: 12, scale: 0.7, drift: 3 },
     ],
     cues: [
-      { type: "birds", count: 3, yBand: 12 },
       { type: "splash", startMs: 1750, endMs: 2650, x: 7, y: 0, z: 0 },
       { type: "sparkle_burst", startMs: 1900, endMs: 4000, x: 7, y: 0, z: 2 },
       { type: "sparkle_burst", startMs: 6800, endMs: 8800, x: 8.2, y: 8.7, z: 2 },
