@@ -1,0 +1,211 @@
+{
+  "map_id": "karamazov-town-01",
+  "title": "スコトプリゴニエフスク・雪街マップ",
+  "theme": "snow_town",
+  "fog_style": "snow_mist",
+  "caption": "8×8タイル雪街マップ：霧が晴れた場所",
+  "width": 1000,
+  "height": 760,
+  "grid": {
+    "cols": 30,
+    "rows": 22,
+    "tile_size": 8,
+    "base_tile": "snow_ground",
+    "zones": [
+      {
+        "tile": "forest_bg",
+        "rect": [0, 0, 29, 4],
+        "divider_bottom": false
+      }
+    ],
+    "layers": [
+      {
+        "tile": "river_frozen",
+        "tiles": [
+          [0, 7], [1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7],
+          [8, 7], [9, 7], [10, 7], [11, 7], [12, 7], [13, 7],
+          [16, 7], [17, 7], [18, 7], [19, 7], [20, 7], [21, 7], [22, 7],
+          [23, 7], [24, 7], [25, 7], [26, 7], [27, 7], [28, 7], [29, 7],
+          [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [6, 8], [7, 8],
+          [8, 8], [9, 8], [10, 8], [11, 8], [12, 8], [13, 8],
+          [16, 8], [17, 8], [18, 8], [19, 8], [20, 8], [21, 8], [22, 8],
+          [23, 8], [24, 8], [25, 8], [26, 8], [27, 8], [28, 8], [29, 8]
+        ]
+      },
+      {
+        "tile": "bridge",
+        "tiles": [
+          [14, 7], [15, 7],
+          [14, 8], [15, 8]
+        ]
+      },
+      {
+        "tile": "road",
+        "tiles": [
+          [14, 5], [15, 5],
+          [14, 6], [15, 6],
+          [14, 9], [15, 9],
+          [14, 10], [15, 10],
+          [14, 11], [15, 11]
+        ]
+      },
+      {
+        "tile": "cobble",
+        "tiles": [
+          [4, 12], [5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [10, 12],
+          [11, 12], [12, 12], [13, 12], [14, 12], [15, 12], [16, 12], [17, 12],
+          [18, 12], [19, 12], [20, 12], [21, 12], [22, 12], [23, 12], [24, 12], [25, 12],
+          [4, 13], [5, 13], [6, 13], [7, 13], [8, 13], [9, 13], [10, 13],
+          [11, 13], [12, 13], [13, 13], [14, 13], [15, 13], [16, 13], [17, 13],
+          [18, 13], [19, 13], [20, 13], [21, 13], [22, 13], [23, 13], [24, 13], [25, 13],
+          [14, 14], [15, 14], [14, 15], [15, 15], [14, 16], [15, 16], [14, 17], [15, 17]
+        ]
+      }
+    ]
+  },
+  "realms": [
+    {
+      "id": "monastery_hill",
+      "name": "北の修道院と森",
+      "description": "凍った川の向こう、雪の松林に包まれた聖域",
+      "y_band": [0, 260]
+    },
+    {
+      "id": "skotoprigonyevsk_town",
+      "name": "スコトプリゴニエフスク市街",
+      "description": "雪の石畳と屋敷・居酒屋が並ぶ地方都市",
+      "y_band": [260, 760]
+    }
+  ],
+  "pins": [
+    {
+      "entity_id": "place:monastery",
+      "realm": "monastery_hill",
+      "x": 500,
+      "y": 120,
+      "grid_pos": [14.5, 2.5],
+      "label": "修道院",
+      "modern_name": "北の修道院",
+      "unlock_at": "scene-04",
+      "shape": "monastery",
+      "tile_kind": "monastery",
+      "tiles": [
+        [13, 2], [14, 2], [15, 2], [16, 2],
+        [13, 3], [14, 3], [15, 3], [16, 3]
+      ]
+    },
+    {
+      "entity_id": "place:zosima-cell",
+      "realm": "monastery_hill",
+      "x": 660,
+      "y": 150,
+      "grid_pos": [20.5, 3.5],
+      "label": "長老の僧房",
+      "modern_name": "ゾシマの僧房",
+      "unlock_at": "scene-04",
+      "shape": "building",
+      "tile_kind": "building",
+      "tiles": [
+        [19, 3], [20, 3], [21, 3],
+        [19, 4], [20, 4], [21, 4]
+      ]
+    },
+    {
+      "entity_id": "place:skotoprigonyevsk",
+      "realm": "skotoprigonyevsk_town",
+      "x": 500,
+      "y": 430,
+      "grid_pos": [14.5, 12.5],
+      "label": "中央広場",
+      "modern_name": "スコトプリゴニエフスク",
+      "unlock_at": "scene-01",
+      "shape": "square",
+      "tile_kind": "square",
+      "tiles": [
+        [13, 12], [14, 12], [15, 12], [16, 12],
+        [13, 13], [14, 13], [15, 13], [16, 13]
+      ]
+    },
+    {
+      "entity_id": "place:karamazov-house",
+      "realm": "skotoprigonyevsk_town",
+      "x": 220,
+      "y": 530,
+      "grid_pos": [6.5, 16],
+      "label": "カラマーゾフ屋敷",
+      "modern_name": "フョードルの屋敷",
+      "unlock_at": "scene-01",
+      "shape": "building",
+      "tile_kind": "mansion",
+      "tiles": [
+        [5, 15], [6, 15], [7, 15], [8, 15],
+        [5, 16], [6, 16], [7, 16], [8, 16],
+        [6, 17], [7, 17]
+      ]
+    },
+    {
+      "entity_id": "place:cobble-street",
+      "realm": "skotoprigonyevsk_town",
+      "x": 300,
+      "y": 430,
+      "grid_pos": [9, 12.5],
+      "label": "石畳通り",
+      "modern_name": "大通り",
+      "unlock_at": "scene-02",
+      "shape": "square",
+      "tile_kind": "square",
+      "tiles": [
+        [7, 12], [8, 12], [9, 12], [10, 12],
+        [7, 13], [8, 13], [9, 13], [10, 13]
+      ]
+    },
+    {
+      "entity_id": "place:katerina-house",
+      "realm": "skotoprigonyevsk_town",
+      "x": 770,
+      "y": 500,
+      "grid_pos": [23, 15.5],
+      "label": "カテリーナの館",
+      "modern_name": "大通り沿いの館",
+      "unlock_at": "scene-02",
+      "shape": "building",
+      "tile_kind": "mansion",
+      "tiles": [
+        [22, 15], [23, 15], [24, 15],
+        [22, 16], [23, 16], [24, 16]
+      ]
+    },
+    {
+      "entity_id": "place:tavern",
+      "realm": "skotoprigonyevsk_town",
+      "x": 500,
+      "y": 630,
+      "grid_pos": [14.5, 18.5],
+      "label": "メトロポリ",
+      "modern_name": "居酒屋『メトロポリ』",
+      "unlock_at": "scene-03",
+      "shape": "tavern",
+      "tile_kind": "tavern",
+      "tiles": [
+        [13, 18], [14, 18], [15, 18], [16, 18],
+        [13, 19], [14, 19], [15, 19], [16, 19]
+      ]
+    },
+    {
+      "entity_id": "place:grushenka-house",
+      "realm": "skotoprigonyevsk_town",
+      "x": 760,
+      "y": 330,
+      "grid_pos": [22.5, 10],
+      "label": "グルーシェニカ家",
+      "modern_name": "川辺の家",
+      "unlock_at": "scene-06",
+      "shape": "building",
+      "tile_kind": "building",
+      "tiles": [
+        [21, 9], [22, 9], [23, 9],
+        [21, 10], [22, 10], [23, 10]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+chapter_id: karamazov-01-family-gathering
+number: 1
+title: フョードルと三人の息子
+subtitle: 修道院での家族会議へ — 愛称と因縁の幕開け（全6シーン）
+estimated_minutes: 12
+scenes:
+  - id: scene-01
+    order: 1
+    title: 騒がしき地主フョードルと、三人の息子
+    art:
+      src: /assets/karamazov/scene-01.png
+      alt: 暖炉の火が揺れるカラマーゾフ家の屋敷で、道化のように身振りするフョードルと静かに見守るアリョーシャの操演シーン
+      caption: ちょっと困った父と、個性が強すぎる三人の息子。すべてはこの屋敷からはじまる。
+      palette: interior
+      choreography: karamazov-01
+    modern: |
+      ロシアの片隅に、[[スコトプリゴニエフスク|place:skotoprigonyevsk]]という、ちょっと噛みそうな名前の[[雪の地方都市|place:skotoprigonyevsk]]がある。その町でいちばん噂の絶えない場所が、暖炉の煙とワインの匂いが漂う[[カラマーゾフ家の屋敷|place:karamazov-house]]だ。
+      ここの主は、[[フョードル|person:fyodor]]。人の神経を逆なでする冗談と、お金と、お酒と、恋愛が大好きな「ちょっと困った」地主である。
+      彼には二度の結婚で生まれた三人の息子がいた。感情が真っ先に飛び出す軍人あがりの長男[[ドミートリー|person:dmitri]]。都会帰りで理屈と本を愛する冷静な次男[[イワン|person:ivan]]。そして修道院で見習いをしている、町じゅうの人気者の三男[[アレクセイ|person:alexey]]だ。
+      おまけに[[フョードルの屋敷|place:karamazov-house]]の台所には、無口でやけに几帳面な料理人[[スメルジャコフ|person:smerdyakov]]もひっそり控えている。性格も生き方もまるで噛み合わない家族が、この冬、十数年ぶりに同じ町へ勢ぞろいしたのだった。
+    commentary: |
+      ロシア文学でいちばん最初につまずきやすいのが「同じ人なのに呼び方がコロコロ変わる」愛称トラップ。
+      たとえば父の正式名は[[フョードル・パヴロヴィチ|person:fyodor]]、町の噂では[[老カラマーゾフ|person:fyodor]]とも呼ばれる。
+      三人の息子たちは、長男が[[ミーチャ|person:dmitri]]、次男が[[ワーニャ|person:ivan]]、三男が[[アリョーシャ|person:alexey]]という愛称で登場する。台所の[[パーヴェル|person:smerdyakov]]（スメルジャコフ）も含め、本文やメモで違う呼び名を見つけたらどんどんタップして「呼び名コレクション」を埋めてみよう。
+    ruby_notes: []
+
+  - id: scene-02
+    order: 2
+    title: 雪の石畳と、長男ミーチャの焦り
+    art:
+      src: /assets/karamazov/scene-02.png
+      alt: 雪の降る夜の石畳通りで、苛立たしげに行き来するドミートリーに駆け寄るアリョーシャの操演シーン
+      caption: 遺産三千ルーブルと、ふたりの女性。長男ミーチャの胸はもう爆発寸前だった。
+      palette: snow
+      choreography: karamazov-02
+    modern: |
+      雪がしんしんと降る[[雪の石畳通り|place:cobble-street]]を、長男[[ミーチャ|person:dmitri]]がブーツの音を鳴らしながら落ち着きなく歩き回っていた。
+      彼の頭の中は、二つの大きな火種でいっぱいだった。ひとつは、亡き母から受け継ぐはずだった[[遺産三千ルーブル|item:inheritance]]のこと。「父の[[老カラマーゾフ|person:fyodor]]は、帳簿をごまかして[[母の遺産|item:inheritance]]を独り占めしているに違いない！」と[[ドミートリー・フョードロヴィチ|person:dmitri]]は息巻く。
+      もうひとつは、もっと厄介な恋の問題だ。彼には[[カテリーナの館|place:katerina-house]]に住む誇り高い婚約者[[カテリーナ|person:katerina]]がいるのに、あろうことか町の魔性の美女[[グルーシェニカ|person:grushenka]]に心を奪われてしまったのだ。
+      ところが最悪なことに、父[[フョードル|person:fyodor]]までもが同じ[[グルーシェニカ|person:grushenka]]に夢中になり、[[三千ルーブル|item:inheritance]]を封筒に詰めて口説き落とそうとしているという噂が[[大通り|place:cobble-street]]じゅうを駆けめぐっていた。
+    commentary: |
+      ここで一気に人間関係が燃え上がる。長男[[ミーチャ|person:dmitri]]と父[[フョードル・パヴロヴィチ|person:fyodor]]は「お金（[[遺産三千ルーブル|item:inheritance]]）」と「女性（[[アグラフェーナ|person:grushenka]]＝愛称[[グルーシャ|person:grushenka]]）」の二重のバトルに突入している。
+      一方、[[大通り沿いの館|place:katerina-house]]で待つ婚約者[[カーチャ|person:katerina]]（正式名[[カテリーナ・イワーノヴナ|person:katerina]]）は、恩義と誇りのあいだで引き裂かれている。相関図を開くと、早くも赤と青の線が複雑に交差しはじめる。
+    ruby_notes: []
+
+  - id: scene-03
+    order: 3
+    title: 居酒屋『メトロポリ』、次男イワンの問い
+    art:
+      src: /assets/karamazov/scene-03.png
+      alt: 蝋燭の灯る居酒屋メトロポリの奥の席で、テーブル越しに語り合うイワンとアリョーシャの操演シーン
+      caption: 賑やかな居酒屋の片隅で、冷静な次男がそっと差し出した危険な問い。
+      palette: interior
+      choreography: karamazov-03
+    modern: |
+      町の中心にある賑やかな[[居酒屋『メトロポリ』|place:tavern]]。オルガンの音が響く奥の席で、次男[[イワン|person:ivan]]と三男[[アリョーシャ|person:alexey]]が熱いお茶を前に向かい合っていた。
+      [[ワーニャ|person:ivan]]は兄の[[ミーチャ|person:dmitri]]とは正反対で、声を荒らげることはめったにない。けれど[[メトロポリ|place:tavern]]の蝋燭の明かりに照らされた横顔は、どこか氷のように張りつめていた。
+      「ねえ[[アリョーシャ|person:alexey]]」と[[イワン・フョードロヴィチ|person:ivan]]は静かに口を開く。「もしこの世界に不死も神もなかったら、道徳の鎖はぜんぶ外れてしまう。つまり——『[[神がいなければ、すべてが許される|concept:everything-permitted]]』ことになると思わないか？」
+      父と長男の泥沼のケンカを冷ややかに見つめる一方で、実は[[イワン|person:ivan]]自身も、兄の婚約者である[[カテリーナ・イワーノヴナ|person:katerina]]への秘めた想いを胸の奥にしまい込んでいた。
+    commentary: |
+      三兄弟は「激情の[[ドミートリー|person:dmitri]]」「理性の[[イワン|person:ivan]]」「信仰の[[アレクセイ|person:alexey]]」という見事な対比になっている。
+      イワンが語る「[[すべてが許される|concept:everything-permitted]]」という思想実験は、本人の頭の中だけの問いのはずだった。しかし、これを屋敷の台所でじっと聞いている[[スメルジャコフ|person:smerdyakov]]の存在が、物語の後半でとんでもない波紋を広げることになる。
+    ruby_notes: []
+
+  - id: scene-04
+    order: 4
+    title: 雪の森の修道院と、長老ゾシマの教え
+    art:
+      src: /assets/karamazov/scene-04.png
+      alt: 雪の森の奥に建つ金色ドームの修道院の前で、長老ゾシマに深く頭を下げるアリョーシャの操演シーン
+      caption: 凍った川を渡った先にある静かな聖域。けれど嵐はすぐそこまで迫っていた。
+      palette: snow
+      choreography: karamazov-04
+    modern: |
+      町の喧騒から離れ、凍った川に架かる橋を渡った北の森の奥に、金色の玉ねぎ屋根が光る[[修道院|place:monastery]]がある。
+      ここで見習い修道士として暮らす[[アレクセイ・フョードロヴィチ|person:alexey]]にとって、何より大切な心の師が、高齢の賢者[[長老ゾシマ|person:zosima]]だった。
+      [[北の修道院|place:monastery]]に受け継がれる[[長老制度|concept:starets]]のもと、[[ゾシマ|person:zosima]]は地位や説教ではなく、人の心の痛みをそのまま見抜く優しさで町じゅうから慕われていた。
+      その長老が、ある日[[アリョーシャ|person:alexey]]にそっと告げる。「やがてお前は修道院の壁を出て、嵐のような世間へ歩み出しなさい。お前の本当の居場所は、苦しむ家族のそばにあるのだよ」。
+      ちょうどそのころ、あろうことか父[[フョードル|person:fyodor]]と息子たちが、遺産のもめごとを調停してもらうために[[長老の僧房|place:zosima-cell]]で「家族会議」を開くと言い出したのだった。
+    commentary: |
+      [[長老制度|concept:starets]]（[[スターレツ|concept:starets]]）とは、徳の高い老修道士に自分の心と迷いを丸ごと預けて導きを仰ぐロシア正教の伝統。
+      そんな町いちばん神聖な[[僧房|place:zosima-cell]]に、欲望と疑心暗鬼だらけのカラマーゾフ一家が集結する——という落差こそ、ドストエフスキー流のブラックユーモア全開の舞台設計だ。
+    ruby_notes: []
+
+  - id: scene-05
+    order: 5
+    title: 僧房の家族会議、道化の爆弾
+    art:
+      src: /assets/karamazov/scene-05.png
+      alt: イコンと蝋燭のある長老ゾシマの僧房で、大げさに道化を演じるフョードルと激昂するドミートリー、見守るイワンとアリョーシャの操演シーン
+      caption: 静かな僧房が一瞬で劇場に変わる。これぞカラマーゾフ流のスキャンダル。
+      palette: interior
+      choreography: karamazov-05
+    modern: |
+      イコンと蝋燭が静かに揺れる[[長老の僧房|place:zosima-cell]]に、ついに[[フョードル・パヴロヴィチ|person:fyodor]]、次男[[イワン|person:ivan]]、そして緊張で顔をこわばらせた[[アリョーシャ|person:alexey]]が顔を揃えた。
+      [[長老ゾシマ|person:zosima]]は温かな声で語りかける。「何よりも、ご自分に嘘をつくのをおやめなさい」。
+      そのひと言に図星を突かれたのか、[[老カラマーゾフ|person:fyodor]]のスイッチが入ってしまう。神聖な空気を壊すように大げさなお辞儀と皮肉を連発し、たちまち部屋を自分の[[道化芝居|concept:buffoonery]]のステージに変えてしまったのだ。
+      そこへ遅れて長男[[ミーチャ|person:dmitri]]が踏み込んでくる。話が[[遺産三千ルーブル|item:inheritance]]と[[グルーシェニカ|person:grushenka]]に及んだ瞬間、父と長男は堰を切ったように怒鳴り合い、[[僧房|place:zosima-cell]]の静けさは木っ端みじんに吹き飛んだ。
+    commentary: |
+      心理メモ：なぜ[[フョードル|person:fyodor]]は大切な場ほど悪ふざけ（[[カラマーゾフ流の道化|concept:buffoonery]]）を暴走させるのか？
+      それは「どうせ自分は立派な人間にはなれない」「みんなに馬鹿にされている」という照れ隠しと自己嫌悪の裏返し。先に自分からピエロを演じて場を壊すことで、心の痛みから逃げているのだ。
+    ruby_notes: []
+
+  - id: scene-06
+    order: 6
+    title: ゾシマの平伏と、嵐の前夜
+    art:
+      src: /assets/karamazov/scene-06.png
+      alt: 張りつめた僧房で、病の身の長老ゾシマが激昂するドミートリーの足元へ深くひざまずく劇的な操演シーン
+      caption: 「私はあの人の未来に待つ、大きな苦しみの前に頭を下げたのだよ」
+      palette: interior
+      choreography: karamazov-06
+    modern: |
+      父と長男の怒号が頂点に達し、誰もが最悪の結末を覚悟した——まさにその瞬間だった。
+      病で弱っていたはずの[[長老ゾシマ|person:zosima]]が、すっと立ち上がった。そして驚愕する一同の前で、激昂している[[ドミートリー|person:dmitri]]の足元まで歩み寄ると、床に額がつくほど深くひざまずいたのだ。
+      部屋が凍りつく。[[ミーチャ|person:dmitri]]は顔から血の気を失い、「おお、なんということだ！」と叫んで[[長老の僧房|place:zosima-cell]]を飛び出していった。
+      嵐の去ったあと、[[ゾシマ|person:zosima]]は[[アリョーシャ|person:alexey]]にだけそっと打ち明ける。「私はね、昨日あの人の目に見た、これから訪れる大きな苦しみの前に頭を下げたのだよ」。
+      その夜、[[スコトプリゴニエフスク|place:skotoprigonyevsk]]の雪空の下。[[グルーシャ|person:grushenka]]が灯りをともす[[グルーシェニカの家|place:grushenka-house]]と、[[カラマーゾフ家の屋敷|place:karamazov-house]]のあいだで、運命の歯車が静かに、しかし確実に回り始めていた。
+    commentary: |
+      第1章最大のハイライト「長老の平伏」。聖者がいちばん荒々しい長男[[ドミートリー・フョードロヴィチ|person:dmitri]]の前にひざまずくという謎の行動が、物語全体をつらぬく壮大な伏線となる。
+      ここでぜひ「ずかん（呼び名コレクション）」「そうかんず」「しろちず（[[川辺の家|place:grushenka-house]]まで解放！）」を見返してみよう。複雑だった登場人物と街の地図が、すっかり頭の中に収まっているはずだ。
+    ruby_notes: []

@@ -1,6 +1,8 @@
 // Auto-generated from 3D-projected Pattern D (Pitch 24 deg, Yaw +/-32 deg) with shallow face shading.
 // Strict 16x24px isometric SD sprites on the 512-color (RGB 8-step) cube.
 
+import { buildKaramazovSprites } from "./karamazovSprites";
+
 export type IsoFacing = "se" | "sw" | "ne" | "nw";
 export type SpriteKey = `${IsoFacing}_0` | `${IsoFacing}_1` | "se_happy" | "sw_happy";
 
@@ -29,9 +31,21 @@ export const ISO_SPRITE_PALETTE: Record<string, string> = {
   y: q(5, 4, 1),
   u: q(4, 3, 2),
   U: q(2, 1, 0),
+  // Additional 512-color costume & hair tokens (Karamazov & future series)
+  m: q(2, 2, 2), // dark monastic cassock / charcoal shade
+  M: q(3, 3, 4), // slate tailored overcoat
+  e: q(1, 3, 2), // military dark green shade
+  E: q(2, 4, 2), // military olive coat
+  v: q(4, 1, 2), // deep burgundy velvet
+  V: q(5, 2, 3), // bright burgundy velvet
+  z: q(6, 6, 6), // silver-white beard / gray hair
+  Z: q(4, 4, 5), // silver hair shade
+  a: q(5, 3, 2), // warm chestnut hair
+  A: q(3, 2, 1), // deep chestnut hair shade
+  f: q(7, 5, 2), // golden-honey blonde hair
 };
 
-export const ISO_SPRITES: Record<"izanagi" | "izanami", Record<SpriteKey, readonly string[]>> = 
+const BASE_ISO_SPRITES: Record<"izanagi" | "izanami", Record<SpriteKey, readonly string[]>> = 
 {
   "izanagi": {
     "se_0": [
@@ -557,4 +571,9 @@ export const ISO_SPRITES: Record<"izanagi" | "izanami", Record<SpriteKey, readon
       "................"
     ]
   }
-} as const;
+};
+
+export const ISO_SPRITES: Record<string, Record<SpriteKey, readonly string[]>> = {
+  ...BASE_ISO_SPRITES,
+  ...buildKaramazovSprites(BASE_ISO_SPRITES.izanagi, BASE_ISO_SPRITES.izanami),
+};

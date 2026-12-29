@@ -53,6 +53,23 @@ const NODE_POSITIONS: Record<string, { x: number; y: number }> = {
   "place:futago": { x: 424, y: 924 },
 };
 
+const KARAMAZOV_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
+  "concept:buffoonery": { x: 92, y: 62 },
+  "person:fyodor": { x: 260, y: 62 },
+  "place:karamazov-house": { x: 428, y: 62 },
+  "person:smerdyakov": { x: 428, y: 130 },
+  "person:dmitri": { x: 92, y: 222 },
+  "person:ivan": { x: 260, y: 222 },
+  "person:alexey": { x: 428, y: 222 },
+  "item:inheritance": { x: 76, y: 344 },
+  "person:grushenka": { x: 198, y: 332 },
+  "person:katerina": { x: 322, y: 332 },
+  "concept:everything-permitted": { x: 260, y: 404 },
+  "concept:starets": { x: 92, y: 504 },
+  "person:zosima": { x: 260, y: 504 },
+  "place:monastery": { x: 428, y: 504 },
+};
+
 export function RelationGraph({
   book,
   chapter,
@@ -65,11 +82,21 @@ export function RelationGraph({
   const isKojikiLayout =
     book.meta.book_id === "kojiki" &&
     Object.keys(NODE_POSITIONS).some((id) => Boolean(book.entities[id]));
+  const isKaramazovLayout =
+    book.meta.book_id === "karamazov" &&
+    Object.keys(KARAMAZOV_NODE_POSITIONS).some((id) =>
+      Boolean(book.entities[id]),
+    );
 
-  // For non-Kojiki books, include all entities participating in relations (or chapter collectibles)
+  // Determine ordered node list for the current book
   const nodeIds: string[] = (() => {
     if (isKojikiLayout) {
       return Object.keys(NODE_POSITIONS).filter((id) => Boolean(book.entities[id]));
+    }
+    if (isKaramazovLayout) {
+      return Object.keys(KARAMAZOV_NODE_POSITIONS).filter((id) =>
+        Boolean(book.entities[id]),
+      );
     }
     const ids: string[] = [];
     const seen = new Set<string>();
@@ -90,7 +117,7 @@ export function RelationGraph({
   })();
 
   const dynamicPositions = new Map<string, { x: number; y: number }>();
-  if (!isKojikiLayout) {
+  if (!isKojikiLayout && !isKaramazovLayout) {
     const cols = 3;
     const colXs = [94, 260, 426];
     nodeIds.forEach((id, idx) => {
@@ -105,6 +132,9 @@ export function RelationGraph({
 
   const getPos = (id: string, fallbackIdx: number) => {
     if (isKojikiLayout && NODE_POSITIONS[id]) return NODE_POSITIONS[id];
+    if (isKaramazovLayout && KARAMAZOV_NODE_POSITIONS[id]) {
+      return KARAMAZOV_NODE_POSITIONS[id];
+    }
     const dyn = dynamicPositions.get(id);
     if (dyn) return dyn;
     const col = fallbackIdx % 3;
@@ -114,7 +144,9 @@ export function RelationGraph({
 
   const viewHeight = isKojikiLayout
     ? 972
-    : Math.max(240, Math.ceil(nodeIds.length / 3) * 86 + 32);
+    : isKaramazovLayout
+      ? 566
+      : Math.max(240, Math.ceil(nodeIds.length / 3) * 86 + 32);
 
   return (
     <div>
@@ -170,6 +202,55 @@ export function RelationGraph({
                 fontFamily="var(--font-pixel)"
               >
                 帰り道の小島（6つの島）
+              </text>
+            </>
+          )}
+
+          {/* Tier backdrop bands (Karamazov Chapter 1 web of family, romance, and faith) */}
+          {isKaramazovLayout && (
+            <>
+              <rect x="12" y="14" width="496" height="144" rx="6" fill="#f3e6e2" />
+              <text
+                x="24"
+                y="32"
+                fontSize="11"
+                fill="#8b2635"
+                fontFamily="var(--font-pixel)"
+              >
+                カラマーゾフ家の父と屋敷の影
+              </text>
+
+              <rect x="12" y="170" width="496" height="92" rx="6" fill="#e6eef5" />
+              <text
+                x="24"
+                y="188"
+                fontSize="11"
+                fill="#2c5282"
+                fontFamily="var(--font-pixel)"
+              >
+                三兄弟（激情・理性・信仰）
+              </text>
+
+              <rect x="12" y="276" width="496" height="162" rx="6" fill="#f5eadc" />
+              <text
+                x="24"
+                y="294"
+                fontSize="11"
+                fill="#9c4221"
+                fontFamily="var(--font-pixel)"
+              >
+                遺産・恋愛・危険な思想
+              </text>
+
+              <rect x="12" y="452" width="496" height="96" rx="6" fill="#e7f1ea" />
+              <text
+                x="24"
+                y="470"
+                fontSize="11"
+                fill="#2f7d57"
+                fontFamily="var(--font-pixel)"
+              >
+                北の修道院と長老の教え
               </text>
             </>
           )}

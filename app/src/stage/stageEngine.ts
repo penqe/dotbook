@@ -17,6 +17,7 @@ import {
   TILE_SIZE,
 } from "./blockRenderer";
 import { KOJIKI_STAGES } from "./kojikiStages";
+import { KARAMAZOV_STAGES } from "./karamazovStages";
 
 export {
   c512,
@@ -32,6 +33,7 @@ export {
 /** Built-in stage registry keyed by choreography ID. */
 const STAGE_REGISTRY: Record<string, BlockStage> = {
   ...KOJIKI_STAGES,
+  ...KARAMAZOV_STAGES,
 };
 
 /** Registers additional series stages at runtime or during bundle init. */
