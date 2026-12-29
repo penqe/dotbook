@@ -322,9 +322,9 @@ function drawBackdrop(
           : PAL512.seaMid;
     const wave2 =
       mood === "ocean_dusk"
-        ? PAL512.duskWave
+        ? PAL512.cloudLine
         : mood === "ocean_dawn"
-          ? PAL512.dawnGold
+          ? PAL512.seaLight
           : PAL512.seaLight;
 
     px(ctx, 0, 0, STAGE_W, STAGE_H, base);
@@ -334,19 +334,14 @@ function drawBackdrop(
       px(ctx, x + 2, 15, 2, 1, farBand);
     }
 
-    // Animated 2:1 diagonal wave dashes with natural sunset/sunrise crest tinting near upper sea
+    // Animated 2:1 diagonal wave dashes with uniform natural sea crest tones
     const shift = (tick % 6) * 2;
     for (let y = 18; y < STAGE_H; y += 10) {
       const rowOff = (Math.floor(y / 10) % 2) * 12;
-      const isUpperSea = y < 56;
       for (let x = -14; x < STAGE_W + 14; x += 24) {
         const ox = x + rowOff + shift;
-        const primaryWave =
-          isUpperSea && (mood === "ocean_dusk" || mood === "ocean_dawn") && (Math.abs(x) + y) % 48 === 0
-            ? wave2
-            : wave1;
-        px(ctx, ox, y, 2, 1, primaryWave);
-        px(ctx, ox + 2, y + 1, 2, 1, primaryWave);
+        px(ctx, ox, y, 2, 1, wave1);
+        px(ctx, ox + 2, y + 1, 2, 1, wave1);
         if ((Math.abs(x) + y) % 30 === 0) {
           px(ctx, ox + 3, y + 4, 2, 1, wave2);
         }
