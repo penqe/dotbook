@@ -95,7 +95,7 @@ const ISLAND_KYUSHU: Array<[number, number]> = [
   [5, 12],
 ];
 const ISLAND_OKI: Array<[number, number]> = [[0, 1]];
-const ISLAND_SADO: Array<[number, number]> = [[3, -2]];
+const ISLAND_SADO: Array<[number, number]> = [[4, -3]];
 const ISLAND_AWAJI: Array<[number, number]> = [[8, 5]];
 const ISLAND_SHIKOKU: Array<[number, number]> = [
   [7, 9],
@@ -104,19 +104,29 @@ const ISLAND_SHIKOKU: Array<[number, number]> = [
   [9, 8],
 ];
 const ISLAND_HONSHU: Array<[number, number]> = [
-  // Chugoku -> Kansai -> Chubu -> Kanto (W -> E)
+  // Chugoku (west)
   [4, 3],
   [4, 2],
   [5, 2],
+  // Kansai + southward-jutting Kii Peninsula (紀伊半島)
   [5, 1],
+  [6, 2],
+  [7, 2],
+  // Hokuriku + northward-jutting Noto Peninsula (能登半島)
+  [5, 0],
+  [4, 0],
+  // Wide Chubu (Mt. Fuji) + Kanto/Boso belly
   [6, 1],
   [6, 0],
+  [7, 1],
   [7, 0],
-  // Tohoku curving NE up to Aomori
-  [7, -1],
-  [7, -2],
+  [8, 0],
+  [8, -1],
+  // Tohoku climbing NE up to Aomori
+  [8, -2],
+  [8, -3],
   [7, -3],
-  [6, -3],
+  [7, -4],
 ];
 
 /**
@@ -797,16 +807,16 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       { type: "sparkle_burst", startMs: 1650, endMs: 2800, x: 0, y: 8, z: 1 },
       { type: "splash", startMs: 3750, endMs: 4550, x: -4, y: 5.5, z: 0 },
       { type: "sparkle_burst", startMs: 3850, endMs: 5000, x: -4, y: 5.5, z: 1 },
-      { type: "splash", startMs: 6150, endMs: 6950, x: 3, y: -2, z: 0 },
-      { type: "sparkle_burst", startMs: 6250, endMs: 7800, x: 3, y: -2, z: 1 },
+      { type: "splash", startMs: 6150, endMs: 6950, x: 4, y: -3, z: 0 },
+      { type: "sparkle_burst", startMs: 6250, endMs: 7800, x: 4, y: -3, z: 1 },
     ],
   },
 
   // ---------------------------------------------------------------------------
   // Scene 8: おおやまと、大八島国の完成
   // Authentic Japan archipelago geography & silhouettes — all 8 islands clearly sea-separated:
-  // 7 islands from Scenes 5-7 are already in place, then the sweeping Honshu arc (Chugoku ->
-  // Kansai -> Chubu/Mt. Fuji -> Kanto -> NE Tohoku) rises at 1800ms to complete 大八島国!
+  // 7 islands from Scenes 5-7 are already in place, then the sculpted Honshu (Chugoku, Kii,
+  // Noto, Chubu/Mt. Fuji, Kanto, Tohoku) rises at 1800ms to complete 大八島国!
   // ---------------------------------------------------------------------------
   "kuniumi-08": {
     id: "kuniumi-08",
@@ -844,17 +854,17 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
         ],
         extra: { phase: "ground" },
       }),
-      // Island 7: 佐度島 (佐渡 — Sea of Japan north of Chubu, west of Tohoku)
+      // Island 7: 佐度島 (佐渡 — Sea of Japan bay between Noto & Tohoku)
       ...buildShapedIsland(ISLAND_SADO, { extra: { phase: "ground" } }),
 
-      // Island 8 (FINAL & LARGEST): 大倭豊秋津島 (本州 — sweeping W->E->NE Japan arc with snowy Mt. Fuji!)
+      // Island 8 (FINAL & LARGEST): 大倭豊秋津島 (本州 — Noto, Kii, Mt. Fuji, Kanto & Tohoku!)
       ...buildShapedIsland(ISLAND_HONSHU, {
         flowers: [
           [4, 2],
-          [6, 0],
-          [7, -2],
+          [7, 2],
+          [8, -2],
         ],
-        peakAt: [7, 0],
+        peakAt: [7, 1],
         extra: { appearAtMs: 1800, appearMotion: "rise" },
       }),
     ],
@@ -897,8 +907,8 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       { type: "floating_cloud", x: 186, y: 12, scale: 0.7, drift: 3 },
     ],
     cues: [
-      { type: "splash", startMs: 1750, endMs: 2650, x: 7, y: 0, z: 0 },
-      { type: "sparkle_burst", startMs: 1900, endMs: 4000, x: 7, y: 0, z: 2 },
+      { type: "splash", startMs: 1750, endMs: 2650, x: 7, y: 1, z: 0 },
+      { type: "sparkle_burst", startMs: 1900, endMs: 4000, x: 7, y: 1, z: 2 },
       { type: "sparkle_burst", startMs: 6800, endMs: 8800, x: 8.2, y: 8.7, z: 2 },
     ],
   },
@@ -944,10 +954,10 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       ...buildShapedIsland(ISLAND_HONSHU, {
         flowers: [
           [4, 2],
-          [6, 0],
-          [7, -2],
+          [7, 2],
+          [8, -2],
         ],
-        peakAt: [7, 0],
+        peakAt: [7, 1],
         extra: { phase: "ground" },
       }),
 
