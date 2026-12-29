@@ -74,6 +74,12 @@ const ISLAND_TILES: Record<string, Array<[number, number]>> = {
     [11, 13], [12, 13], [13, 13], [14, 13], [15, 13], [16, 13], [17, 13], [18, 13],
     [10, 14], [11, 14], [12, 14], [13, 14],
   ],
+  "place:kibi-no-kojima": [[14, 14]],
+  "place:azukijima": [[16, 14]],
+  "place:ooshima": [[10, 15]],
+  "place:himejima": [[10, 16]],
+  "place:chika": [[4, 16], [5, 16]],
+  "place:futago": [[4, 18]],
 };
 
 // Pin center in tile coordinates for click hit-testing & marker display
@@ -89,6 +95,12 @@ const PIN_TILES: Record<string, { gx: number; gy: number; label: string }> = {
   "place:awashima": { gx: 18.2, gy: 15.2, label: "淡島" },
   "place:sado": { gx: 19.5, gy: 8.5, label: "佐渡" },
   "place:oyamato": { gx: 18, gy: 12.5, label: "本州" },
+  "place:kibi-no-kojima": { gx: 14, gy: 14, label: "吉備児島" },
+  "place:azukijima": { gx: 16.2, gy: 14, label: "小豆島" },
+  "place:ooshima": { gx: 10.2, gy: 15, label: "大島" },
+  "place:himejima": { gx: 10, gy: 16.5, label: "女島" },
+  "place:chika": { gx: 4.5, gy: 16, label: "知訶島" },
+  "place:futago": { gx: 4, gy: 18, label: "両児島" },
 };
 
 function draw8(

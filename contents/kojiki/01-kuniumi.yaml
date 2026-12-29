@@ -1,118 +1,171 @@
 chapter_id: kojiki-01-kuniumi
 number: 1
 title: 国生み
-subtitle: ドロドロの海をかき混ぜて、8つの島ができるまで
-estimated_minutes: 10
+subtitle: 漂う海から大八島国と6つの小島が生まれるまで（全文対照）
+estimated_minutes: 15
 scenes:
   - id: scene-01
     order: 1
     title: 天の浮橋で、こおろこおろ
     art:
       src: /assets/kojiki/scene-01.png
-      alt: 見下ろし8x8タイルで描かれた天の浮橋で、16x24のイザナギとイザナミが天沼矛で海をかき混ぜる操演シーン
-      caption: 「修理固成（つくりかためなせ）」— ざっくりした依頼だった。
+      alt: 天の浮橋に立ったイザナギとイザナミが天沼矛で海をかき混ぜ、滴った塩がオノゴロ島となる操演シーン
+      caption: 「修理固成（つくりかためなせ）」— 塩のしずくから、最初の島が生まれた。
       palette: sky
       choreography: kuniumi-01
     modern: |
-      むかしむかし、まだ地面も海も[[クラゲみたいにふわふわ|concept:tadayou]]漂っていたころ。
-      [[高天原|place:takamagahara]]の神さまたちは、[[イザナギ|deity:izanagi]]と[[イザナミ|deity:izanami]]のふたりに「あの漂っている国を、いい感じに固めてきて」とお願いした。
-      わたされたのは、キラキラ光る[[天沼矛|item:amenonuboko]]。ふたりは天の浮橋に立って、海を「[[こおろ、こおろ|concept:koworokoworo]]」とかき混ぜた。
+      そのとき、[[高天原|place:takamagahara]]の天つ神たちはみんなで命を下し、[[イザナギ|deity:izanagi]]と[[イザナミ|deity:izanami]]の二柱に「この[[漂っている国|concept:tadayou]]を、しっかり整え固めなさい」と告げて、[[天沼矛|item:amenonuboko]]を授け、国づくりを委ねた。
+      ふたりは天の浮橋に立ち、その沼矛を海へ差し下ろしてかき混ぜ、塩を「[[こおろ、こおろ|concept:koworokoworo]]」と音を立ててかき鳴らして引き上げた。そのとき、矛の先から垂れ落ちた塩が積み重なってひとつの島となった。これが[[オノゴロ島|place:onogoro]]である。
     original: |
-      於是天神諸命以、詔[[伊邪那岐命|deity:izanagi]]、[[伊邪那美命|deity:izanami]]二柱神、修理固成是[[多陀用幣流之國|concept:tadayou]]、賜[[天沼矛|item:amenonuboko]]而言依賜也。故、二柱神立天浮橋而、指下其沼矛以畫者、鹽[[許袁呂許袁呂|concept:koworokoworo]]邇畫鳴而、引上時。
+      於是[[天神|place:takamagahara]]諸命以、詔[[伊邪那岐命|deity:izanagi]]、[[伊邪那美命|deity:izanami]]二柱神、修理固成是[[多陀用幣流之國|concept:tadayou]]、賜[[天沼矛|item:amenonuboko]]而言依賜也。故、二柱神立天浮橋而、指下其沼矛以畫者、鹽[[許袁呂許袁呂|concept:koworokoworo]]邇畫鳴而、引上時、自其矛末垂落之鹽、累積成島。是[[淤能碁呂島|place:onogoro]]。
     original_reading: |
-      ここに天つ神もろもろの命もちて、[[伊邪那岐命|deity:izanagi]]・[[伊邪那美命|deity:izanami]]の二柱の神に「この[[漂へる国|concept:tadayou]]を修理り固め成せ」と詔りて、[[天沼矛|item:amenonuboko]]を賜ひて、言依さし賜ひき。故、二柱の神、天の浮橋に立たして、その沼矛を指し下ろして画きたまへば、塩[[こをろこをろ|concept:koworokoworo]]に画き鳴して引き上げたまふ時。
+      ここに[[天つ神|place:takamagahara]]もろもろの命もちて、[[伊邪那岐命|deity:izanagi]]・[[伊邪那美命|deity:izanami]]の二柱の神に「この[[漂へる国|concept:tadayou]]を修理り固め成せ」と詔りて、[[天沼矛|item:amenonuboko]]を賜ひて、言依さし賜ひき。故、二柱の神、天の浮橋に立たして、その沼矛を指し下ろして画きたまへば、塩[[こをろこをろ|concept:koworokoworo]]に画き鳴して引き上げたまふ時、その矛の末より垂り落つる塩、累積りて島と成る。これ[[淤能碁呂島|place:onogoro]]なり。
     ruby_notes: []
 
   - id: scene-02
     order: 2
-    title: しずくがぽとり、オノゴロ島
+    title: オノゴロ島と、天の御柱の約束
     art:
       src: /assets/kojiki/scene-02.png
-      alt: 見下ろし8x8タイルのオノゴロ島で、天の御柱のまわりをイザナギとイザナミが歩いて出会う操演シーン
-      caption: 日本でいちばん最初のマイホームは、塩でできていた。
+      alt: オノゴロ島に降り立ったイザナギとイザナミが、天の御柱と八尋殿を建てて柱のまわりを回る操演シーン
+      caption: 塩の島に柱と八尋殿を建て、国を生むための約束を交わす。
       palette: ocean
       choreography: kuniumi-02
     modern: |
-      [[天沼矛|item:amenonuboko]]を引き上げると、矛の先からポタポタ落ちた塩が積もって、ひとつの島になった。これが[[オノゴロ島|place:onogoro]]。
-      さっそく島へ降りた[[イザナギ|deity:izanagi]]と[[イザナミ|deity:izanami]]は、ど真ん中に[[天の御柱|item:amenomihashira]]をどんと立て、大きな御殿「[[八尋殿|concept:yahirodono]]」を建てた。
-      「よし、結婚して国を生もう」と、柱のまわりを左右からぐるっと回って出会うことにした。
+      ふたりはその島へ天降り、[[天の御柱|item:amenomihashira]]を立て、立派な[[八尋殿|concept:yahirodono]]を建てた。そこで[[イザナギ|deity:izanagi]]は妻の[[イザナミ|deity:izanami]]に「あなたの体はどのようにできているのか」とたずねた。イザナミは「私の体には、育ちきって合わせ目の開いたところがひとつあります」と答えた。
+      イザナギは「私の体には、育ちきって余ったところがひとつある。だからこの余ったところであなたの足りないところを塞いで、国土を生み成そうと思うが、どうだろうか」とたずね、イザナミは「それはよいですね」と応じた。
+      イザナギは「それなら私とあなたとでこの[[天の御柱|item:amenomihashira]]を回って出会い、[[みとのまぐはひ|concept:mitonomaguwahi]]をしよう」と提案し、「あなたは右から回って出会い、私は左から回って出会おう」と約束した。
     original: |
-      自其矛末垂落之鹽、累積成島。是[[淤能碁呂島|place:onogoro]]。於其島天降坐而、見立[[天之御柱|item:amenomihashira]]、見立[[八尋殿|concept:yahirodono]]。
+      於其島天降坐而、見立[[天之御柱|item:amenomihashira]]、見立[[八尋殿|concept:yahirodono]]。於是問其妹[[伊邪那美命|deity:izanami]]曰、「汝身者如何成。」答曰、「吾身者、成成不成合處一處在。」爾[[伊邪那岐命|deity:izanagi]]詔、「我身者、成成而成餘處一處在。故、以此吾身成餘處、刺塞汝身不成合處而、以爲生成國土。生奈何。」[[伊邪那美命|deity:izanami]]、答曰、「然善。」爾[[伊邪那岐命|deity:izanagi]]詔、「然者吾與汝行廻逢是[[天之御柱|item:amenomihashira]]而、爲[[美斗能麻具波比|concept:mitonomaguwahi]]。」如此之期、乃詔、「汝者自右廻逢、我者自左廻逢。」
     original_reading: |
-      その矛の末より垂り落つる塩、累積りて島と成る。これ[[淤能碁呂島|place:onogoro]]なり。その島に天降りまして、[[天の御柱|item:amenomihashira]]を見立て、[[八尋殿|concept:yahirodono]]を見立てたまひき。
+      その島に天降りまして、[[天の御柱|item:amenomihashira]]を見立て、[[八尋殿|concept:yahirodono]]を見立てたまひき。ここにその妹[[伊邪那美命|deity:izanami]]に問ひたまはく、「汝が身はいかに成れる」ととひたまへば、「吾が身は、成り成りて成り合はざる処一処あり」と答へ白したまひき。ここに[[伊邪那岐命|deity:izanagi]]詔りたまはく、「我が身は、成り成りて成り余れる処一処あり。かれ、この吾が身の成り余れる処をもちて、汝が身の成り合はざる処に刺し塞ぎて、国土を生み成さむと以為ふ。生むこといかに」とのりたまへば、[[伊邪那美命|deity:izanami]]、「しか善けむ」と答へ白したまひき。ここに[[伊邪那岐命|deity:izanagi]]詔りたまはく、「しからば吾と汝とこの[[天の御柱|item:amenomihashira]]を行き廻り逢ひて、[[みとのまぐはひ|concept:mitonomaguwahi]]せむ」とのりたまひき。かく期りて、すなはち「汝は右より廻り逢へ、我は左より廻り逢はむ」と詔りたまひき。
     ruby_notes: []
 
   - id: scene-03
     order: 3
-    title: ちょっと順番ちがったかも
+    title: あなにやしと、水蛭子・淡島
     art:
       src: /assets/kojiki/scene-03.png
-      alt: 夕暮れの見下ろし浜辺フィールドで、葦の舟が海へ流れていくのをイザナギとイザナミが見送る操演シーン
-      caption: うまくいかないときは、いったん上の人に相談しよう。
+      alt: 夕暮れの浜辺で、葦船に乗せた水蛭子をイザナギとイザナミが海へ見送る操演シーン
+      caption: 掛け合いの順番が違ったため、最初の子は葦船で海へと流された。
       palette: dusk
       choreography: kuniumi-03
     modern: |
-      柱のむこうで出会ったとき、先に声をかけたのは[[イザナミ|deity:izanami]]だった。「あなにやし、えをとこを！（なんてステキな男の人！）」
-      ところが、生まれた[[水蛭子|deity:hiruko]]は手足がまだ弱く、葦の舟で海へ流すことに。つぎの[[淡島|place:awashima]]も、数のうちには入れられなかった。
-      「どうも調子が出ないね」と[[高天原|place:takamagahara]]へ相談に行くと、「女の神から先に声をかけたのがよくなかったよ。もう一回やり直してごらん」と占いの結果が出た。
+      約束を終えて柱を回って出会ったとき、先に[[イザナミ|deity:izanami]]が「[[あなにやし|concept:ananiyashi]]、なんてすてきな男の人！」と言い、あとから[[イザナギ|deity:izanagi]]が「[[あなにやし|concept:ananiyashi]]、なんてすてきな女の人！」と言った。
+      おたがいに言い終えたあと、イザナギは「女のほうから先に声をかけるのはよくない」と告げた。けれどもそのまま結ばれて生まれた子は、[[水蛭子|deity:hiruko]]だった。この子は葦の舟に乗せて海へ流し去った。
+      つぎに[[淡島|place:awashima]]を生んだが、これもまた正規の子の数には入れられなかった。
     original: |
-      故、其所生之子、[[水蛭子|deity:hiruko]]。此子者入葦船而流去。次生[[淡島|place:awashima]]。是亦不入子之例。
+      約竟以廻時、[[伊邪那美命|deity:izanami]]、先言、「[[阿那邇夜志|concept:ananiyashi]]愛袁登古袁。」後[[伊邪那岐命|deity:izanagi]]言、「[[阿那邇夜志|concept:ananiyashi]]愛袁登賣袁。」各言竟之後、告其妹曰、「女人先言不良。」雖然久美度邇興而、生子、[[水蛭子|deity:hiruko]]。此子者入葦船而流去。次生[[淡島|place:awashima]]。是亦不入子之例。
     original_reading: |
-      かれ、その生みませる御子は、[[水蛭子|deity:hiruko]]。この子は葦船に入れて流し去てき。次に[[淡島|place:awashima]]を生みき。これもまた子の例に入らず。
+      約り竟へて廻ります時、[[伊邪那美命|deity:izanami]]、先に「[[あなにやし|concept:ananiyashi]]、えをとこを」と言ひ、後に[[伊邪那岐命|deity:izanagi]]、「[[あなにやし|concept:ananiyashi]]、えをとめを」と言ひたまひき。おのもおのも言ひ竟へて後に、その妹に告げたまはく、「女人先に言へるは良からず」とつげたまひき。しかれどもくみどに興して生める子は、[[水蛭子|deity:hiruko]]。この子は葦船に入れて流し去てき。次に[[淡島|place:awashima]]を生みき。これもまた子の例に入らず。
     ruby_notes: []
 
   - id: scene-04
     order: 4
-    title: いちばんはじめの島、淡路と四国
+    title: 高天原の相談と「太占」
     art:
       src: /assets/kojiki/scene-04.png
-      alt: 見下ろし海フィールドに淡路島と4つの顔をもつ四国が波しぶきとともに浮かび上がる操演シーン
-      caption: やり直した儀式は大成功。ここから怒涛の島づくりラッシュがはじまる。
-      palette: meadow
+      alt: 雲上の高天原へ参上したイザナギとイザナミの前で、太占の火が焚かれ神託が下る操演シーン
+      caption: うまくいかないときは、高天原の「太占」で原因をたずねよう。
+      palette: sky
       choreography: kuniumi-04
     modern: |
-      こんどは[[イザナギ|deity:izanagi]]から先に声をかけて、やり直し！
-      最初に生まれたのは[[淡道之穂之狭別島|place:awaji]]。いまの淡路島だ。
-      つづいて生まれた[[伊予之二名島|place:iyo-no-futana]]は、ちょっと変わった島だった。[[体はひとつなのに顔がよっつ|concept:mi-hitotsu]]あって、それぞれに神さまの名前がついているのだ。
+      そこで[[イザナギ|deity:izanagi]]と[[イザナミ|deity:izanami]]の二柱は話し合い、「いま私たちが生んだ子はうまくいかなかった。やはり[[高天原|place:takamagahara]]の天つ神のもとへ申し上げよう」と、そろって天へ上り、教えを請うた。
+      すると天つ神の仰せによって、[[太占（ふとまに）|concept:futomani]]で占ったうえでお告げが下った。「女の神から先に声をかけたためによくなかったのだ。もう一度下界へ降りて、言い直してきなさい」と。
     original: |
-      故、其所生之島、先[[淡道之穂之狭別島|place:awaji]]。次生[[伊予之二名島|place:iyo-no-futana]]。此島者、[[身一而有面四|concept:mi-hitotsu]]。毎面有名。
+      於是二柱神議云、「今吾所生之子不良。猶宜白[[天神之御所|place:takamagahara]]。」即共參上、請天神之命。爾天神之命以、[[布斗麻邇|concept:futomani]]邇卜相而詔之、「因女先言而不良。亦還降改言。」
     original_reading: |
-      かれ、その生みませる島は、まづ[[淡道之穂之狭別島|place:awaji]]。次に[[伊予之二名島|place:iyo-no-futana]]を生みき。この島は、[[身ひとつにして面四つあり|concept:mi-hitotsu]]。面ごとに名あり。
+      ここに二柱の神、議りて云ひけらく、「今吾が生める子良からず。なほ[[天つ神の御所|place:takamagahara]]に白すべし」といひて、すなはち共に参上りて、天つ神の命を請ひき。ここに天つ神の命もちて、[[布斗麻邇|concept:futomani]]に卜相へて詔りたまひけらく、「女先に言へるに因りて良からず。また還り降りて改め言へ」とのりたまひき。
     ruby_notes: []
 
   - id: scene-05
     order: 5
-    title: 西へ南へ、島がどんどんふえる
+    title: やり直し、淡路島と四国の4つの顔
     art:
       src: /assets/kojiki/scene-05.png
-      alt: 見下ろし海フィールドに隠岐・九州・壱岐・対馬・佐渡の島タイルが次々と出現する操演シーン
-      caption: 九州もやっぱり4つの顔。古事記の地理感覚はなかなかに立体的だ。
-      palette: ocean
+      alt: イザナギから先に声をかけたあと、波しぶきとともに淡路島と4つの顔をもつ四国が浮かび上がる操演シーン
+      caption: やり直した儀式は大成功。最初に淡路、続いて4つの顔をもつ四国が生まれた。
+      palette: meadow
       choreography: kuniumi-05
     modern: |
-      ふたりの国生みは止まらない。日本海に[[隠岐之三子島|place:oki]]が生まれ、つぎに西の大きな[[筑紫島|place:tsukushi]]（九州）が誕生した。こちらも[[体はひとつで顔がよっつ|concept:mi-hitotsu]]！
-      さらに玄界灘の[[伊伎島|place:iki]]と[[津島|place:tsushima]]、そして北の海には[[佐度島|place:sado]]がぽっかり浮かび上がった。[[別名|concept:matanona]]の多さも古事記のたのしみだ。
+      ふたりはさっそく降り直し、前と同じように[[天の御柱|item:amenomihashira]]を回った。こんどは[[イザナギ|deity:izanagi]]が先に「[[あなにやし|concept:ananiyashi]]、なんてすてきな女の人！」と声をかけ、あとから[[イザナミ|deity:izanami]]が「[[あなにやし|concept:ananiyashi]]、なんてすてきな男の人！」と応えた。
+      こうして言い終えて結ばれ、最初に生まれたのは[[淡道之穂之狭別島|place:awaji]]（淡路島）。つぎに[[伊予之二名島|place:iyo-no-futana]]（四国）を生んだ。
+      この島は[[体はひとつで顔がよっつ|concept:mi-hitotsu]]あり、顔ごとに名がついている。伊予国は[[愛比売|deity:ehime]]、讃岐国は[[飯依比古|deity:iiyorihiko]]、粟国は[[大宜都比売|deity:oogetsuhime]]、土左国は[[建依別|deity:takeyoriwake]]という。
     original: |
-      次生[[隠岐之三子島|place:oki]]、[[亦名|concept:matanona]]天之忍許呂別。次生[[筑紫島|place:tsukushi]]。此島亦、[[身一而有面四|concept:mi-hitotsu]]。次生[[伊伎島|place:iki]]。次生[[津島|place:tsushima]]。次生[[佐度島|place:sado]]。
+      故爾反降、更往廻其[[天之御柱|item:amenomihashira]]如先。於是[[伊邪那岐命|deity:izanagi]]、先言、「[[阿那邇夜志|concept:ananiyashi]]愛袁登賣袁。」後妹[[伊邪那美命|deity:izanami]]言、「[[阿那邇夜志|concept:ananiyashi]]愛袁登古袁。」如此言竟而御合、生子、[[淡道之穂之狭別島|place:awaji]]。次生[[伊予之二名島|place:iyo-no-futana]]。此島者、[[身一而有面四|concept:mi-hitotsu]]。毎面有名。故、伊予國謂[[愛比賣|deity:ehime]]、讃岐國謂[[飯依比古|deity:iiyorihiko]]、粟國謂[[大宜都比賣|deity:oogetsuhime]]、土左國謂[[建依別|deity:takeyoriwake]]。
     original_reading: |
-      次に[[隠岐之三子島|place:oki]]を生みき、[[またの名|concept:matanona]]は天之忍許呂別。次に[[筑紫島|place:tsukushi]]を生みき。この島もまた、[[身ひとつにして面四つあり|concept:mi-hitotsu]]。次に[[伊伎島|place:iki]]、次に[[津島|place:tsushima]]、次に[[佐度島|place:sado]]を生みき。
+      かれ、ここに反り降りまして、さらにその[[天の御柱|item:amenomihashira]]を先の如く行き廻りたまひき。ここに[[伊邪那岐命|deity:izanagi]]、先に「[[あなにやし|concept:ananiyashi]]、えをとめを」と言ひ、後に妹[[伊邪那美命|deity:izanami]]、「[[あなにやし|concept:ananiyashi]]、えをとこを」と言ひたまひき。かく言ひ竟へて御合ひまして生みませる子は、[[淡道之穂之狭別島|place:awaji]]。次に[[伊予之二名島|place:iyo-no-futana]]を生みき。この島は、[[身ひとつにして面四つあり|concept:mi-hitotsu]]。面ごとに名あり。かれ、伊予国は[[愛比売|deity:ehime]]と謂ひ、讃岐国は[[飯依比古|deity:iiyorihiko]]と謂ひ、粟国は[[大宜都比売|deity:oogetsuhime]]と謂ひ、土左国は[[建依別|deity:takeyoriwake]]と謂ふ。
     ruby_notes: []
 
   - id: scene-06
     order: 6
-    title: おおやまと、大八島のたんじょう
+    title: 隠岐と、筑紫島（九州）の4つの顔
     art:
       src: /assets/kojiki/scene-06.png
-      alt: 朝日に照らされた見下ろし島々を丘の上からイザナギとイザナミが見渡す操演シーン
-      caption: こうして8つの島がそろい、この世界は「大八島国」と呼ばれるようになった。
-      palette: sunrise
+      alt: 日本海に隠岐が生まれ、続いて西の海に火山をいただく筑紫島（九州）が隆起する操演シーン
+      caption: 九州もまた「身ひとつにして面四つ」。4つの国すべてに日の神の名が刻まれる。
+      palette: ocean
       choreography: kuniumi-06
     modern: |
-      そして8ばんめに生まれたのが、いちばん大きな[[大倭豊秋津島|place:oyamato]]（本州）だ。
-      最初に生まれた8つの島をあわせて、この国は[[大八島国|concept:oyashima]]と呼ばれるようになった。
-      [[イザナギ|deity:izanagi]]と[[イザナミ|deity:izanami]]の壮大なプロジェクト「国生み」は、ひとまず大成功！……でも、つぎに待っている「神生み」では、とんでもない事件が起きるのだった。
+      つぎに生まれたのは日本海の[[隠岐之三子島|place:oki]]で、[[またの名|concept:matanona]]を天之忍許呂別という。
+      続いて西の大きな[[筑紫島|place:tsukushi]]（九州）を生んだ。この島もまた[[体はひとつで顔がよっつ|concept:mi-hitotsu]]あり、顔ごとに名がついている。筑紫国は[[白日別|deity:shirahiwake]]、豊国は[[豊日別|deity:toyohiwake]]、肥国は[[建日向日豊久士比泥別|deity:takehimukahi]]、そして熊曽国は[[建日別|deity:takehiwake]]という。
     original: |
-      次生[[大倭豊秋津島|place:oyamato]]、[[亦名|concept:matanona]]天御虚空豊秋津根別。故、因此八島先所生、謂[[大八島國|concept:oyashima]]。
+      次生[[隠岐之三子島|place:oki]]、[[亦名|concept:matanona]]天之忍許呂別。次生[[筑紫島|place:tsukushi]]。此島亦、[[身一而有面四|concept:mi-hitotsu]]。毎面有名。故、筑紫國謂[[白日別|deity:shirahiwake]]、豊國謂[[豊日別|deity:toyohiwake]]、肥國謂[[建日向日豊久士比泥別|deity:takehimukahi]]、熊曽國謂[[建日別|deity:takehiwake]]。
     original_reading: |
-      次に[[大倭豊秋津島|place:oyamato]]を生みき、[[またの名|concept:matanona]]は天御虚空豊秋津根別。かれ、この八島ぞ先づ生める国なるに因りて、[[大八島国|concept:oyashima]]と謂ふ。
+      次に[[隠岐之三子島|place:oki]]を生みき、[[またの名|concept:matanona]]は天之忍許呂別。次に[[筑紫島|place:tsukushi]]を生みき。この島もまた、[[身ひとつにして面四つあり|concept:mi-hitotsu]]。面ごとに名あり。かれ、筑紫国は[[白日別|deity:shirahiwake]]と謂ひ、豊国は[[豊日別|deity:toyohiwake]]と謂ひ、肥国は[[建日向日豊久士比泥別|deity:takehimukahi]]と謂ひ、熊曽国は[[建日別|deity:takehiwake]]と謂ふ。
+    ruby_notes: []
+
+  - id: scene-07
+    order: 7
+    title: 壱岐・対馬・佐渡の島々
+    art:
+      src: /assets/kojiki/scene-07.png
+      alt: 玄界灘に壱岐と細長い対馬が浮かび上がり、北の日本海に佐渡が誕生する操演シーン
+      caption: 西の海路の要所と北の島がそろい、大八島はあとひとつ。
+      palette: ocean
+      choreography: kuniumi-07
+    modern: |
+      さらに[[伊伎島|place:iki]]（壱岐）を生んだ。[[またの名|concept:matanona]]を天比登都柱という。
+      つぎに[[津島|place:tsushima]]（対馬）を生んだ。[[またの名|concept:matanona]]を天之狭手依比売という。
+      そして北の海には[[佐度島|place:sado]]（佐渡）が生まれた。
+    original: |
+      次生[[伊伎島|place:iki]]、[[亦名|concept:matanona]]謂天比登都柱。次生[[津島|place:tsushima]]、[[亦名|concept:matanona]]謂天之狭手依比賣。次生[[佐度島|place:sado]]。
+    original_reading: |
+      次に[[伊伎島|place:iki]]を生みき、[[またの名|concept:matanona]]は天比登都柱と謂ふ。次に[[津島|place:tsushima]]を生みき、[[またの名|concept:matanona]]は天之狭手依比売と謂ふ。次に[[佐度島|place:sado]]を生みき。
+    ruby_notes: []
+
+  - id: scene-08
+    order: 8
+    title: おおやまと、大八島国の完成
+    art:
+      src: /assets/kojiki/scene-08.png
+      alt: 夜明けの海と金雲のもと、雪をいただく富士山を擁する本州が隆起し、8つの島がそろう操演シーン
+      caption: こうして最初に生まれた8つの島がそろい、「大八島国」と呼ばれるようになった。
+      palette: sunrise
+      choreography: kuniumi-08
+    modern: |
+      つぎに8ばんめの島として、いちばん大きな[[大倭豊秋津島|place:oyamato]]（本州）を生んだ。[[またの名|concept:matanona]]を天御虚空豊秋津根別という。
+      こうして、この8つの島が最初に生まれた国であることから、この地は[[大八島国|concept:oyashima]]と呼ばれるようになった。
+    original: |
+      次生[[大倭豊秋津島|place:oyamato]]、[[亦名|concept:matanona]]謂天御虚空豊秋津根別。故、因此八島先所生、謂[[大八島國|concept:oyashima]]。
+    original_reading: |
+      次に[[大倭豊秋津島|place:oyamato]]を生みき、[[またの名|concept:matanona]]は天御虚空豊秋津根別と謂ふ。かれ、この八島ぞ先づ生める国なるに因りて、[[大八島国|concept:oyashima]]と謂ふ。
+    ruby_notes: []
+
+  - id: scene-09
+    order: 9
+    title: 帰り道に生まれた、6つの小島
+    art:
+      src: /assets/kojiki/scene-09.png
+      alt: 大八島を生み終えて還る道すがら、瀬戸内海から西海にかけて6つの小島が次々と生まれる操演シーン
+      caption: 大八島国のあと、帰り道に生まれた6つの小島をもって「国生み」は完結する。
+      palette: sunrise
+      choreography: kuniumi-09
+    modern: |
+      そうしてのち、帰り道についたとき、[[吉備児島|place:kibi-no-kojima]]（[[またの名|concept:matanona]]・建日方別）を生んだ。つぎに[[小豆島|place:azukijima]]（またの名・大野手比売）、つぎに[[大島|place:ooshima]]（またの名・大多麻流別）、つぎに[[女島|place:himejima]]（またの名・天一根）を生んだ。
+      さらに西の海へ[[知訶島|place:chika]]（またの名・天之忍男）、つぎに[[両児島|place:futago]]（またの名・天両屋）を生んだ。（吉備児島から天両屋島まで、あわせて6つの島である。）
+    original: |
+      然後、還坐之時、生[[吉備兒島|place:kibi-no-kojima]]、[[亦名|concept:matanona]]謂建日方別。次生[[小豆島|place:azukijima]]、[[亦名|concept:matanona]]謂大野手比賣。次生[[大島|place:ooshima]]、[[亦名|concept:matanona]]謂大多麻流別。次生[[女島|place:himejima]]、[[亦名|concept:matanona]]謂天一根。次生[[知訶島|place:chika]]、[[亦名|concept:matanona]]謂天之忍男。次生[[兩兒島|place:futago]]、[[亦名|concept:matanona]]謂天兩屋。（自吉備兒島至天兩屋島并六島）
+    original_reading: |
+      しかして後、還り坐す時に、[[吉備児島|place:kibi-no-kojima]]を生みき、[[またの名|concept:matanona]]は建日方別と謂ふ。次に[[小豆島|place:azukijima]]を生みき、[[またの名|concept:matanona]]は大野手比売と謂ふ。次に[[大島|place:ooshima]]を生みき、[[またの名|concept:matanona]]は大多麻流別と謂ふ。次に[[女島|place:himejima]]を生みき、[[またの名|concept:matanona]]は天一根と謂ふ。次に[[知訶島|place:chika]]を生みき、[[またの名|concept:matanona]]は天之忍男と謂ふ。次に[[両児島|place:futago]]を生みき、[[またの名|concept:matanona]]は天両屋と謂ふ。（吉備児島より天両屋島まで并せて六島）
     ruby_notes: []

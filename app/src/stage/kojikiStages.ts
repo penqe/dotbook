@@ -417,13 +417,97 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
   },
 
   // ---------------------------------------------------------------------------
-  // Scene 4: いちばんはじめの島、淡路と四国
+  // Scene 4: 高天原の相談と「太占（ふとまに）」
+  // Celestial cloud terrace in Takamagahara with sacred hearth & pillars:
+  // Izanagi & Izanami ascend and bow -> Futomani divination flame sparks ->
+  // celestial oracle reveals the cause -> they nod and prepare to return below!
+  // ---------------------------------------------------------------------------
+  "kuniumi-04": {
+    id: "kuniumi-04",
+    backdrop: "sky_cloud",
+    originX: 112,
+    originY: 42,
+    buildupMs: 920,
+    durationMs: 10200,
+    floatingShadowOffsetY: 14,
+    blocks: [
+      // Cloud terrace base (z=0)
+      ...fillBlockBox(2, 2, 6, 6, 0, "cloud", (x, y) => Math.abs(x + y) % 2, {
+        phase: "ground",
+      }),
+      // Elevated plain-timber celestial dais (z=1)
+      ...fillBlockBox(3, 3, 5, 5, 1, "wood_plank", (x, y) => Math.abs(x + y) % 2, {
+        phase: "ground",
+      }),
+      // Entry steps at SE edge (z=1)
+      { x: 5, y: 6, z: 1, block: "wood_plank", phase: "ground" },
+      { x: 6, y: 5, z: 1, block: "wood_plank", phase: "ground" },
+
+      // Sacred celestial twin pillars framing the Futomani hearth
+      ...stackBlocks(3, 2, 1, 3, "pillar_sacred", { phase: "structure" }),
+      { x: 3, y: 2, z: 4, block: "gold_ornament", phase: "structure" },
+      ...stackBlocks(2, 3, 1, 3, "pillar_sacred", { phase: "structure" }),
+      { x: 2, y: 3, z: 4, block: "gold_ornament", phase: "structure" },
+
+      // Futomani divination hearth (太占の聖火壇) at the center-back of the dais
+      { x: 3, y: 3, z: 2, block: "hearth", phase: "structure" },
+    ],
+    actors: [
+      {
+        sprite: "izanagi",
+        x: 5.2,
+        y: 5.8,
+        z: 1,
+        facing: "nw",
+        timeline: [
+          { atMs: 0, x: 5.2, y: 5.8, facing: "nw", pose: "walk" },
+          { atMs: 1400, x: 4.3, y: 4.6, facing: "nw", pose: "walk" },
+          { atMs: 2000, x: 4.3, y: 4.6, facing: "nw", pose: "bow", emote: "..." },
+          { atMs: 3200, x: 4.3, y: 4.6, facing: "nw", pose: "bow", emote: "sweat" },
+          { atMs: 4200, x: 4.3, y: 4.6, facing: "nw", pose: "shock", hopPx: 2, emote: "!" },
+          { atMs: 5600, x: 4.3, y: 4.6, facing: "nw", pose: "bow" },
+          { atMs: 6800, x: 4.3, y: 4.6, facing: "ne", pose: "happy", emote: "spark" },
+          { atMs: 8800, x: 4.8, y: 5.2, facing: "se", pose: "walk" },
+          { atMs: 10200, x: 4.8, y: 5.2, facing: "se", pose: "idle" },
+        ],
+      },
+      {
+        sprite: "izanami",
+        x: 5.8,
+        y: 5.0,
+        z: 1,
+        facing: "nw",
+        timeline: [
+          { atMs: 0, x: 5.8, y: 5.0, facing: "nw", pose: "walk" },
+          { atMs: 1400, x: 4.9, y: 3.9, facing: "nw", pose: "walk" },
+          { atMs: 2000, x: 4.9, y: 3.9, facing: "nw", pose: "bow", emote: "sweat" },
+          { atMs: 3200, x: 4.9, y: 3.9, facing: "nw", pose: "bow", emote: "..." },
+          { atMs: 4300, x: 4.9, y: 3.9, facing: "nw", pose: "shock", hopPx: 2, emote: "!" },
+          { atMs: 5600, x: 4.9, y: 3.9, facing: "nw", pose: "bow" },
+          { atMs: 6900, x: 4.9, y: 3.9, facing: "sw", pose: "happy", emote: "heart" },
+          { atMs: 8800, x: 5.4, y: 4.6, facing: "se", pose: "walk" },
+          { atMs: 10200, x: 5.4, y: 4.6, facing: "se", pose: "idle" },
+        ],
+      },
+    ],
+    effects: [
+      { type: "floating_cloud", x: 24, y: 18, scale: 0.9, drift: 3 },
+      { type: "floating_cloud", x: 186, y: 20, scale: 0.85, drift: 3 },
+    ],
+    cues: [
+      { type: "sparkle_burst", startMs: 3500, endMs: 5600, x: 3, y: 3, z: 3 },
+      { type: "sparkle_burst", startMs: 6800, endMs: 8400, x: 4.6, y: 4.2, z: 2 },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Scene 5: やり直し、淡路島と四国の4つの顔
   // Clear call-and-response acting:
   // Meet silently -> Izanagi steps half-pace forward & bows/speaks first (heart) ->
   // Izanami reacts & replies (bow + heart) -> Awaji rises -> Shikoku rises!
   // ---------------------------------------------------------------------------
-  "kuniumi-04": {
-    id: "kuniumi-04",
+  "kuniumi-05": {
+    id: "kuniumi-05",
     backdrop: "ocean_day",
     originX: 104,
     originY: 26,
@@ -532,19 +616,20 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
   },
 
   // ---------------------------------------------------------------------------
-  // Scene 5: 西へ南へ、島がどんどんふえる
-  // Uses the exact Japan archipelago coordinates & organic shapes shared with Scene 6!
-  // Starts with Awaji + Shikoku already born, then Oki -> Kyushu -> Iki -> Tsushima -> Sado rise in order!
+  // Scene 6: 隠岐と、筑紫島（九州）の4つの顔
+  // Uses the shared north-up Japan archipelago grid:
+  // Awaji + Shikoku already born -> Oki rises in Sea of Japan -> Kyushu (with Mt. Aso volcano
+  // and 4 flowers for its 4 faces!) rises dramatically in the southwest!
   // ---------------------------------------------------------------------------
-  "kuniumi-05": {
-    id: "kuniumi-05",
+  "kuniumi-06": {
+    id: "kuniumi-06",
     backdrop: "ocean_day",
     originX: 106,
     originY: 26,
     buildupMs: 880,
-    durationMs: 10600,
+    durationMs: 10000,
     blocks: [
-      // Already born in Scene 4: Awaji & Shikoku (deities watch from Shikoku)
+      // Already born in Scene 5: Awaji & Shikoku
       ...buildShapedIsland(ISLAND_AWAJI, {
         flowers: [[8, 5]],
         extra: { phase: "ground" },
@@ -560,26 +645,18 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       // 1) 隠岐之三子島 rises in the Sea of Japan
       ...buildShapedIsland(ISLAND_OKI, {
         flowers: [[0, 1]],
-        extra: { appearAtMs: 1400, appearMotion: "rise" },
+        extra: { appearAtMs: 1800, appearMotion: "rise" },
       }),
-      // 2) 筑紫島 (縦長の九州 + 阿蘇火山) rises in the southwest
+      // 2) 筑紫島 (九州 — 4 faces + Mt. Aso volcano!) rises in the southwest
       ...buildShapedIsland(ISLAND_KYUSHU, {
-        flowers: [[3, 10]],
+        flowers: [
+          [3, 10],
+          [4, 10],
+          [3, 11],
+          [5, 12],
+        ],
         volcanoAt: [4, 11],
-        extra: { appearAtMs: 2900, appearMotion: "rise" },
-      }),
-      // 3) 伊伎島 (壱岐) rises in the Genkai Sea
-      ...buildShapedIsland(ISLAND_IKI, {
-        flowers: [[0, 8]],
-        extra: { appearAtMs: 4700, appearMotion: "rise" },
-      }),
-      // 4) 津島 (細長い対馬) rises in the Korea Strait
-      ...buildShapedIsland(ISLAND_TSUSHIMA, {
-        extra: { appearAtMs: 6000, appearMotion: "rise" },
-      }),
-      // 5) 佐度島 (佐渡) rises in the northeast Sea of Japan
-      ...buildShapedIsland(ISLAND_SADO, {
-        extra: { appearAtMs: 7300, appearMotion: "rise" },
+        extra: { appearAtMs: 4200, appearMotion: "rise" },
       }),
     ],
     actors: [
@@ -591,14 +668,12 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
         facing: "nw",
         timeline: [
           { atMs: 0, x: 7.7, y: 8.9, facing: "ne", pose: "raise", emote: "!" },
-          { atMs: 1450, x: 7.7, y: 8.9, facing: "ne", pose: "happy", emote: "spark" },
-          { atMs: 2800, x: 7.7, y: 8.9, facing: "sw", pose: "raise" },
-          { atMs: 3200, x: 7.7, y: 8.9, facing: "sw", pose: "happy", hopPx: 2, emote: "spark" },
-          { atMs: 4700, x: 7.7, y: 8.9, facing: "nw", pose: "raise" },
-          { atMs: 6000, x: 7.7, y: 8.9, facing: "nw", pose: "happy" },
-          { atMs: 7300, x: 7.7, y: 8.9, facing: "ne", pose: "happy", hopPx: 2, emote: "spark" },
-          { atMs: 9800, x: 7.7, y: 8.9, facing: "se", pose: "idle" },
-          { atMs: 10600, x: 7.7, y: 8.9, facing: "se", pose: "idle" },
+          { atMs: 1900, x: 7.7, y: 8.9, facing: "ne", pose: "happy", hopPx: 2, emote: "spark" },
+          { atMs: 3600, x: 7.7, y: 8.9, facing: "sw", pose: "raise" },
+          { atMs: 4400, x: 7.7, y: 8.9, facing: "sw", pose: "shock", hopPx: 2, emote: "!" },
+          { atMs: 5600, x: 7.7, y: 8.9, facing: "sw", pose: "happy", hopPx: 2, emote: "spark" },
+          { atMs: 9000, x: 7.7, y: 8.9, facing: "se", pose: "idle" },
+          { atMs: 10000, x: 7.7, y: 8.9, facing: "se", pose: "idle" },
         ],
       },
       {
@@ -609,13 +684,12 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
         facing: "nw",
         timeline: [
           { atMs: 0, x: 8.6, y: 8.4, facing: "ne", pose: "bow" },
-          { atMs: 1450, x: 8.6, y: 8.4, facing: "ne", pose: "happy" },
-          { atMs: 2950, x: 8.6, y: 8.4, facing: "sw", pose: "shock", hopPx: 2, emote: "!" },
-          { atMs: 4700, x: 8.6, y: 8.4, facing: "nw", pose: "happy", emote: "heart" },
-          { atMs: 6000, x: 8.6, y: 8.4, facing: "nw", pose: "happy" },
-          { atMs: 7300, x: 8.6, y: 8.4, facing: "ne", pose: "happy", hopPx: 2, emote: "heart" },
-          { atMs: 9800, x: 8.6, y: 8.4, facing: "sw", pose: "idle" },
-          { atMs: 10600, x: 8.6, y: 8.4, facing: "sw", pose: "idle" },
+          { atMs: 1900, x: 8.6, y: 8.4, facing: "ne", pose: "happy", emote: "heart" },
+          { atMs: 3600, x: 8.6, y: 8.4, facing: "sw", pose: "idle" },
+          { atMs: 4400, x: 8.6, y: 8.4, facing: "sw", pose: "shock", hopPx: 2, emote: "!" },
+          { atMs: 5600, x: 8.6, y: 8.4, facing: "sw", pose: "happy", hopPx: 2, emote: "heart" },
+          { atMs: 9000, x: 8.6, y: 8.4, facing: "sw", pose: "idle" },
+          { atMs: 10000, x: 8.6, y: 8.4, facing: "sw", pose: "idle" },
         ],
       },
     ],
@@ -624,25 +698,118 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       { type: "floating_cloud", x: 184, y: 14, scale: 0.75, drift: 3 },
     ],
     cues: [
-      { type: "splash", startMs: 1350, endMs: 2050, x: 0, y: 1, z: 0 },
-      { type: "sparkle_burst", startMs: 1450, endMs: 2400, x: 0, y: 1, z: 1 },
-      { type: "splash", startMs: 2850, endMs: 3650, x: 4, y: 11, z: 0 },
-      { type: "sparkle_burst", startMs: 2950, endMs: 4200, x: 4, y: 11, z: 3 },
-      { type: "splash", startMs: 4650, endMs: 5350, x: 0, y: 8, z: 0 },
-      { type: "splash", startMs: 5950, endMs: 6650, x: -4, y: 5.5, z: 0 },
-      { type: "splash", startMs: 7250, endMs: 8000, x: 3, y: -2, z: 0 },
-      { type: "sparkle_burst", startMs: 7350, endMs: 8800, x: 3, y: -2, z: 1 },
+      { type: "splash", startMs: 1750, endMs: 2550, x: 0, y: 1, z: 0 },
+      { type: "sparkle_burst", startMs: 1850, endMs: 3200, x: 0, y: 1, z: 1 },
+      { type: "splash", startMs: 4150, endMs: 5100, x: 4, y: 11, z: 0 },
+      { type: "sparkle_burst", startMs: 4300, endMs: 6400, x: 4, y: 11, z: 3 },
     ],
   },
 
   // ---------------------------------------------------------------------------
-  // Scene 6: おおやまと、大八島のたんじょう
+  // Scene 7: 壱岐・対馬・佐渡の島々
+  // Awaji + Shikoku + Oki + Kyushu are already born ->
+  // Iki rises (Genkai Sea) -> slender Tsushima rises (Korea Strait) -> Sado rises (Sea of Japan)!
+  // ---------------------------------------------------------------------------
+  "kuniumi-07": {
+    id: "kuniumi-07",
+    backdrop: "ocean_day",
+    originX: 106,
+    originY: 26,
+    buildupMs: 880,
+    durationMs: 10200,
+    blocks: [
+      // Already born in Scenes 5 & 6: Awaji, Shikoku, Oki, Kyushu
+      ...buildShapedIsland(ISLAND_AWAJI, {
+        flowers: [[8, 5]],
+        extra: { phase: "ground" },
+      }),
+      ...buildShapedIsland(ISLAND_SHIKOKU, {
+        flowers: [
+          [7, 9],
+          [9, 8],
+        ],
+        extra: { phase: "ground" },
+      }),
+      ...buildShapedIsland(ISLAND_OKI, {
+        flowers: [[0, 1]],
+        extra: { phase: "ground" },
+      }),
+      ...buildShapedIsland(ISLAND_KYUSHU, {
+        flowers: [[3, 10]],
+        peakAt: [4, 11],
+        extra: { phase: "ground" },
+      }),
+
+      // 1) 伊伎島 (壱岐) rises in the Genkai Sea
+      ...buildShapedIsland(ISLAND_IKI, {
+        flowers: [[0, 8]],
+        extra: { appearAtMs: 1600, appearMotion: "rise" },
+      }),
+      // 2) 津島 (細長い対馬) rises in the Korea Strait
+      ...buildShapedIsland(ISLAND_TSUSHIMA, {
+        extra: { appearAtMs: 3800, appearMotion: "rise" },
+      }),
+      // 3) 佐度島 (佐渡) rises in the northeastern Sea of Japan
+      ...buildShapedIsland(ISLAND_SADO, {
+        extra: { appearAtMs: 6200, appearMotion: "rise" },
+      }),
+    ],
+    actors: [
+      {
+        sprite: "izanagi",
+        x: 7.7,
+        y: 8.9,
+        z: 1,
+        facing: "nw",
+        timeline: [
+          { atMs: 0, x: 7.7, y: 8.9, facing: "nw", pose: "raise" },
+          { atMs: 1700, x: 7.7, y: 8.9, facing: "nw", pose: "happy", hopPx: 2, emote: "spark" },
+          { atMs: 3900, x: 7.7, y: 8.9, facing: "nw", pose: "happy", emote: "!" },
+          { atMs: 5600, x: 7.7, y: 8.9, facing: "ne", pose: "raise" },
+          { atMs: 6350, x: 7.7, y: 8.9, facing: "ne", pose: "happy", hopPx: 2, emote: "spark" },
+          { atMs: 9200, x: 7.7, y: 8.9, facing: "se", pose: "idle" },
+          { atMs: 10200, x: 7.7, y: 8.9, facing: "se", pose: "idle" },
+        ],
+      },
+      {
+        sprite: "izanami",
+        x: 8.6,
+        y: 8.4,
+        z: 1,
+        facing: "nw",
+        timeline: [
+          { atMs: 0, x: 8.6, y: 8.4, facing: "nw", pose: "idle" },
+          { atMs: 1700, x: 8.6, y: 8.4, facing: "nw", pose: "happy", emote: "heart" },
+          { atMs: 3900, x: 8.6, y: 8.4, facing: "nw", pose: "happy", hopPx: 1 },
+          { atMs: 5600, x: 8.6, y: 8.4, facing: "ne", pose: "bow" },
+          { atMs: 6350, x: 8.6, y: 8.4, facing: "ne", pose: "happy", hopPx: 2, emote: "heart" },
+          { atMs: 9200, x: 8.6, y: 8.4, facing: "sw", pose: "idle" },
+          { atMs: 10200, x: 8.6, y: 8.4, facing: "sw", pose: "idle" },
+        ],
+      },
+    ],
+    effects: [
+      { type: "floating_cloud", x: 16, y: 12, scale: 0.75, drift: 3 },
+      { type: "floating_cloud", x: 184, y: 14, scale: 0.75, drift: 3 },
+    ],
+    cues: [
+      { type: "splash", startMs: 1550, endMs: 2300, x: 0, y: 8, z: 0 },
+      { type: "sparkle_burst", startMs: 1650, endMs: 2800, x: 0, y: 8, z: 1 },
+      { type: "splash", startMs: 3750, endMs: 4550, x: -4, y: 5.5, z: 0 },
+      { type: "sparkle_burst", startMs: 3850, endMs: 5000, x: -4, y: 5.5, z: 1 },
+      { type: "splash", startMs: 6150, endMs: 6950, x: 3, y: -2, z: 0 },
+      { type: "sparkle_burst", startMs: 6250, endMs: 7800, x: 3, y: -2, z: 1 },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Scene 8: おおやまと、大八島国の完成
   // Authentic Japan archipelago geography & silhouettes — all 8 islands clearly sea-separated:
-  // 7 islands from Scenes 4-5 are already in place, then the sweeping Honshu arc (Chugoku ->
+  // 7 islands from Scenes 5-7 are already in place, then the sweeping Honshu arc (Chugoku ->
   // Kansai -> Chubu/Mt. Fuji -> Kanto -> NE Tohoku) rises at 1800ms to complete 大八島国!
   // ---------------------------------------------------------------------------
-  "kuniumi-06": {
-    id: "kuniumi-06",
+  "kuniumi-08": {
+    id: "kuniumi-08",
     backdrop: "ocean_dawn",
     originX: 106,
     originY: 26,
@@ -733,6 +900,116 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       { type: "splash", startMs: 1750, endMs: 2650, x: 7, y: 0, z: 0 },
       { type: "sparkle_burst", startMs: 1900, endMs: 4000, x: 7, y: 0, z: 2 },
       { type: "sparkle_burst", startMs: 6800, endMs: 8800, x: 8.2, y: 8.7, z: 2 },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Scene 9: 帰り道に生まれた、6つの小島
+  // All 8 great islands of 大八島国 stand completed under golden dawn skies;
+  // then the 6 smaller islets (吉備児島・小豆島・大島・女島・知訶島・両児島) pop up
+  // in sequence as low blooming islets from Seto Inland Sea to the western sea!
+  // ---------------------------------------------------------------------------
+  "kuniumi-09": {
+    id: "kuniumi-09",
+    backdrop: "ocean_dawn",
+    originX: 106,
+    originY: 26,
+    buildupMs: 960,
+    durationMs: 11200,
+    blocks: [
+      // Completed 大八島国 (all 8 main islands)
+      ...buildShapedIsland(ISLAND_TSUSHIMA, { extra: { phase: "ground" } }),
+      ...buildShapedIsland(ISLAND_IKI, {
+        flowers: [[0, 8]],
+        extra: { phase: "ground" },
+      }),
+      ...buildShapedIsland(ISLAND_KYUSHU, {
+        flowers: [[3, 10]],
+        peakAt: [4, 11],
+        extra: { phase: "ground" },
+      }),
+      ...buildShapedIsland(ISLAND_OKI, { extra: { phase: "ground" } }),
+      ...buildShapedIsland(ISLAND_AWAJI, {
+        flowers: [[8, 5]],
+        extra: { phase: "ground" },
+      }),
+      ...buildShapedIsland(ISLAND_SHIKOKU, {
+        flowers: [
+          [7, 9],
+          [9, 8],
+        ],
+        extra: { phase: "ground" },
+      }),
+      ...buildShapedIsland(ISLAND_SADO, { extra: { phase: "ground" } }),
+      ...buildShapedIsland(ISLAND_HONSHU, {
+        flowers: [
+          [4, 2],
+          [6, 0],
+          [7, -2],
+        ],
+        peakAt: [7, 0],
+        extra: { phase: "ground" },
+      }),
+
+      // The 6 smaller islets (小島 — low z=0 blooming islets in clean open-sea positions)
+      // 1) 吉備児島
+      { x: 10, y: 5, z: 0, block: "grass_flower", appearAtMs: 1400, appearMotion: "rise" },
+      // 2) 小豆島
+      { x: 11, y: 3, z: 0, block: "grass_flower", appearAtMs: 2600, appearMotion: "rise" },
+      // 3) 大島 (周防大島 — western Seto sea)
+      { x: 3, y: 7, z: 0, block: "grass_flower", appearAtMs: 3800, appearMotion: "rise" },
+      // 4) 女島 (姫島 — Bungo Channel between Kyushu & Shikoku)
+      { x: 7, y: 11, z: 0, block: "grass_flower", appearAtMs: 5000, appearMotion: "rise" },
+      // 5) 知訶島 (五島列島 — west of Kyushu)
+      { x: 0, y: 11, z: 0, block: "grass_flower", appearAtMs: 6200, appearMotion: "rise" },
+      // 6) 両児島 (男女群島 — far SW of Kyushu)
+      { x: 2, y: 13, z: 0, block: "grass_flower", appearAtMs: 7400, appearMotion: "rise" },
+    ],
+    actors: [
+      {
+        sprite: "izanagi",
+        x: 7.7,
+        y: 8.9,
+        z: 1,
+        facing: "ne",
+        timeline: [
+          { atMs: 0, x: 7.7, y: 8.9, facing: "ne", pose: "idle" },
+          { atMs: 1450, x: 7.7, y: 8.9, facing: "ne", pose: "raise", emote: "spark" },
+          { atMs: 3850, x: 7.7, y: 8.9, facing: "nw", pose: "happy" },
+          { atMs: 6250, x: 7.7, y: 8.9, facing: "sw", pose: "raise", emote: "spark" },
+          { atMs: 7600, x: 7.7, y: 8.9, facing: "se", pose: "happy", hopPx: 2, emote: "spark" },
+          { atMs: 9400, x: 7.7, y: 8.9, facing: "se", pose: "bow" },
+          { atMs: 11200, x: 7.7, y: 8.9, facing: "se", pose: "idle" },
+        ],
+      },
+      {
+        sprite: "izanami",
+        x: 8.6,
+        y: 8.4,
+        z: 1,
+        facing: "ne",
+        timeline: [
+          { atMs: 0, x: 8.6, y: 8.4, facing: "ne", pose: "idle" },
+          { atMs: 2650, x: 8.6, y: 8.4, facing: "ne", pose: "happy", emote: "heart" },
+          { atMs: 5050, x: 8.6, y: 8.4, facing: "sw", pose: "happy" },
+          { atMs: 7600, x: 8.6, y: 8.4, facing: "sw", pose: "happy", hopPx: 2, emote: "heart" },
+          { atMs: 9400, x: 8.6, y: 8.4, facing: "sw", pose: "bow", emote: "heart" },
+          { atMs: 11200, x: 8.6, y: 8.4, facing: "sw", pose: "idle" },
+        ],
+      },
+    ],
+    effects: [
+      { type: "floating_cloud", x: 14, y: 11, scale: 0.7, drift: 3 },
+      { type: "floating_cloud", x: 186, y: 12, scale: 0.7, drift: 3 },
+    ],
+    cues: [
+      { type: "splash", startMs: 1350, endMs: 1950, x: 10, y: 5, z: 0 },
+      { type: "splash", startMs: 2550, endMs: 3150, x: 11, y: 3, z: 0 },
+      { type: "splash", startMs: 3750, endMs: 4350, x: 3, y: 7, z: 0 },
+      { type: "splash", startMs: 4950, endMs: 5550, x: 7, y: 11, z: 0 },
+      { type: "splash", startMs: 6150, endMs: 6750, x: 0, y: 11, z: 0 },
+      { type: "splash", startMs: 7350, endMs: 8050, x: 2, y: 13, z: 0 },
+      { type: "sparkle_burst", startMs: 7600, endMs: 9800, x: 8.2, y: 8.7, z: 2 },
     ],
   },
 };

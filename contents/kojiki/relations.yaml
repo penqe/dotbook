@@ -25,7 +25,7 @@ relations:
     to: place:onogoro
     kind: created
     label: 塩のしずくから
-    unlock_at: scene-02
+    unlock_at: scene-01
 
   - id: rel-pillar
     from: place:onogoro
@@ -38,75 +38,180 @@ relations:
     from: [deity:izanagi, deity:izanami]
     to: deity:hiruko
     kind: parent_of
-    label: 最初の子（舟で流す）
+    label: 最初の子（葦船で流す）
     unlock_at: scene-03
 
   - id: rel-awashima
     from: [deity:izanagi, deity:izanami]
     to: place:awashima
     kind: parent_of
-    label: 数の外
+    label: 子の例に入らず
     unlock_at: scene-03
+
+  - id: rel-futomani
+    from: place:takamagahara
+    to: concept:futomani
+    kind: located_at
+    label: やり直しを託宣
+    unlock_at: scene-04
 
   - id: rel-awaji
     from: [deity:izanagi, deity:izanami]
     to: place:awaji
     kind: created
     label: 大八島 #1
-    unlock_at: scene-04
+    unlock_at: scene-05
 
   - id: rel-iyo
     from: [deity:izanagi, deity:izanami]
     to: place:iyo-no-futana
     kind: created
     label: 大八島 #2（4面）
-    unlock_at: scene-04
+    unlock_at: scene-05
+
+  - id: rel-ehime
+    from: place:iyo-no-futana
+    to: deity:ehime
+    kind: aspect_of
+    label: 伊予の顔
+    unlock_at: scene-05
+
+  - id: rel-iiyorihiko
+    from: place:iyo-no-futana
+    to: deity:iiyorihiko
+    kind: aspect_of
+    label: 讃岐の顔
+    unlock_at: scene-05
+
+  - id: rel-oogetsuhime
+    from: place:iyo-no-futana
+    to: deity:oogetsuhime
+    kind: aspect_of
+    label: 粟国の顔
+    unlock_at: scene-05
+
+  - id: rel-takeyoriwake
+    from: place:iyo-no-futana
+    to: deity:takeyoriwake
+    kind: aspect_of
+    label: 土左の顔
+    unlock_at: scene-05
 
   - id: rel-oki
     from: [deity:izanagi, deity:izanami]
     to: place:oki
     kind: created
     label: 大八島 #3
-    unlock_at: scene-05
+    unlock_at: scene-06
 
   - id: rel-tsukushi
     from: [deity:izanagi, deity:izanami]
     to: place:tsukushi
     kind: created
     label: 大八島 #4（4面）
-    unlock_at: scene-05
+    unlock_at: scene-06
+
+  - id: rel-shirahiwake
+    from: place:tsukushi
+    to: deity:shirahiwake
+    kind: aspect_of
+    label: 筑紫の顔
+    unlock_at: scene-06
+
+  - id: rel-toyohiwake
+    from: place:tsukushi
+    to: deity:toyohiwake
+    kind: aspect_of
+    label: 豊国の顔
+    unlock_at: scene-06
+
+  - id: rel-takehimukahi
+    from: place:tsukushi
+    to: deity:takehimukahi
+    kind: aspect_of
+    label: 肥国の顔
+    unlock_at: scene-06
+
+  - id: rel-takehiwake
+    from: place:tsukushi
+    to: deity:takehiwake
+    kind: aspect_of
+    label: 熊曽の顔
+    unlock_at: scene-06
 
   - id: rel-iki
     from: [deity:izanagi, deity:izanami]
     to: place:iki
     kind: created
     label: 大八島 #5
-    unlock_at: scene-05
+    unlock_at: scene-07
 
   - id: rel-tsushima
     from: [deity:izanagi, deity:izanami]
     to: place:tsushima
     kind: created
     label: 大八島 #6
-    unlock_at: scene-05
+    unlock_at: scene-07
 
   - id: rel-sado
     from: [deity:izanagi, deity:izanami]
     to: place:sado
     kind: created
     label: 大八島 #7
-    unlock_at: scene-05
+    unlock_at: scene-07
 
   - id: rel-oyamato
     from: [deity:izanagi, deity:izanami]
     to: place:oyamato
     kind: created
     label: 大八島 #8
-    unlock_at: scene-06
+    unlock_at: scene-08
 
   - id: rel-oyashima
     from: place:oyamato
     to: concept:oyashima
     kind: aspect_of
     label: 8島そろう
-    unlock_at: scene-06
+    unlock_at: scene-08
+
+  - id: rel-kibi
+    from: [deity:izanagi, deity:izanami]
+    to: place:kibi-no-kojima
+    kind: created
+    label: 小島 #1
+    unlock_at: scene-09
+
+  - id: rel-azukijima
+    from: [deity:izanagi, deity:izanami]
+    to: place:azukijima
+    kind: created
+    label: 小島 #2
+    unlock_at: scene-09
+
+  - id: rel-ooshima
+    from: [deity:izanagi, deity:izanami]
+    to: place:ooshima
+    kind: created
+    label: 小島 #3
+    unlock_at: scene-09
+
+  - id: rel-himejima
+    from: [deity:izanagi, deity:izanami]
+    to: place:himejima
+    kind: created
+    label: 小島 #4
+    unlock_at: scene-09
+
+  - id: rel-chika
+    from: [deity:izanagi, deity:izanami]
+    to: place:chika
+    kind: created
+    label: 小島 #5
+    unlock_at: scene-09
+
+  - id: rel-futago
+    from: [deity:izanagi, deity:izanami]
+    to: place:futago
+    kind: created
+    label: 小島 #6
+    unlock_at: scene-09
