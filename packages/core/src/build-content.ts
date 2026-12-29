@@ -66,7 +66,14 @@ async function compileBook(bookDir: string): Promise<CompiledBook> {
       validSceneIds.add(scene.id);
       const modernTokens = parseKentenText(scene.modern);
       const originalTokens = parseKentenText(scene.original);
-      const sceneEntityIds = extractEntityIds([...modernTokens, ...originalTokens]);
+      const readingTokens = scene.original_reading
+        ? parseKentenText(scene.original_reading)
+        : undefined;
+      const sceneEntityIds = extractEntityIds([
+        ...modernTokens,
+        ...originalTokens,
+        ...(readingTokens ?? []),
+      ]);
 
       for (const entityId of sceneEntityIds) {
         if (!entities[entityId]) {
@@ -84,6 +91,7 @@ async function compileBook(bookDir: string): Promise<CompiledBook> {
         ...scene,
         modernTokens,
         originalTokens,
+        readingTokens,
         entityIds: sceneEntityIds,
       };
     });

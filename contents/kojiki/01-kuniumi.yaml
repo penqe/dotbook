@@ -20,7 +20,7 @@ scenes:
     original: |
       於是天神諸命以、詔[[伊邪那岐命|deity:izanagi]]、[[伊邪那美命|deity:izanami]]二柱神、修理固成是[[多陀用幣流之國|concept:tadayou]]、賜[[天沼矛|item:amenonuboko]]而言依賜也。故、二柱神立天浮橋而、指下其沼矛以畫者、鹽[[許袁呂許袁呂|concept:koworokoworo]]邇畫鳴而、引上時。
     original_reading: |
-      ここに天つ神もろもろの命もちて、伊邪那岐命・伊邪那美命の二柱の神に「この漂へる国を修理り固め成せ」と詔りて、天沼矛を賜ひて、言依さし賜ひき。故、二柱の神、天の浮橋に立たして、その沼矛を指し下ろして画きたまへば、塩こをろこをろに画き鳴して引き上げたまふ時。
+      ここに天つ神もろもろの命もちて、[[伊邪那岐命|deity:izanagi]]・[[伊邪那美命|deity:izanami]]の二柱の神に「この[[漂へる国|concept:tadayou]]を修理り固め成せ」と詔りて、[[天沼矛|item:amenonuboko]]を賜ひて、言依さし賜ひき。故、二柱の神、天の浮橋に立たして、その沼矛を指し下ろして画きたまへば、塩[[こをろこをろ|concept:koworokoworo]]に画き鳴して引き上げたまふ時。
     ruby_notes: []
 
   - id: scene-02
@@ -39,7 +39,7 @@ scenes:
     original: |
       自其矛末垂落之鹽、累積成島。是[[淤能碁呂島|place:onogoro]]。於其島天降坐而、見立[[天之御柱|item:amenomihashira]]、見立[[八尋殿|concept:yahirodono]]。
     original_reading: |
-      その矛の末より垂り落つる塩、累積りて島と成る。これ淤能碁呂島なり。その島に天降りまして、天の御柱を見立て、八尋殿を見立てたまひき。
+      その矛の末より垂り落つる塩、累積りて島と成る。これ[[淤能碁呂島|place:onogoro]]なり。その島に天降りまして、[[天の御柱|item:amenomihashira]]を見立て、[[八尋殿|concept:yahirodono]]を見立てたまひき。
     ruby_notes: []
 
   - id: scene-03
@@ -58,7 +58,7 @@ scenes:
     original: |
       故、其所生之子、[[水蛭子|deity:hiruko]]。此子者入葦船而流去。次生[[淡島|place:awashima]]。是亦不入子之例。
     original_reading: |
-      かれ、その生みませる御子は、水蛭子。この子は葦船に入れて流し去てき。次に淡島を生みき。これもまた子の例に入らず。
+      かれ、その生みませる御子は、[[水蛭子|deity:hiruko]]。この子は葦船に入れて流し去てき。次に[[淡島|place:awashima]]を生みき。これもまた子の例に入らず。
     ruby_notes: []
 
   - id: scene-04
@@ -77,7 +77,7 @@ scenes:
     original: |
       故、其所生之島、先[[淡道之穂之狭別島|place:awaji]]。次生[[伊予之二名島|place:iyo-no-futana]]。此島者、[[身一而有面四|concept:mi-hitotsu]]。毎面有名。
     original_reading: |
-      かれ、その生みませる島は、まづ淡道之穂之狭別島。次に伊予之二名島を生みき。この島は、身ひとつにして面四つあり。面ごとに名あり。
+      かれ、その生みませる島は、まづ[[淡道之穂之狭別島|place:awaji]]。次に[[伊予之二名島|place:iyo-no-futana]]を生みき。この島は、[[身ひとつにして面四つあり|concept:mi-hitotsu]]。面ごとに名あり。
     ruby_notes: []
 
   - id: scene-05
@@ -95,7 +95,7 @@ scenes:
     original: |
       次生[[隠岐之三子島|place:oki]]、[[亦名|concept:matanona]]天之忍許呂別。次生[[筑紫島|place:tsukushi]]。此島亦、[[身一而有面四|concept:mi-hitotsu]]。次生[[伊伎島|place:iki]]。次生[[津島|place:tsushima]]。次生[[佐度島|place:sado]]。
     original_reading: |
-      次に隠岐之三子島を生みき、またの名は天之忍許呂別。次に筑紫島を生みき。この島もまた、身ひとつにして面四つあり。次に伊伎島、次に津島、次に佐度島を生みき。
+      次に[[隠岐之三子島|place:oki]]を生みき、[[またの名|concept:matanona]]は天之忍許呂別。次に[[筑紫島|place:tsukushi]]を生みき。この島もまた、[[身ひとつにして面四つあり|concept:mi-hitotsu]]。次に[[伊伎島|place:iki]]、次に[[津島|place:tsushima]]、次に[[佐度島|place:sado]]を生みき。
     ruby_notes: []
 
   - id: scene-06
@@ -114,5 +114,5 @@ scenes:
     original: |
       次生[[大倭豊秋津島|place:oyamato]]、[[亦名|concept:matanona]]天御虚空豊秋津根別。故、因此八島先所生、謂[[大八島國|concept:oyashima]]。
     original_reading: |
-      次に大倭豊秋津島を生みき、またの名は天御虚空豊秋津根別。かれ、この八島ぞ先づ生める国なるに因りて、大八島国と謂ふ。
+      次に[[大倭豊秋津島|place:oyamato]]を生みき、[[またの名|concept:matanona]]は天御虚空豊秋津根別。かれ、この八島ぞ先づ生める国なるに因りて、[[大八島国|concept:oyashima]]と謂ふ。
     ruby_notes: []

@@ -151,7 +151,7 @@ export function SceneReader({
             aria-label="古事記 原文（縦組み）"
             onScroll={() => syncScroll("original")}
           >
-            {originalMode === "kanbun" || !scene.original_reading ? (
+            {originalMode === "kanbun" || !scene.readingTokens ? (
               <p className="vertical-prose prose-original">
                 <KentenText
                   tokens={scene.originalTokens}
@@ -161,7 +161,11 @@ export function SceneReader({
               </p>
             ) : (
               <p className="vertical-prose prose-reading">
-                {scene.original_reading}
+                <KentenText
+                  tokens={scene.readingTokens}
+                  collectedIds={collectedIds}
+                  onSelectEntity={onSelectEntity}
+                />
               </p>
             )}
           </div>

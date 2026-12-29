@@ -156,31 +156,23 @@ button:focus-visible {
   transition: width 220ms steps(6, end);
 }
 
-.reset-btn,
 .menu-btn {
+  display: inline-grid;
+  place-items: center;
   background: var(--bg-card);
   border: 2px solid var(--border-pixel);
   border-radius: 0;
-  padding: 4px 8px;
+  padding: 4px 6px;
   font-family: var(--font-pixel);
   font-size: 0.78rem;
   box-shadow: var(--shadow-pixel-sm);
 }
 
-.menu-btn {
-  display: inline-grid;
-  place-items: center;
-  padding: 4px 6px;
-}
-
-.reset-btn:hover,
 .menu-btn:hover {
   background: var(--bg-panel);
 }
 
-.reset-btn:active,
-.menu-btn:active,
-.nav-btn:active:not(:disabled) {
+.menu-btn:active {
   transform: translate(2px, 2px);
   box-shadow: none;
 }
@@ -245,34 +237,6 @@ button:focus-visible {
 /* Scene Reader */
 .reader-card {
   overflow: hidden;
-}
-
-.scene-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
-  background: var(--bg-panel);
-  border-bottom: 2px solid var(--border-pixel);
-}
-
-.scene-step-badge {
-  font-family: var(--font-pixel);
-  font-size: 0.78rem;
-  background: var(--bg-rpg);
-  color: var(--ink-rpg);
-  padding: 2px 8px;
-  border-radius: 3px;
-  flex-shrink: 0;
-}
-
-.scene-title {
-  margin: 0;
-  font-family: var(--font-pixel);
-  font-size: 1.05rem;
-  letter-spacing: 0.03em;
-  flex: 1;
 }
 
 /* bitmap-view: Height-constrained 224x126 512C display flanked by 8-bit gauge side panels */
@@ -687,93 +651,6 @@ button:focus-visible {
   .lore-inline {
     animation: none;
   }
-}
-
-/* Ruby / Classical Notes */
-.notes-list {
-  margin-top: 12px;
-  display: grid;
-  gap: 8px;
-}
-
-.note-item {
-  padding: 8px 12px;
-  background: var(--bg-paper);
-  border-left: 4px solid var(--accent-gold);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  font-size: 0.85rem;
-}
-
-.note-term {
-  font-family: var(--font-classic);
-  font-weight: 700;
-  margin-right: 6px;
-}
-
-.note-reading {
-  font-size: 0.78rem;
-  color: var(--ink-muted);
-  margin-right: 8px;
-}
-
-/* Scene Pagination */
-.scene-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
-  background: var(--bg-panel);
-  border-top: 2px solid var(--border-pixel);
-}
-
-.nav-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--bg-card);
-  border: 2px solid var(--border-pixel);
-  border-radius: var(--radius-sm);
-  padding: 7px 14px;
-  font-family: var(--font-pixel);
-  font-size: 0.88rem;
-  box-shadow: var(--shadow-pixel-sm);
-}
-
-.nav-btn:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-.nav-btn.primary {
-  background: var(--accent-vermilion);
-  color: #fff;
-}
-
-.scene-dots {
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: center;
-  gap: 6px;
-}
-
-.scene-dot {
-  width: 10px;
-  height: 10px;
-  padding: 0;
-  border-radius: 2px;
-  border: 1.5px solid var(--border-pixel);
-  background: var(--bg-card);
-}
-
-.scene-dot.active {
-  background: var(--accent-vermilion);
-  transform: scale(1.18);
-}
-
-.scene-dot.visited {
-  background: var(--accent-matcha);
 }
 
 /* Collection Side Panel (Desktop Tabs + Mobile View) */

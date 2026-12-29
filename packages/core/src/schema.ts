@@ -175,6 +175,7 @@ export type InlineToken = TextToken | KentenToken;
 export interface CompiledScene extends Scene {
   modernTokens: InlineToken[];
   originalTokens: InlineToken[];
+  readingTokens?: InlineToken[];
   entityIds: string[];
 }
 
