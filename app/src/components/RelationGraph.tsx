@@ -17,23 +17,40 @@ interface RelationGraphProps {
  * Series chapters without fixed overrides automatically fall back to a grid layout.
  */
 const NODE_POSITIONS: Record<string, { x: number; y: number }> = {
-  "place:takamagahara": { x: 260, y: 46 },
-  "deity:izanagi": { x: 145, y: 140 },
-  "deity:izanami": { x: 375, y: 140 },
-  "item:amenonuboko": { x: 260, y: 215 },
-  "place:onogoro": { x: 110, y: 295 },
-  "item:amenomihashira": { x: 110, y: 372 },
-  "deity:hiruko": { x: 260, y: 295 },
-  "place:awashima": { x: 405, y: 295 },
-  "place:awaji": { x: 74, y: 472 },
-  "place:iyo-no-futana": { x: 198, y: 472 },
-  "place:oki": { x: 322, y: 472 },
-  "place:tsukushi": { x: 446, y: 472 },
-  "place:iki": { x: 74, y: 544 },
-  "place:tsushima": { x: 198, y: 544 },
-  "place:sado": { x: 322, y: 544 },
-  "place:oyamato": { x: 446, y: 544 },
-  "concept:oyashima": { x: 260, y: 622 },
+  "place:takamagahara": { x: 200, y: 46 },
+  "concept:futomani": { x: 380, y: 46 },
+  "deity:izanagi": { x: 145, y: 138 },
+  "deity:izanami": { x: 375, y: 138 },
+  "item:amenonuboko": { x: 260, y: 212 },
+  "place:onogoro": { x: 110, y: 292 },
+  "item:amenomihashira": { x: 110, y: 368 },
+  "deity:hiruko": { x: 260, y: 292 },
+  "place:awashima": { x: 405, y: 292 },
+  "place:awaji": { x: 74, y: 468 },
+  "place:iyo-no-futana": { x: 198, y: 468 },
+  "place:oki": { x: 322, y: 468 },
+  "place:tsukushi": { x: 446, y: 468 },
+  "place:iki": { x: 74, y: 540 },
+  "place:tsushima": { x: 198, y: 540 },
+  "place:sado": { x: 322, y: 540 },
+  "place:oyamato": { x: 446, y: 540 },
+  "concept:oyashima": { x: 260, y: 612 },
+  // Shikoku & Kyushu 4 aspect deities
+  "deity:ehime": { x: 74, y: 694 },
+  "deity:iiyorihiko": { x: 198, y: 694 },
+  "deity:oogetsuhime": { x: 322, y: 694 },
+  "deity:takeyoriwake": { x: 446, y: 694 },
+  "deity:shirahiwake": { x: 74, y: 760 },
+  "deity:toyohiwake": { x: 198, y: 760 },
+  "deity:takehimukahi": { x: 322, y: 760 },
+  "deity:takehiwake": { x: 446, y: 760 },
+  // 6 smaller islands born on the return journey
+  "place:kibi-no-kojima": { x: 96, y: 856 },
+  "place:azukijima": { x: 260, y: 856 },
+  "place:ooshima": { x: 424, y: 856 },
+  "place:himejima": { x: 96, y: 924 },
+  "place:chika": { x: 260, y: 924 },
+  "place:futago": { x: 424, y: 924 },
 };
 
 export function RelationGraph({
@@ -57,7 +74,7 @@ export function RelationGraph({
       <div className="viz-frame">
         <svg
           className="viz-svg"
-          viewBox="0 0 520 666"
+          viewBox="0 0 520 972"
           role="img"
           aria-label="国生みの漸進的相関図"
         >
@@ -70,18 +87,40 @@ export function RelationGraph({
             fill="#625c52"
             fontFamily="var(--font-pixel)"
           >
-            高天原
+            高天原・太占
           </text>
 
-          <rect x="12" y="418" width="496" height="164" rx="6" fill="#e6f0e9" />
+          <rect x="12" y="414" width="496" height="164" rx="6" fill="#e6f0e9" />
           <text
             x="24"
-            y="438"
+            y="434"
             fontSize="11"
             fill="#2f7d57"
             fontFamily="var(--font-pixel)"
           >
             大八島（8つの島）
+          </text>
+
+          <rect x="12" y="646" width="496" height="148" rx="6" fill="#f3ebe0" />
+          <text
+            x="24"
+            y="666"
+            fontSize="11"
+            fill="#8b5a2b"
+            fontFamily="var(--font-pixel)"
+          >
+            四国・九州の4つの顔（面ごとの神名）
+          </text>
+
+          <rect x="12" y="808" width="496" height="150" rx="6" fill="#e6eef3" />
+          <text
+            x="24"
+            y="828"
+            fontSize="11"
+            fill="#2b5b7a"
+            fontFamily="var(--font-pixel)"
+          >
+            帰り道の小島（6つの島）
           </text>
 
           {/* Visible relation edges */}
