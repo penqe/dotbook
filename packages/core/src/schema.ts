@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BlockStageSchema } from "./stage-schema.js";
 
 /**
  * Series-agnostic entity roles.
@@ -95,6 +96,7 @@ export const SceneArtSchema = z.object({
   caption: z.string().min(1),
   palette: z.string().optional(),
   choreography: z.string().optional(),
+  stage: BlockStageSchema.optional(),
 });
 export type SceneArt = z.infer<typeof SceneArtSchema>;
 
