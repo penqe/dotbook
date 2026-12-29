@@ -62,66 +62,117 @@ export function RelationGraph({
   const collectedSet = new Set(progress.collectedIds);
   const visibleRelations = getVisibleRelations(book, chapter, progress);
 
+  const isKojikiLayout =
+    book.meta.book_id === "kojiki" &&
+    Object.keys(NODE_POSITIONS).some((id) => Boolean(book.entities[id]));
+
+  // For non-Kojiki books, include all entities participating in relations (or chapter collectibles)
+  const nodeIds: string[] = (() => {
+    if (isKojikiLayout) {
+      return Object.keys(NODE_POSITIONS).filter((id) => Boolean(book.entities[id]));
+    }
+    const ids: string[] = [];
+    const seen = new Set<string>();
+    const add = (id: string) => {
+      if (!book.entities[id] || seen.has(id)) return;
+      seen.add(id);
+      ids.push(id);
+    };
+    for (const rel of book.relations) {
+      const froms = Array.isArray(rel.from) ? rel.from : [rel.from];
+      for (const id of froms) add(id);
+      add(rel.to);
+    }
+    if (ids.length === 0) {
+      for (const id of chapter.collectibleEntityIds) add(id);
+    }
+    return ids;
+  })();
+
+  const dynamicPositions = new Map<string, { x: number; y: number }>();
+  if (!isKojikiLayout) {
+    const cols = 3;
+    const colXs = [94, 260, 426];
+    nodeIds.forEach((id, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      dynamicPositions.set(id, {
+        x: colXs[col],
+        y: 54 + row * 86,
+      });
+    });
+  }
+
   const getPos = (id: string, fallbackIdx: number) => {
-    if (NODE_POSITIONS[id]) return NODE_POSITIONS[id];
-    const col = fallbackIdx % 4;
-    const row = Math.floor(fallbackIdx / 4);
-    return { x: 80 + col * 120, y: 60 + row * 85 };
+    if (isKojikiLayout && NODE_POSITIONS[id]) return NODE_POSITIONS[id];
+    const dyn = dynamicPositions.get(id);
+    if (dyn) return dyn;
+    const col = fallbackIdx % 3;
+    const row = Math.floor(fallbackIdx / 3);
+    return { x: 94 + col * 166, y: 54 + row * 86 };
   };
+
+  const viewHeight = isKojikiLayout
+    ? 972
+    : Math.max(240, Math.ceil(nodeIds.length / 3) * 86 + 32);
 
   return (
     <div>
       <div className="viz-frame">
         <svg
           className="viz-svg"
-          viewBox="0 0 520 972"
+          viewBox={`0 0 520 ${viewHeight}`}
           role="img"
-          aria-label="国生みの漸進的相関図"
+          aria-label={`${book.meta.title}の漸進的相関図`}
         >
-          {/* Tier backdrop bands */}
-          <rect x="12" y="14" width="496" height="68" rx="6" fill="#efe6cf" />
-          <text
-            x="24"
-            y="34"
-            fontSize="11"
-            fill="#625c52"
-            fontFamily="var(--font-pixel)"
-          >
-            高天原・太占
-          </text>
+          {/* Tier backdrop bands (Kojiki Chapter 1 genealogy) */}
+          {isKojikiLayout && (
+            <>
+              <rect x="12" y="14" width="496" height="68" rx="6" fill="#efe6cf" />
+              <text
+                x="24"
+                y="34"
+                fontSize="11"
+                fill="#625c52"
+                fontFamily="var(--font-pixel)"
+              >
+                高天原・太占
+              </text>
 
-          <rect x="12" y="414" width="496" height="164" rx="6" fill="#e6f0e9" />
-          <text
-            x="24"
-            y="434"
-            fontSize="11"
-            fill="#2f7d57"
-            fontFamily="var(--font-pixel)"
-          >
-            大八島（8つの島）
-          </text>
+              <rect x="12" y="414" width="496" height="164" rx="6" fill="#e6f0e9" />
+              <text
+                x="24"
+                y="434"
+                fontSize="11"
+                fill="#2f7d57"
+                fontFamily="var(--font-pixel)"
+              >
+                大八島（8つの島）
+              </text>
 
-          <rect x="12" y="646" width="496" height="148" rx="6" fill="#f3ebe0" />
-          <text
-            x="24"
-            y="666"
-            fontSize="11"
-            fill="#8b5a2b"
-            fontFamily="var(--font-pixel)"
-          >
-            四国・九州の4つの顔（面ごとの神名）
-          </text>
+              <rect x="12" y="646" width="496" height="148" rx="6" fill="#f3ebe0" />
+              <text
+                x="24"
+                y="666"
+                fontSize="11"
+                fill="#8b5a2b"
+                fontFamily="var(--font-pixel)"
+              >
+                四国・九州の4つの顔（面ごとの神名）
+              </text>
 
-          <rect x="12" y="808" width="496" height="150" rx="6" fill="#e6eef3" />
-          <text
-            x="24"
-            y="828"
-            fontSize="11"
-            fill="#2b5b7a"
-            fontFamily="var(--font-pixel)"
-          >
-            帰り道の小島（6つの島）
-          </text>
+              <rect x="12" y="808" width="496" height="150" rx="6" fill="#e6eef3" />
+              <text
+                x="24"
+                y="828"
+                fontSize="11"
+                fill="#2b5b7a"
+                fontFamily="var(--font-pixel)"
+              >
+                帰り道の小島（6つの島）
+              </text>
+            </>
+          )}
 
           {/* Visible relation edges */}
           {visibleRelations.map(({ relation, fromIds }) => {
@@ -132,6 +183,7 @@ export function RelationGraph({
               const midX = (fromPos.x + toPos.x) / 2;
               const midY = (fromPos.y + toPos.y) / 2;
               const isSpouse = relation.kind === "spouse_of";
+              const isRivals = relation.kind === "rivals";
               return (
                 <g key={`${relation.id}-${fromId}`}>
                   <line
@@ -139,9 +191,13 @@ export function RelationGraph({
                     y1={fromPos.y}
                     x2={toPos.x}
                     y2={toPos.y}
-                    stroke={isSpouse ? "#c94a38" : "#2c6e91"}
+                    stroke={isSpouse || isRivals ? "#c94a38" : "#2c6e91"}
                     strokeWidth={isSpouse ? 3 : 2}
-                    strokeDasharray={relation.kind === "located_at" ? "4 3" : undefined}
+                    strokeDasharray={
+                      relation.kind === "located_at" || isRivals
+                        ? "4 3"
+                        : undefined
+                    }
                   />
                   {activeFromIds.length === 1 && (
                     <text
@@ -161,7 +217,7 @@ export function RelationGraph({
           })}
 
           {/* Entity nodes */}
-          {Object.keys(NODE_POSITIONS).map((id, idx) => {
+          {nodeIds.map((id, idx) => {
             const entity = book.entities[id];
             if (!entity) return null;
             const pos = getPos(id, idx);

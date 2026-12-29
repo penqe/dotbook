@@ -771,6 +771,76 @@ const SPRITES: Record<string, string[]> = {
     "....kmmk....",
     "....kkkk....",
   ],
+  bookshelf: [
+    ".kkkkkkkkkk.",
+    ".krkbbkggkk.",
+    ".krkbbkggkk.",
+    ".krkbbkggkk.",
+    ".kkkkkkkkkk.",
+    ".knnnnnnnnk.",
+    ".kkkkkkkkkk.",
+    ".kekrrkbbkk.",
+    ".kekrrkbbkk.",
+    ".knnnnnnnnk.",
+    ".kkkkkkkkkk.",
+    "............",
+  ],
+  note: [
+    "..kkkkkkkk..",
+    ".kcccccccck.",
+    ".kcggggggck.",
+    ".kcccccccck.",
+    ".kckkkkkkck.",
+    ".kcccccccck.",
+    ".kckkkkccck.",
+    ".kcccccccck.",
+    ".kckkkkkkck.",
+    ".kcccccccck.",
+    "..kkkkkkkk..",
+    "............",
+  ],
+  alias: [
+    ".....kkkkk..",
+    "....kgggggk.",
+    "...kggkgggk.",
+    "..kggggggk..",
+    ".kggggggk...",
+    "kggggggk....",
+    "kggccggk....",
+    "kgggggk.....",
+    ".kgggk......",
+    "..kkk.......",
+    "............",
+    "............",
+  ],
+  person_default: [
+    "...kkkkkk...",
+    "..khhhhhhk..",
+    "..khsssshhk.",
+    "..khskkshk..",
+    "...kssssk...",
+    "..kbbbbbbk..",
+    ".kbbccccbbk.",
+    ".kbbbbbbbbk.",
+    "..kbbbbbbk..",
+    "..kknnnkk...",
+    "............",
+    "............",
+  ],
+  item_default: [
+    "....kkkk....",
+    "...kggggk...",
+    "..kgwwwwgk..",
+    "..kggggggk..",
+    ".kddddddddk.",
+    ".kddggggddk.",
+    ".kddddddddk.",
+    "..kddddddk..",
+    "...kkkkkk...",
+    "............",
+    "............",
+    "............",
+  ],
 };
 
 interface PixelIconProps {
@@ -786,9 +856,13 @@ export function PixelIcon({ name, size = 18, className }: PixelIconProps) {
       ? SPRITES["place:onogoro"]
       : name.startsWith("deity:")
         ? SPRITES["deity:izanagi"]
-        : name.startsWith("concept:")
-          ? SPRITES["concept:matanona"]
-          : SPRITES.locked);
+        : name.startsWith("person:")
+          ? SPRITES.person_default
+          : name.startsWith("item:")
+            ? SPRITES.item_default
+            : name.startsWith("concept:")
+              ? SPRITES["concept:matanona"]
+              : SPRITES.locked);
 
   return (
     <svg

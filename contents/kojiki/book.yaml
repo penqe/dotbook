@@ -3,5 +3,27 @@ series: dotbook-kojiki
 title: 古事記
 subtitle: 8bit 絵物語でめぐる、にほんのはじまり
 tagline: 圏点をタップして、神さまと島とアイテムをポケットにつめよう。
+author: 太安万侶（編）
+era: 712年・日本神話
+accent_color: "#c94a38"
+order: 1
+lower_tier:
+  label: 古事記（下段）の表示
+  default_mode: reading
+  modes:
+    - id: reading
+      label: 書き下し
+      kind: parallel
+      source: original_reading
+      style: classic
+    - id: kanbun
+      label: 原文（漢文）
+      kind: parallel
+      source: original
+      style: classic
+    - id: off
+      label: 1段集中
+      kind: off
+      source: none
 chapters:
   - 01-kuniumi.yaml

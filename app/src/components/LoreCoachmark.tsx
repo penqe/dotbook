@@ -288,7 +288,7 @@ export function LoreCoachmark({
         </div>
 
         <p className="coachmark-body">
-          光ることばをタップすると、神さま・島・ことばを<strong>ずかん</strong>に採集できます。
+          光ることばをタップすると、登場人物・場所・ことばを<strong>ずかん</strong>に採集できます。
         </p>
 
         <div className="coachmark-foot">
