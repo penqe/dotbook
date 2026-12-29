@@ -425,7 +425,7 @@ export function renderPuppetryFrame(
       const cloudDrift = Math.round(Math.sin(t * Math.PI * 2) * 4);
       drawIsoCloud(ctx, 36 + cloudDrift, 20, 1);
 
-      // 2:1 Isometric Floating Bridge (NE -> SW)
+      // 2:1 Isometric Floating Bridge (NE -> SW): centerline cy = 122 - cx / 2
       const segments: Array<{ i: number; cx: number; cy: number }> = [];
       for (let i = 0; i < 15; i++) {
         segments.push({ i, cx: 224 - i * 16, cy: 10 + i * 8 });
@@ -436,7 +436,7 @@ export function renderPuppetryFrame(
         fillIsoDiamond(ctx, s.cx, s.cy + 16, 20, 10, P.seaShadow);
       }
 
-      // Pass 2: Support pilings dipping into foam
+      // Pass 2: Support pilings dipping into foam (every 3 segments)
       for (const s of segments) {
         if (s.i % 3 === 1) {
           drawIsoBox(ctx, s.cx + 10, s.cy + 6, 3, 2, 13, P.woodLeft, P.woodLeft, P.woodRight, P.ink);
@@ -444,11 +444,8 @@ export function renderPuppetryFrame(
         }
       }
 
-      // Pass 3: Far-side handrail posts + Bridge deck planks
+      // Pass 3: Bridge deck planks + far-side (NW) handrail posts (symmetric cadence: i % 2 === 0)
       for (const s of segments) {
-        if (s.i % 2 === 0) {
-          drawIsoBox(ctx, s.cx - 10, s.cy - 8, 2, 1, 7, P.woodPost, P.woodLeft, P.woodRight, P.ink);
-        }
         drawIsoBox(
           ctx,
           s.cx,
@@ -461,48 +458,53 @@ export function renderPuppetryFrame(
           P.woodRight,
           P.ink,
         );
+        if (s.i % 2 === 0) {
+          // NW post base at (cx - 9, cy - 5), top at (cx - 9, cy - 11)
+          drawIsoBox(ctx, s.cx - 9, s.cy - 11, 2, 1, 6, P.woodPost, P.woodLeft, P.woodRight, P.ink);
+        }
       }
 
-      // Pass 4: Izanagi & Izanami standing on isometric bridge (painter's order!)
+      // Pass 4: Izanagi & Izanami standing ON the bridge deck centerline (cy = 122 - cx / 2)
       const stirX = Math.round(Math.cos(t * Math.PI * 4) * 5);
       const stirY = Math.round(Math.sin(t * Math.PI * 4) * 2.5);
-      const step = Math.floor(elapsedMs / 420);
+      const step = Math.floor(safeMs / 420);
 
       drawSorted([
         {
-          sortY: 54,
-          draw: () =>
-            drawIsoCharacter(ctx, "izanami", 114, 54, "se", step, t > 0.72),
-        },
-        {
           sortY: 64,
           draw: () =>
-            drawIsoCharacter(ctx, "izanagi", 94, 64, "se", step, false),
+            drawIsoCharacter(ctx, "izanami", 116, 64, "se", step, t > 0.72),
+        },
+        {
+          sortY: 74,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanagi", 96, 74, "se", step, false),
         },
       ]);
 
-      // Pass 5: Front-side handrail posts
+      // Pass 5: Front-side (SE) handrail posts (exact symmetric partner at i % 2 === 0!)
       for (const s of segments) {
-        if (s.i % 3 === 0) {
-          drawIsoBox(ctx, s.cx + 10, s.cy + 2, 2, 1, 5, P.woodPost, P.woodLeft, P.woodRight, P.ink);
+        if (s.i % 2 === 0) {
+          // SE post base at (cx + 9, cy + 5), top at (cx + 9, cy - 1)
+          drawIsoBox(ctx, s.cx + 9, s.cy - 1, 2, 1, 6, P.woodPost, P.woodLeft, P.woodRight, P.ink);
         }
       }
 
       // Pass 6: Animated isometric concentric vortex & golden jeweled spear
-      const vx = 140 + stirX;
-      const vy = 94 + stirY;
+      const vx = 142 + stirX;
+      const vy = 98 + stirY;
       const pulse = tick % 3;
       drawIsoRipple(ctx, vx, vy, 20 + pulse * 2, 10 + pulse, P.seaLight);
       drawIsoRipple(ctx, vx, vy, 12 + pulse, 6 + Math.floor(pulse / 2), P.seaFoam);
       fillIsoDiamond(ctx, vx, vy, 5, 2, P.white);
 
-      // Golden spear from Izanagi's hand into vortex
-      drawPixelLine(ctx, 98, 56, vx, vy, P.goldDark, 2);
-      drawPixelLine(ctx, 97, 55, vx - 1, vy - 1, P.gold, 1);
+      // Golden spear from Izanagi's hand on the bridge down into the vortex
+      drawPixelLine(ctx, 100, 66, vx, vy, P.goldDark, 2);
+      drawPixelLine(ctx, 99, 65, vx - 1, vy - 1, P.gold, 1);
       px(ctx, vx - 1, vy - 1, 3, 2, P.goldLight);
 
       if (t > 0.45 && t < 0.8) {
-        drawEmote(ctx, 102, 24, t > 0.62 ? "spark" : "!");
+        drawEmote(ctx, 104, 34, t > 0.62 ? "spark" : "!");
       }
       break;
     }
@@ -524,7 +526,7 @@ export function renderPuppetryFrame(
       drawIsoIsland(ctx, icx, icy, rx, ry);
 
       // Falling glowing salt droplets from spear tip above
-      const dropY = 14 + Math.round(((elapsedMs % 1100) / 1100) * 48);
+      const dropY = 14 + Math.round(((safeMs % 1100) / 1100) * 48);
       drawPixelLine(ctx, 78, 0, 106, 22, P.gold, 2);
       px(ctx, 108, dropY, 2, 3, P.white);
       px(ctx, 108, dropY + 1, 2, 1, P.goldLight);
@@ -536,7 +538,7 @@ export function renderPuppetryFrame(
         actors.push({ sortY: 64, draw: () => drawIsoPillar(ctx, 94, 66) });
       }
       if (grow > 0.72) {
-        const step = Math.floor(elapsedMs / 350);
+        const step = Math.floor(safeMs / 350);
         actors.push({
           sortY: 74,
           draw: () =>
@@ -563,36 +565,42 @@ export function renderPuppetryFrame(
       drawIsoOcean(ctx, "day", tick);
       drawIsoIsland(ctx, 112, 72, 68, 34);
 
-      const step = Math.floor(elapsedMs / 240);
+      const step = Math.floor(safeMs / 240);
       const meet = t > 0.74;
 
-      // Isometric diamond orbit around pillar (112, 68)
-      // Izanagi orbits clockwise; Izanami orbits counter-clockwise; they meet in front!
-      const orbitPos = (phase: number, reverse: boolean): { x: number; y: number; f: IsoFacing } => {
-        const p = reverse ? (1 - phase) % 1 : phase % 1;
-        // 4 diamond vertices: Front(112, 86) -> Left(78, 69) -> Back(112, 52) -> Right(146, 69)
-        if (p < 0.25) {
-          const u = p / 0.25;
-          return { x: 112 - u * 34, y: 86 - u * 17, f: "nw" };
-        } else if (p < 0.5) {
-          const u = (p - 0.25) / 0.25;
-          return { x: 78 + u * 34, y: 69 - u * 17, f: "ne" };
-        } else if (p < 0.75) {
-          const u = (p - 0.5) / 0.25;
-          return { x: 112 + u * 34, y: 52 + u * 17, f: "se" };
-        } else {
-          const u = (p - 0.75) / 0.25;
-          return { x: 146 - u * 34, y: 69 + u * 17, f: "sw" };
-        }
+      // Isometric diamond orbit around pillar (112, 68), facing ALWAYS matches movement velocity!
+      const orbitPos = (phase: number, clockwise: boolean): { x: number; y: number; f: IsoFacing } => {
+        const verts = clockwise
+          ? [
+              { x: 112, y: 86 }, // Front
+              { x: 78, y: 69 },  // Left
+              { x: 112, y: 52 }, // Back
+              { x: 146, y: 69 }, // Right
+            ]
+          : [
+              { x: 112, y: 86 }, // Front
+              { x: 146, y: 69 }, // Right
+              { x: 112, y: 52 }, // Back
+              { x: 78, y: 69 },  // Left
+            ];
+        const seg = Math.floor((phase % 1) * 4);
+        const u = ((phase % 1) * 4) - seg;
+        const a = verts[seg % 4];
+        const b = verts[(seg + 1) % 4];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const f: IsoFacing =
+          dx >= 0 ? (dy >= 0 ? "se" : "ne") : dy >= 0 ? "sw" : "nw";
+        return { x: a.x + dx * u, y: a.y + dy * u, f };
       };
 
       const phase = meet ? 0 : t / 0.74;
       const nagi = meet
         ? { x: 101, y: 84, f: "se" as IsoFacing }
-        : orbitPos(phase, false);
+        : orbitPos(phase, true);
       const nami = meet
         ? { x: 123, y: 84, f: "sw" as IsoFacing }
-        : orbitPos(phase, true);
+        : orbitPos(phase, false);
 
       drawSorted([
         { sortY: 68, draw: () => drawIsoPillar(ctx, 112, 68) },
@@ -634,7 +642,7 @@ export function renderPuppetryFrame(
       // Tiny bundle inside reed boat
       fillIsoDiamond(ctx, bx, by - 1, 4, 2, P.cream, P.ink);
 
-      const step = Math.floor(elapsedMs / 500);
+      const step = Math.floor(safeMs / 500);
       const talk = t > 0.62;
       drawSorted([
         {
@@ -671,33 +679,41 @@ export function renderPuppetryFrame(
       drawIsoCloud(ctx, 174, 16, 0.9);
       drawIsoIsland(ctx, 112, 72, 68, 34, P.dawnShadow);
 
-      const step = Math.floor(elapsedMs / 240);
+      const step = Math.floor(safeMs / 240);
       const done = t > 0.7;
       const phase = done ? 0 : t / 0.7;
 
-      const orbitPos = (p: number): { x: number; y: number; f: IsoFacing } => {
-        const pp = p % 1;
-        if (pp < 0.25) {
-          const u = pp / 0.25;
-          return { x: 112 + u * 32, y: 85 - u * 16, f: "ne" };
-        } else if (pp < 0.5) {
-          const u = (pp - 0.25) / 0.25;
-          return { x: 144 - u * 32, y: 69 - u * 16, f: "nw" };
-        } else if (pp < 0.75) {
-          const u = (pp - 0.5) / 0.25;
-          return { x: 112 - u * 32, y: 53 + u * 16, f: "sw" };
-        } else {
-          const u = (pp - 0.75) / 0.25;
-          return { x: 80 + u * 32, y: 69 + u * 16, f: "se" };
-        }
+      const orbitPos = (p: number, clockwise: boolean): { x: number; y: number; f: IsoFacing } => {
+        const verts = clockwise
+          ? [
+              { x: 112, y: 85 }, // Front
+              { x: 80, y: 69 },  // Left
+              { x: 112, y: 53 }, // Back
+              { x: 144, y: 69 }, // Right
+            ]
+          : [
+              { x: 112, y: 85 }, // Front
+              { x: 144, y: 69 }, // Right
+              { x: 112, y: 53 }, // Back
+              { x: 80, y: 69 },  // Left
+            ];
+        const seg = Math.floor((p % 1) * 4);
+        const u = ((p % 1) * 4) - seg;
+        const a = verts[seg % 4];
+        const b = verts[(seg + 1) % 4];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const f: IsoFacing =
+          dx >= 0 ? (dy >= 0 ? "se" : "ne") : dy >= 0 ? "sw" : "nw";
+        return { x: a.x + dx * u, y: a.y + dy * u, f };
       };
 
       const nagi = done
         ? { x: 100, y: 84, f: "se" as IsoFacing }
-        : orbitPos(phase);
+        : orbitPos(phase, false);
       const nami = done
         ? { x: 124, y: 84, f: "sw" as IsoFacing }
-        : orbitPos(1 - phase);
+        : orbitPos(phase, true);
 
       drawSorted([
         { sortY: 68, draw: () => drawIsoPillar(ctx, 112, 68) },
@@ -728,17 +744,17 @@ export function renderPuppetryFrame(
       drawIsoCloud(ctx, 16, 12, 0.8);
       drawIsoCloud(ctx, 182, 14, 0.8);
 
-      // 8 isometric islands of Oyashima!
+      // 8 isometric islands of Oyashima — sorted back-to-front by Y (painter's algorithm!)
       const islands = [
-        { x: 42, y: 92, rx: 22, ry: 11, volcano: true },  // 筑紫 (Kyushu)
-        { x: 30, y: 64, rx: 10, ry: 5, volcano: false },  // 対馬
-        { x: 52, y: 74, rx: 10, ry: 5, volcano: false },  // 壱岐
-        { x: 84, y: 42, rx: 12, ry: 6, volcano: false },  // 隠岐
-        { x: 112, y: 76, rx: 32, ry: 16, volcano: false },// 淡路・本州中央
-        { x: 96, y: 104, rx: 20, ry: 10, volcano: false },// 四国
-        { x: 164, y: 46, rx: 12, ry: 6, volcano: false }, // 佐渡
-        { x: 176, y: 74, rx: 28, ry: 14, volcano: true }, // 大倭豊秋津島 (Honshu)
-      ];
+        { x: 84, y: 42, rx: 12, ry: 6, volcano: false },   // 隠岐
+        { x: 164, y: 46, rx: 12, ry: 6, volcano: false },  // 佐渡
+        { x: 28, y: 58, rx: 10, ry: 5, volcano: false },   // 対馬
+        { x: 52, y: 70, rx: 10, ry: 5, volcano: false },   // 壱岐
+        { x: 176, y: 74, rx: 28, ry: 14, volcano: true },  // 大倭豊秋津島 (Honshu)
+        { x: 112, y: 76, rx: 32, ry: 16, volcano: false }, // 淡路・本州中央
+        { x: 42, y: 94, rx: 22, ry: 11, volcano: true },   // 筑紫 (Kyushu - closer -> drawn AFTER Iki!)
+        { x: 96, y: 104, rx: 20, ry: 10, volcano: false }, // 四国
+      ].sort((a, b) => a.y - b.y);
 
       for (const isl of islands) {
         drawIsoIsland(ctx, isl.x, isl.y, isl.rx, isl.ry);
@@ -753,7 +769,7 @@ export function renderPuppetryFrame(
         }
       }
 
-      const step = Math.floor(elapsedMs / 320);
+      const step = Math.floor(safeMs / 320);
       drawSorted([
         {
           sortY: 74,
