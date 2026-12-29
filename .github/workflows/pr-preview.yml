@@ -1,0 +1,201 @@
+name: PR Preview on GitHub Pages
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: gh-pages-publish
+  cancel-in-progress: false
+
+jobs:
+  deploy-preview:
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build PR preview bundle
+        env:
+          VITE_BASE: /dotbook/pr-preview/pr-${{ github.event.pull_request.number }}/
+        run: pnpm build
+
+      - name: Publish PR preview to gh-pages/pr-preview/pr-<number>
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          WORK_DIR="/tmp/gh-pages-pr-${PR_NUM}"
+          rm -rf "$WORK_DIR"
+          git clone --no-checkout "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$WORK_DIR"
+          cd "$WORK_DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages --depth=1
+            git checkout -B gh-pages origin/gh-pages
+          else
+            git checkout --orphan gh-pages
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          rm -rf "pr-preview/pr-${PR_NUM}"
+          mkdir -p "pr-preview/pr-${PR_NUM}"
+          cp -R "${GITHUB_WORKSPACE}/app/dist/." "pr-preview/pr-${PR_NUM}/"
+          touch .nojekyll
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No preview changes for PR #${PR_NUM}."
+            exit 0
+          fi
+
+          git commit -m "preview: update PR #${PR_NUM} (${HEAD_SHA::7})"
+          for attempt in 1 2 3; do
+            if git push origin gh-pages; then
+              exit 0
+            fi
+            git fetch origin gh-pages --depth=1
+            git rebase origin/gh-pages || exit 1
+          done
+          exit 1
+
+      - name: Comment preview URL on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const prNumber = context.payload.pull_request.number;
+            const sha = context.payload.pull_request.head.sha.slice(0, 7);
+            const previewUrl = `https://${owner.toLowerCase()}.github.io/${repo}/pr-preview/pr-${prNumber}/`;
+            const marker = "<!-- dotbook-pr-preview -->";
+            const body = [
+              marker,
+              "### PR プレビュー（実機確認用）",
+              "",
+              `- **プレビュー URL**: ${previewUrl}`,
+              `- **対象コミット**: \`${sha}\``,
+              "",
+              "> ※ GitHub Pages の反映に 1〜2 分ほどかかる場合があります。初回表示（FTUE 等）を確認したい場合は、右上の歯車メニュー → **「はじめから（進捗リセット）」** をお試しください。",
+            ].join("\n");
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number: prNumber,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: prNumber,
+                body,
+              });
+            }
+
+  cleanup-preview:
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove PR preview directory from gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          WORK_DIR="/tmp/gh-pages-cleanup-${PR_NUM}"
+          rm -rf "$WORK_DIR"
+          git clone --no-checkout "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$WORK_DIR"
+          cd "$WORK_DIR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if ! git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            echo "No gh-pages branch yet; nothing to clean up."
+            exit 0
+          fi
+
+          git fetch origin gh-pages --depth=1
+          git checkout -B gh-pages origin/gh-pages
+
+          if [ ! -d "pr-preview/pr-${PR_NUM}" ]; then
+            echo "Preview directory for PR #${PR_NUM} does not exist."
+            exit 0
+          fi
+
+          rm -rf "pr-preview/pr-${PR_NUM}"
+          git add -A
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+
+          git commit -m "preview: remove PR #${PR_NUM}"
+          for attempt in 1 2 3; do
+            if git push origin gh-pages; then
+              exit 0
+            fi
+            git fetch origin gh-pages --depth=1
+            git rebase origin/gh-pages || exit 1
+          done
+          exit 1
+
+      - name: Update preview comment on PR close
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const prNumber = context.payload.pull_request.number;
+            const marker = "<!-- dotbook-pr-preview -->";
+            const { data: comments } = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number: prNumber,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body: `${marker}\nPR のクローズに伴い、この PR のプレビュー（\`pr-preview/pr-${prNumber}/\`）は削除されました。`,
+              });
+            }
