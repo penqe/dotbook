@@ -121,6 +121,8 @@ export type BlockDetail =
   | "flame"
   | "candle_flame"
   | "onion_dome"
+  | "thatch_ridge"
+  | "timber_wall"
   | "snow_cap"
   | "icon_gold";
 
@@ -311,6 +313,18 @@ export const BLOCK_CATALOG: Record<BlockId, BlockSpec> = {
     heightPx: 6,
     footprint: "post",
   },
+  wood_wall: {
+    id: "wood_wall",
+    label: "素木板壁ブロック",
+    category: "architecture",
+    top: PAL512.sandTop,
+    left: PAL512.woodTop2,
+    right: PAL512.woodTop,
+    line: PAL512.ink,
+    heightPx: 6,
+    footprint: "full",
+    detail: "timber_wall",
+  },
   bridge_rail: {
     id: "bridge_rail",
     label: "欄干ポスト",
@@ -389,6 +403,19 @@ export const BLOCK_CATALOG: Record<BlockId, BlockSpec> = {
     line: PAL512.ink,
     heightPx: 4,
     footprint: "slab",
+  },
+  roof_thatch: {
+    id: "roof_thatch",
+    label: "茅葺き屋根（千木・鰹木）",
+    category: "architecture",
+    top: PAL512.sandLeft,
+    topAlt: PAL512.woodTop2,
+    left: PAL512.woodLeft,
+    right: PAL512.woodRight,
+    line: PAL512.ink,
+    heightPx: 5,
+    footprint: "full",
+    detail: "thatch_ridge",
   },
   roof_slate: {
     id: "roof_slate",

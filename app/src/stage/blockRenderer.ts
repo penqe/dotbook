@@ -1,4 +1,5 @@
 import type {
+  ActorCarry,
   ActorKeyframe,
   ActorPose,
   BackdropMood,
@@ -28,11 +29,13 @@ export const ROWS = STAGE_H / TILE_SIZE; // 16
 export const ISO_RX = 8;
 export const ISO_RY = 4;
 export const LAYER_Z_PX = 6;
-export const DEFAULT_BUILDUP_MS = 920;
-export const DEFAULT_DURATION_MS = 9600;
+export const DEFAULT_BUILDUP_MS = 960;
+export const DEFAULT_DURATION_MS = 10400;
 
 const DROP_DURATION_MS = 140;
 const DROP_HEIGHT_PX = 18;
+const APPEAR_DURATION_MS = 220;
+const SPEAR_FIXED_LEN = 46;
 
 function px(
   ctx: CanvasRenderingContext2D,
@@ -69,6 +72,8 @@ function getSeamlessGroup(block: BlockId): string | null {
       return "grass";
     case "wood_plank":
       return "wood_plank";
+    case "wood_wall":
+      return "wood_wall";
     case "cobble":
       return "cobble";
     case "snow":
@@ -80,21 +85,31 @@ function getSeamlessGroup(block: BlockId): string | null {
       return "plaster";
     case "roof_vermilion":
       return "roof_vermilion";
+    case "roof_thatch":
+      return "roof_thatch";
     default:
       return null;
   }
 }
 
+/** Determines whether a block belongs to Phase 1 (ground) or Phase 2 (structures/trees). */
+function resolveWipePhase(b: BlockPlacement, spec: BlockSpec): "ground" | "structure" {
+  if (b.phase) return b.phase;
+  if (spec.category === "nature" && b.z <= 1) return "ground";
+  if (
+    b.z <= 1 &&
+    (b.block === "wood_plank" || b.block === "cobble" || b.block === "carpet_red")
+  ) {
+    return "ground";
+  }
+  return "structure";
+}
+
 interface NeighborFlags {
-  /** Adjacent same-group block at (x, y - 1, z) — top-right NE edge */
   ne: boolean;
-  /** Adjacent same-group block at (x - 1, y, z) — top-left NW edge */
   nw: boolean;
-  /** Adjacent same-group block at (x + 1, y, z) — bottom-right SE edge */
   se: boolean;
-  /** Adjacent same-group block at (x, y + 1, z) — bottom-left SW edge */
   sw: boolean;
-  /** Any block sitting directly on top at (x, y, z + 1) */
   above: boolean;
 }
 
@@ -124,11 +139,6 @@ function fillIsoDiamond(
   }
 }
 
-/**
- * Crisp integer-scanline 2:1 isometric prism with optional per-edge seamless blending:
- * interior edges between adjacent same-group terrain blocks soften to subtle seam shading,
- * while perimeter and elevation edges remain sharp ink outlines.
- */
 function drawIsoPrism(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -149,21 +159,18 @@ function drawIsoPrism(
   const iry = Math.max(1, Math.round(ry));
   const ih = Math.max(1, Math.round(h));
 
-  // Front vertical faces (SW = left, SE = right)
   for (let dx = -irx; dx <= irx; dx++) {
     const bottomEdgeY = Math.round(iry * (1 - Math.abs(dx) / irx));
     const isLeft = dx < 0;
     const col = isLeft ? leftCol : rightCol;
     px(ctx, icx + dx, icy + bottomEdgeY, 1, ih, col);
 
-    // Bottom rim outline (soften if merged into front neighbor on that side)
     const mergedFront = isLeft ? Boolean(neighbors?.sw) : Boolean(neighbors?.se);
     if (!mergedFront) {
       px(ctx, icx + dx, icy + bottomEdgeY + ih, 1, 1, lineCol);
     }
   }
 
-  // Vertical corner lines: keep perimeter corners sharp, hide interior seam verticals
   if (!neighbors?.sw) {
     px(ctx, icx - irx, icy, 1, ih + 1, lineCol);
   }
@@ -174,10 +181,8 @@ function drawIsoPrism(
     px(ctx, icx + irx, icy, 1, ih + 1, lineCol);
   }
 
-  // Top diamond fill (no hard outline yet)
   fillIsoDiamond(ctx, icx, icy, irx, iry, topCol);
 
-  // Per-edge top diamond border (NW, NE, SW, SE)
   const soft = seamCol ?? topCol;
   for (let dy = -iry; dy <= iry; dy++) {
     const span = Math.round(irx * (1 - Math.abs(dy) / iry));
@@ -275,7 +280,22 @@ function drawPixelLine(
   }
 }
 
-/** Rich 512-color layered backdrop with horizon shading & shimmering water paths. */
+/** Draws a fixed-length jeweled spear (天沼矛) from grip point along unit angle (radians). */
+function drawJeweledSpear(
+  ctx: CanvasRenderingContext2D,
+  buttX: number,
+  buttY: number,
+  tipX: number,
+  tipY: number,
+) {
+  drawPixelLine(ctx, buttX, buttY, tipX, tipY, PAL512.goldDark, 2);
+  drawPixelLine(ctx, buttX - 1, buttY - 1, tipX - 1, tipY - 1, PAL512.gold, 1);
+  // Jeweled tip glint
+  px(ctx, tipX - 1, tipY - 1, 3, 2, PAL512.goldLight);
+  px(ctx, tipX, tipY, 1, 1, PAL512.white);
+}
+
+/** Rich 512-color layered backdrop (clean daytime sea; warm horizon sheen at dusk/dawn). */
 function drawBackdrop(
   ctx: CanvasRenderingContext2D,
   mood: BackdropMood,
@@ -306,15 +326,8 @@ function drawBackdrop(
         : mood === "ocean_dawn"
           ? PAL512.dawnGold
           : PAL512.seaLight;
-    const glint =
-      mood === "ocean_dusk"
-        ? PAL512.gold
-        : mood === "ocean_dawn"
-          ? PAL512.goldLight
-          : PAL512.seaFoam;
 
     px(ctx, 0, 0, STAGE_W, STAGE_H, base);
-    // Subtle horizon depth band + 512-color dither transition
     px(ctx, 0, 0, STAGE_W, 14, farBand);
     for (let x = 0; x < STAGE_W; x += 4) {
       px(ctx, x, 14, 2, 1, farBand);
@@ -335,12 +348,17 @@ function drawBackdrop(
       }
     }
 
-    // Shimmering sunlight / sunset path across the water
-    const sunX = mood === "ocean_dusk" ? 186 : mood === "ocean_dawn" ? 112 : 168;
-    for (let y = 20; y < STAGE_H - 16; y += 7) {
-      const wobble = ((tick + y) % 3) - 1;
-      const w = mood === "ocean_day" ? 3 : 6 + (y % 5);
-      px(ctx, sunX - Math.floor(w / 2) + wobble, y, w, 1, glint);
+    // Soft horizon glow scattered naturally across waves only at dusk/dawn (no vertical stripe in daytime)
+    if (mood === "ocean_dusk" || mood === "ocean_dawn") {
+      const glint = mood === "ocean_dusk" ? PAL512.duskWave : PAL512.dawnGold;
+      for (let y = 18; y <= 38; y += 6) {
+        const spread = 28 + (y - 18) * 2;
+        const center = mood === "ocean_dusk" ? 176 : 112;
+        for (let i = -2; i <= 2; i++) {
+          const gx = center + i * Math.round(spread / 4) + ((tick + y + i) % 3);
+          px(ctx, gx, y, 3, 1, glint);
+        }
+      }
     }
     return;
   }
@@ -377,7 +395,6 @@ function drawBackdrop(
   px(ctx, 0, 0, STAGE_W, 44, PAL512.seaMid);
 }
 
-/** Draws a floating isometric cloud cluster in background space. */
 function drawFloatingCloud(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -410,7 +427,6 @@ function drawFloatingCloud(
   );
 }
 
-/** Draws distant animated seabirds gliding across the upper sky. */
 function drawSkyBirds(
   ctx: CanvasRenderingContext2D,
   count: number,
@@ -420,7 +436,7 @@ function drawSkyBirds(
   const flap = Math.floor(safeMs / 240) % 2;
   for (let i = 0; i < count; i++) {
     const speed = 14 + (i % 3) * 4;
-    const x = ((safeMs / 1000) * speed + i * 68) % (STAGE_W + 24) - 12;
+    const x = (((safeMs / 1000) * speed + i * 68) % (STAGE_W + 24)) - 12;
     const y = yBand + Math.round(Math.sin(safeMs / 900 + i * 1.9) * 3) + i * 5;
     if (flap === 0) {
       px(ctx, x, y, 1, 1, PAL512.white);
@@ -432,7 +448,78 @@ function drawSkyBirds(
   }
 }
 
-/** Draws one standardized isometric block with 512-color dither & environmental animation. */
+/**
+ * Draws a clearly recognizable 2:1 isometric woven-reed boat (葦船) oriented along SE,
+ * with upturned prow & stern, dark hollow interior, and optional swaddled baby Hiruko inside.
+ */
+function drawReedBoat(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  hasBaby: boolean,
+  moving: boolean,
+  tick: number,
+) {
+  const ix = Math.round(cx);
+  const iy = Math.round(cy);
+
+  // Water ripple & trailing wake when drifting SE
+  drawIsoRipple(ctx, ix, iy + 3, 13, 6, PAL512.duskWave);
+  if (moving) {
+    const wakeOff = (tick % 3) * 2;
+    px(ctx, ix - 13 - wakeOff, iy - 4, 4, 1, PAL512.seaFoam);
+    px(ctx, ix - 16 - wakeOff, iy - 2, 3, 1, PAL512.duskWave);
+  }
+
+  // Pointed 2:1 SE-aligned boat hull (prow toward SE bottom-right, stern toward NW top-left)
+  // Shadow underneath
+  fillIsoDiamond(ctx, ix, iy + 3, 11, 5, PAL512.duskShadow);
+
+  // Outer woven reed hull sides (dark ink outline + warm straw gold)
+  const hullRows: Array<[number, number, number, number]> = [
+    [-9, -5, 4, 2], // Upturned NW stern tip
+    [-7, -3, 12, 3], // Rear hull
+    [-4, -1, 14, 3], // Mid hull
+    [-1, 1, 13, 3], // Fore hull
+    [5, 3, 7, 2], // Tapered SE prow
+    [9, 2, 3, 2], // Upturned SE prow tip
+  ];
+
+  // Draw outline first
+  for (const [dx, dy, w, h] of hullRows) {
+    px(ctx, ix + dx - 1, iy + dy - 1, w + 2, h + 2, PAL512.ink);
+  }
+  // Fill warm golden straw body
+  for (const [dx, dy, w, h] of hullRows) {
+    px(ctx, ix + dx, iy + dy, w, h, PAL512.gold);
+  }
+  // Lower hull shading (woven reed bands)
+  px(ctx, ix - 6, iy - 1, 11, 2, PAL512.goldDark);
+  px(ctx, ix - 2, iy + 1, 11, 2, PAL512.goldDark);
+  px(ctx, ix + 4, iy + 3, 6, 1, PAL512.woodRight);
+  // Bright straw rim highlight along top gunwale
+  px(ctx, ix - 8, iy - 5, 3, 1, PAL512.goldLight);
+  px(ctx, ix - 5, iy - 3, 10, 1, PAL512.goldLight);
+  px(ctx, ix + 9, iy + 2, 3, 1, PAL512.goldLight);
+
+  // Hollow interior recess of the boat
+  px(ctx, ix - 4, iy - 2, 9, 3, PAL512.woodRight);
+  px(ctx, ix - 2, iy - 1, 8, 2, PAL512.woodDarkRight);
+
+  // Swaddled baby Hiruko nestled clearly inside the boat once boarded
+  if (hasBaby) {
+    // White swaddling cloth
+    px(ctx, ix - 2, iy - 3, 6, 4, PAL512.ink);
+    px(ctx, ix - 1, iy - 2, 4, 2, PAL512.white);
+    px(ctx, ix, iy - 1, 3, 1, PAL512.cream);
+    // Tiny baby head + rosy cheek peeking out
+    px(ctx, ix - 3, iy - 4, 3, 3, PAL512.ink);
+    px(ctx, ix - 2, iy - 3, 2, 2, PAL512.sandTop);
+    px(ctx, ix - 1, iy - 2, 1, 1, PAL512.pink);
+  }
+}
+
+/** Draws one standardized isometric block with 512-color dither & environmental detail. */
 function drawVoxelBlock(
   ctx: CanvasRenderingContext2D,
   spec: BlockSpec,
@@ -466,13 +553,17 @@ function drawVoxelBlock(
   const seamCol =
     spec.id === "wood_plank"
       ? PAL512.woodLeft
-      : spec.id === "grass" || spec.id === "grass_flower"
-        ? PAL512.grassLeft
-        : spec.id === "sand"
-          ? PAL512.sandLeft
-          : spec.id === "roof_vermilion"
-            ? PAL512.vermilionDark
-            : spec.left;
+      : spec.id === "wood_wall"
+        ? PAL512.woodTop
+        : spec.id === "grass" || spec.id === "grass_flower"
+          ? PAL512.grassLeft
+          : spec.id === "sand"
+            ? PAL512.sandLeft
+            : spec.id === "roof_vermilion"
+              ? PAL512.vermilionDark
+              : spec.id === "roof_thatch"
+                ? PAL512.woodLeft
+                : spec.left;
 
   // Gently lapping shore foam along exposed z=0 sand coastline edges
   if (spec.id === "sand" && bz === 0 && neighbors && (!neighbors.sw || !neighbors.se)) {
@@ -520,9 +611,7 @@ function drawVoxelBlock(
   const ix = Math.round(sx);
   const iy = Math.round(topCy);
 
-  // Micro-texture dithering & living environmental detail (strictly 512-color)
   if (spec.id === "grass" && !neighbors?.above) {
-    // Organic 512-color dither blades swaying gently in the breeze
     const sway = (tick + bx + by) % 4 === 0 ? 1 : 0;
     px(ctx, ix - 3 + sway, iy, 1, 1, PAL512.grassLight);
     px(ctx, ix + 2, iy - 1, 1, 1, PAL512.grassLeft);
@@ -533,24 +622,48 @@ function drawVoxelBlock(
     px(ctx, ix - 2, iy, 1, 1, PAL512.sandLeft);
     px(ctx, ix + 2, iy + 1, 1, 1, PAL512.cream);
   } else if (spec.id === "pillar_sacred" && bz >= 3) {
-    // Shimenawa (sacred rope) band & swaying white shide paper streamers
     px(ctx, ix - 4, iy + 3, 9, 1, PAL512.goldLight);
     const sway = tick % 2;
     px(ctx, ix - 2 + sway, iy + 4, 1, 2, PAL512.white);
     px(ctx, ix + 2 - sway, iy + 4, 1, 2, PAL512.white);
   } else if (spec.id === "plaster_wall") {
-    // Wooden shrine timber frame & fluttering white shide at eave
     px(ctx, ix - 4, iy + 2, 1, 4, PAL512.woodLeft);
     px(ctx, ix + 3, iy + 2, 1, 4, PAL512.woodRight);
     const sway = tick % 2;
     px(ctx, ix - 2 + sway, iy + 3, 1, 2, PAL512.white);
   } else if (spec.id === "roof_vermilion") {
-    // Roof tile rib highlights
     px(ctx, ix - 3, iy, 2, 1, PAL512.goldLight);
     px(ctx, ix + 1, iy + 1, 2, 1, PAL512.vermilionDark);
   }
 
   switch (spec.detail) {
+    case "timber_wall":
+      // Ancient Yayoi/Kofun plain-wood raised pillars & horizontal plank siding
+      px(ctx, ix - 6, iy + 2, 2, 5, PAL512.woodLeft);
+      px(ctx, ix + 4, iy + 2, 2, 5, PAL512.woodRight);
+      px(ctx, ix - 3, iy + 4, 3, 1, PAL512.woodLeft);
+      if (variant === 1) {
+        // Dark wooden doorway opening on front-left facade
+        px(ctx, ix - 4, iy + 3, 3, 4, PAL512.woodDarkRight);
+      }
+      break;
+    case "thatch_ridge":
+      // Thatched gable roof texture + iconic crossed Chigi (千木) & Katsuogi (鰹木) ridge logs!
+      px(ctx, ix - 4, iy, 3, 1, PAL512.woodLeft);
+      px(ctx, ix + 1, iy + 1, 3, 1, PAL512.woodRight);
+      // Raised central thatched ridge beam
+      px(ctx, ix - 4, iy - 2, 8, 2, PAL512.woodTop);
+      px(ctx, ix - 3, iy - 2, 6, 1, PAL512.sandTop);
+      // Katsuogi (horizontal ridge billets)
+      px(ctx, ix - 1, iy - 3, 2, 1, PAL512.goldLight);
+      // Crossed Chigi (forked gable rafters) on end roof blocks (variant 1)
+      if (variant === 1) {
+        drawPixelLine(ctx, ix - 4, iy - 1, ix - 1, iy - 5, PAL512.sandTop, 1);
+        drawPixelLine(ctx, ix + 4, iy - 1, ix + 1, iy - 5, PAL512.woodPost, 1);
+        px(ctx, ix - 1, iy - 6, 1, 1, PAL512.cream);
+        px(ctx, ix + 1, iy - 6, 1, 1, PAL512.cream);
+      }
+      break;
     case "flowers": {
       const sway = (tick + bx) % 2;
       px(
@@ -632,7 +745,7 @@ function drawVoxelBlock(
   }
 }
 
-/** Draws an expressive 16x24 Pattern D isometric SD sprite with acting poses. */
+/** Draws an expressive 16x24 Pattern D isometric SD sprite with acting poses & held props. */
 function drawIsoCharacter(
   ctx: CanvasRenderingContext2D,
   spriteName: string,
@@ -644,8 +757,8 @@ function drawIsoCharacter(
   hopPx: number,
   breathTick: number,
   shadowCol: string = PAL512.woodLeft,
+  carrying?: ActorCarry,
 ) {
-  // Grounded shadow stays anchored on the floor while character hops
   const shadowRx = hopPx > 1 ? 4 : 5;
   fillIsoDiamond(ctx, footX, footY, shadowRx, 2, shadowCol);
 
@@ -668,9 +781,21 @@ function drawIsoCharacter(
   const happyBob = pose === "happy" && breathTick % 2 === 0 ? -1 : 0;
   const oy = Math.round(footY - 21 - hopPx + happyBob);
 
+  // If carrying the fixed-length jeweled spear across the shoulder, draw rear shaft first
+  if (carrying === "spear") {
+    const dirX = facing === "sw" || facing === "nw" ? -1 : 1;
+    const handX = footX + dirX * 3;
+    const handY = footY - 9 - hopPx;
+    const angle = dirX > 0 ? -1.05 : -2.09; // ~60 deg angled up over shoulder
+    const buttX = handX - Math.cos(angle) * 10;
+    const buttY = handY - Math.sin(angle) * 10;
+    const tipX = handX + Math.cos(angle) * (SPEAR_FIXED_LEN - 10);
+    const tipY = handY + Math.sin(angle) * (SPEAR_FIXED_LEN - 10);
+    drawJeweledSpear(ctx, buttX, buttY, tipX, tipY);
+  }
+
   for (let y = 0; y < rows.length; y++) {
     const row = rows[y];
-    // Expressive upper-body micro-shift for bow/nod and subtle idle breathing
     const rowDy =
       pose === "bow" && y < 14
         ? 1
@@ -684,9 +809,20 @@ function drawIsoCharacter(
       if (col) px(ctx, ox + x, oy + y + rowDy, 1, 1, col);
     }
   }
+
+  // If cradling swaddled baby Hiruko in arms, draw clearly in front of torso
+  if (carrying === "baby") {
+    const dirX = facing === "sw" || facing === "nw" ? -3 : 3;
+    const bx = Math.round(footX + dirX);
+    const by = Math.round(footY - 9 - hopPx + (pose === "bow" ? 2 : 0));
+    px(ctx, bx - 2, by - 1, 6, 4, PAL512.ink);
+    px(ctx, bx - 1, by, 4, 2, PAL512.white);
+    px(ctx, bx - 3, by - 2, 3, 3, PAL512.ink);
+    px(ctx, bx - 2, by - 1, 2, 2, PAL512.sandTop);
+    px(ctx, bx - 1, by, 1, 1, PAL512.pink);
+  }
 }
 
-/** Expressive 8-bit RPG emoticon bubble above a character's head. */
 function drawEmote(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -786,6 +922,7 @@ interface ResolvedActorState {
   pose: ActorPose;
   hopPx: number;
   emote?: StageEmoteKind;
+  carrying?: ActorCarry;
 }
 
 function resolveTimelineActor(
@@ -832,6 +969,7 @@ function resolveTimelineActor(
       pose: "walk",
       hopPx: 0,
       emote: k0.emote,
+      carrying: k0.carrying,
     };
   }
 
@@ -847,7 +985,6 @@ function resolveTimelineActor(
       : (k0.facing ?? actor.facing);
   const pose: ActorPose = k0.pose ?? (moving ? "walk" : "idle");
 
-  // Smooth single-arc hop during shock/jump beats
   const hopMax = k0.hopPx ?? (pose === "shock" ? 3 : 0);
   const hopPx =
     hopMax > 0 ? Math.round(Math.sin(Math.min(1, u * 2.2) * Math.PI) * hopMax) : 0;
@@ -860,6 +997,7 @@ function resolveTimelineActor(
     pose,
     hopPx: Math.max(0, hopPx),
     emote: k0.emote,
+    carrying: k0.carrying,
   };
 }
 
@@ -936,9 +1074,9 @@ interface DrawableItem {
 
 /**
  * Renders one frame of a declarative `BlockStage`:
- * 1. Back-to-front or center-out diorama buildup wipe on scene entry
- * 2. Strict 512-color 2:1 isometric voxel blocks with seamless terrain blending & dither
- * 3. Multi-beat timeline puppetry dramas (Illusion City / Xak III style) & stage cues
+ * - Standard 3-phase buildup wipe: Phase 1 (ground) -> Phase 2 (structures/trees) -> Phase 3 (actors)
+ * - Story-synchronized dynamic blocks (`appearAtMs`) for pillars, shrines, and newly born islands
+ * - Seamless 512-color terrain blending, fixed-length rigid spear, primordial drift, and woven reed boat
  */
 export function renderBlockStageFrame(
   ctx: CanvasRenderingContext2D,
@@ -958,7 +1096,7 @@ export function renderBlockStageFrame(
 
   ctx.imageSmoothingEnabled = false;
 
-  // Screen shake cue offset (1px crisp RPG impact)
+  // Optional screen shake cue
   let shakeX = 0;
   let shakeY = 0;
   if (safeMs >= buildupMs) {
@@ -981,10 +1119,10 @@ export function renderBlockStageFrame(
     ctx.translate(shakeX, shakeY);
   }
 
-  // 1. Layered 512-color backdrop
+  // 1. Backdrop mood
   drawBackdrop(ctx, stage.backdrop, tick);
 
-  // 2. Background floating clouds & distant birds
+  // 2. Background floating clouds, distant birds, and primordial drifting jelly-like land
   for (const eff of stage.effects) {
     if (eff.type === "floating_cloud") {
       const drift =
@@ -995,43 +1133,61 @@ export function renderBlockStageFrame(
   for (const cue of stage.cues) {
     if (cue.type === "birds") {
       drawSkyBirds(ctx, cue.count, cue.yBand, safeMs);
+    } else if (cue.type === "primordial_drift") {
+      drawPrimordialDrift(ctx, cue, originX, originY, safeMs >= buildupMs ? loopMs : 0, tick);
     }
   }
 
-  // 3. Build spatial lookup & wave extents for seamless neighbors + buildup wipe
-  const blockMap = new Map<string, BlockPlacement>();
-  let minDepth = Infinity;
-  let maxDepth = -Infinity;
+  // 3. Measure initial wipe blocks (exclude story-delayed `appearAtMs` blocks) for clean 3-phase timing
+  let minDepthG = Infinity;
+  let maxDepthG = -Infinity;
+  let minDepthS = Infinity;
+  let maxDepthS = -Infinity;
   let minX = Infinity;
   let maxX = -Infinity;
   let minY = Infinity;
   let maxY = -Infinity;
   let minZ = Infinity;
-  let maxZ = 0;
+  let hasStructuresInWipe = false;
 
   for (const b of stage.blocks) {
-    blockMap.set(`${b.x},${b.y},${b.z}`, b);
+    if (b.appearAtMs !== undefined) continue;
+    const spec = BLOCK_CATALOG[b.block];
+    if (!spec) continue;
     const d = b.x + b.y;
-    if (d < minDepth) minDepth = d;
-    if (d > maxDepth) maxDepth = d;
+    const phase = resolveWipePhase(b, spec);
+    if (phase === "ground") {
+      if (d < minDepthG) minDepthG = d;
+      if (d > maxDepthG) maxDepthG = d;
+    } else {
+      hasStructuresInWipe = true;
+      if (d < minDepthS) minDepthS = d;
+      if (d > maxDepthS) maxDepthS = d;
+    }
     if (b.x < minX) minX = b.x;
     if (b.x > maxX) maxX = b.x;
     if (b.y < minY) minY = b.y;
     if (b.y > maxY) maxY = b.y;
     if (b.z < minZ) minZ = b.z;
-    if (b.z > maxZ) maxZ = b.z;
   }
 
-  const depthSpan = Math.max(1, maxDepth - minDepth);
-  const zSpan = Math.max(1, maxZ - Math.min(minZ, maxZ));
-  const centerX = (minX + maxX) / 2;
-  const centerY = (minY + maxY) / 2;
+  const depthSpanG = Math.max(1, maxDepthG - minDepthG);
+  const depthSpanS = Math.max(1, maxDepthS - minDepthS);
+  const centerX = isFinite(minX) ? (minX + maxX) / 2 : 5;
+  const centerY = isFinite(minY) ? (minY + maxY) / 2 : 5;
   const maxDist = Math.max(
     1,
-    ...stage.blocks.map((b) => Math.hypot(b.x - centerX, b.y - centerY)),
+    ...stage.blocks
+      .filter((b) => b.appearAtMs === undefined)
+      .map((b) => Math.hypot(b.x - centerX, b.y - centerY)),
   );
   const buildupStyle = stage.buildupStyle ?? "back_to_front";
-  const waveWindow = Math.max(0, buildupMs - DROP_DURATION_MS);
+
+  // 3-phase wipe windows: Ground -> Structures -> Actors
+  const groundEndMs = hasStructuresInWipe ? buildupMs * 0.54 : buildupMs * 0.82;
+  const structStartMs = buildupMs * 0.52;
+  const structEndMs = buildupMs * 0.86;
+  const actorStartMs = Math.max(0, buildupMs - 160);
 
   const shadowColor =
     stage.backdrop === "ocean_dusk"
@@ -1043,19 +1199,19 @@ export function renderBlockStageFrame(
           : PAL512.seaShadow;
   const floatingShadowOffset = stage.floatingShadowOffsetY ?? 0;
 
-  const drawables: DrawableItem[] = [];
+  // First pass: determine which blocks are visible and landed right now so seamless neighbors stay accurate
+  interface ActiveBlock {
+    b: BlockPlacement;
+    spec: BlockSpec;
+    sx: number;
+    sy: number;
+    offsetY: number;
+    landingFlash: boolean;
+    risingRipple: boolean;
+  }
 
-  // Helper to check if a neighbor block has landed and shares the same seamless terrain group
-  const isLandedSameGroup = (
-    nx: number,
-    ny: number,
-    nz: number,
-    group: string | null,
-  ): boolean => {
-    if (!group) return false;
-    const nb = blockMap.get(`${nx},${ny},${nz}`);
-    return Boolean(nb && getSeamlessGroup(nb.block) === group);
-  };
+  const activeBlocks: ActiveBlock[] = [];
+  const landedMap = new Map<string, BlockPlacement>();
 
   for (const b of stage.blocks) {
     const spec = BLOCK_CATALOG[b.block];
@@ -1066,28 +1222,80 @@ export function renderBlockStageFrame(
       continue;
     }
 
-    const zNorm = (b.z - Math.min(minZ, maxZ)) / zSpan;
-    const wave =
-      buildupStyle === "center_out"
-        ? (Math.hypot(b.x - centerX, b.y - centerY) / maxDist) * 0.55 +
-          zNorm * 0.45
-        : ((b.x + b.y - minDepth) / depthSpan) * 0.72 + zNorm * 0.28;
-    const startMs = wave * waveWindow;
-
-    if (buildupMs > 0 && safeMs < startMs) {
-      continue;
-    }
-
-    let dropY = 0;
+    let offsetY = 0;
     let landingFlash = false;
-    if (buildupMs > 0 && safeMs < startMs + DROP_DURATION_MS) {
-      const p = Math.min(1, (safeMs - startMs) / DROP_DURATION_MS);
-      const ease = 1 - (1 - p) * (1 - p);
-      dropY = Math.round((1 - ease) * DROP_HEIGHT_PX);
-      landingFlash = p >= 0.82 && p < 0.99;
+    let risingRipple = false;
+
+    if (b.appearAtMs !== undefined) {
+      // Story-synchronized dynamic block (appears during timeline!)
+      if (safeMs < buildupMs || loopMs < b.appearAtMs) {
+        continue;
+      }
+      const age = loopMs - b.appearAtMs;
+      if (age < APPEAR_DURATION_MS) {
+        const p = age / APPEAR_DURATION_MS;
+        const ease = 1 - (1 - p) * (1 - p);
+        if (b.appearMotion === "rise") {
+          // Rise up smoothly from beneath the waves!
+          offsetY = Math.round((1 - ease) * 10);
+          risingRipple = true;
+        } else {
+          // Drop crisp from above (pillar / shrine construction)
+          offsetY = -Math.round((1 - ease) * 15);
+          landingFlash = p >= 0.8 && p < 0.99;
+        }
+      }
+    } else if (buildupMs > 0) {
+      // Standard 3-phase wipe (Phase 1: ground -> Phase 2: structure)
+      const phase = resolveWipePhase(b, spec);
+      let startMs: number;
+      if (phase === "ground") {
+        const wave =
+          buildupStyle === "center_out"
+            ? (Math.hypot(b.x - centerX, b.y - centerY) / maxDist) * 0.7 +
+              (b.z > 0 ? 0.3 : 0)
+            : (b.x + b.y - minDepthG) / depthSpanG;
+        startMs = wave * Math.max(0, groundEndMs - DROP_DURATION_MS);
+      } else {
+        const wave =
+          (b.x + b.y - minDepthS) / depthSpanS * 0.65 +
+          Math.min(1, Math.max(0, b.z - 2) / 3) * 0.35;
+        startMs =
+          structStartMs +
+          wave * Math.max(0, structEndMs - structStartMs - DROP_DURATION_MS);
+      }
+
+      if (safeMs < startMs) continue;
+      if (safeMs < startMs + DROP_DURATION_MS) {
+        const p = Math.min(1, (safeMs - startMs) / DROP_DURATION_MS);
+        const ease = 1 - (1 - p) * (1 - p);
+        offsetY = -Math.round((1 - ease) * DROP_HEIGHT_PX);
+        landingFlash = p >= 0.82 && p < 0.99;
+      }
     }
 
-    // Cast shadow onto base plane (or detached offset for floating bridges)
+    activeBlocks.push({ b, spec, sx, sy, offsetY, landingFlash, risingRipple });
+    if (offsetY === 0) {
+      landedMap.set(`${b.x},${b.y},${b.z}`, b);
+    }
+  }
+
+  const isLandedSameGroup = (
+    nx: number,
+    ny: number,
+    nz: number,
+    group: string | null,
+  ): boolean => {
+    if (!group) return false;
+    const nb = landedMap.get(`${nx},${ny},${nz}`);
+    return Boolean(nb && getSeamlessGroup(nb.block) === group);
+  };
+
+  const drawables: DrawableItem[] = [];
+
+  for (const ab of activeBlocks) {
+    const { b, spec, sx, sy, offsetY, landingFlash, risingRipple } = ab;
+
     if (floatingShadowOffset > 0 && b.z === minZ && spec.footprint === "full") {
       fillIsoDiamond(
         ctx,
@@ -1099,17 +1307,20 @@ export function renderBlockStageFrame(
       );
     } else if (b.z === 0 && spec.footprint !== "rail") {
       fillIsoDiamond(ctx, sx, sy + 2, ISO_RX + 1, ISO_RY, shadowColor);
+      if (risingRipple) {
+        drawIsoRipple(ctx, sx, sy + 2, ISO_RX + 3, ISO_RY + 1, PAL512.seaFoam);
+      }
     }
 
     const group = getSeamlessGroup(b.block);
     const neighbors: NeighborFlags | undefined =
-      dropY === 0 && group
+      offsetY === 0 && group
         ? {
             ne: isLandedSameGroup(b.x, b.y - 1, b.z, group),
             nw: isLandedSameGroup(b.x - 1, b.y, b.z, group),
             se: isLandedSameGroup(b.x + 1, b.y, b.z, group),
             sw: isLandedSameGroup(b.x, b.y + 1, b.z, group),
-            above: blockMap.has(`${b.x},${b.y},${b.z + 1}`),
+            above: landedMap.has(`${b.x},${b.y},${b.z + 1}`),
           }
         : undefined;
 
@@ -1125,7 +1336,7 @@ export function renderBlockStageFrame(
           b.y,
           b.z,
           sx,
-          sy - dropY,
+          sy + offsetY,
           b.variant ?? (Math.abs(b.x * 3 + b.y) % 2),
           tick,
           landingFlash,
@@ -1134,8 +1345,7 @@ export function renderBlockStageFrame(
     });
   }
 
-  // 4. Add actors into the unified 3D painter's sort queue
-  const actorStartMs = Math.max(0, buildupMs - 160);
+  // 4. Phase 3: Actors enter the unified 3D painter's sort queue
   const actorReady = buildupMs === 0 || safeMs >= actorStartMs;
   const actorDropY =
     buildupMs > 0 && safeMs < buildupMs
@@ -1147,6 +1357,17 @@ export function renderBlockStageFrame(
   const emotesToDraw: Array<{ x: number; y: number; kind: StageEmoteKind }> = [];
   const stepFrame = Math.floor(playMs / 220);
 
+  // Check if a spear_drama cue is actively controlling the spear right now
+  const activeSpearCue =
+    safeMs >= buildupMs
+      ? stage.cues.find(
+          (c) =>
+            c.type === "spear_drama" &&
+            loopMs >= c.aimStartMs &&
+            loopMs <= c.endMs,
+        )
+      : undefined;
+
   if (actorReady) {
     for (const actor of stage.actors) {
       const state = actor.timeline
@@ -1155,6 +1376,10 @@ export function renderBlockStageFrame(
 
       const { sx, sy } = projectIso(state.gx, state.gy, state.gz, originX, originY);
       const footY = sy - LAYER_Z_PX - actorDropY;
+
+      // Suppress shoulder-carried spear while spear_drama cue is actively animating that same spear
+      const carrying =
+        state.carrying === "spear" && activeSpearCue ? undefined : state.carrying;
 
       drawables.push({
         depth: state.gx + state.gy + (state.gz + 1) + 0.2,
@@ -1172,6 +1397,7 @@ export function renderBlockStageFrame(
             state.hopPx,
             tick,
             stage.backdrop === "ocean_day" ? PAL512.woodLeft : PAL512.grassLeft,
+            carrying,
           ),
       });
 
@@ -1185,53 +1411,43 @@ export function renderBlockStageFrame(
     }
   }
 
-  // 5. Depth-sorted dynamic props (drifting boat, salt drops)
+  // 5. Depth-sorted dynamic props (woven reed boat, salt drops)
   for (const eff of stage.effects) {
-    if (eff.type === "drift_boat" && safeMs >= buildupMs * 0.65) {
+    if (eff.type === "drift_boat" && safeMs >= buildupMs * 0.6) {
+      const boardMs = eff.boardAtMs ?? 0;
       const launchMs = eff.launchAtMs ?? 0;
       const arriveMs = eff.arriveAtMs ?? durationMs;
+      const effLoopMs = safeMs >= buildupMs ? loopMs : 0;
       const progress =
-        loopMs <= launchMs
+        effLoopMs <= launchMs
           ? 0
-          : Math.min(1, (loopMs - launchMs) / Math.max(1, arriveMs - launchMs));
+          : Math.min(1, (effLoopMs - launchMs) / Math.max(1, arriveMs - launchMs));
       const bx = eff.startX + (eff.endX - eff.startX) * progress;
       const by = eff.startY + (eff.endY - eff.startY) * progress;
       const { sx, sy } = projectIso(bx, by, eff.z, originX, originY);
       const bob = tick % 2;
+      const hasBaby = effLoopMs >= boardMs;
+      const moving = effLoopMs > launchMs && progress < 1;
+
       drawables.push({
         depth: bx + by + eff.z + 0.2,
         layer: eff.z,
         tieX: bx,
-        draw: () => {
-          drawIsoRipple(ctx, sx, sy + 2 + bob, 11, 5, PAL512.duskWave);
-          drawIsoPrism(
-            ctx,
-            sx,
-            sy - 3 + bob,
-            9,
-            4,
-            3,
-            PAL512.gold,
-            PAL512.goldDark,
-            PAL512.woodRight,
-            PAL512.ink,
-          );
-          fillIsoDiamond(ctx, sx, sy - 4 + bob, 4, 2, PAL512.cream, PAL512.ink);
-        },
+        draw: () => drawReedBoat(ctx, sx, sy + bob, hasBaby, moving, tick),
       });
     } else if (
       eff.type === "salt_drop" &&
-      (buildupMs === 0 || safeMs < buildupMs + 160)
+      (buildupMs === 0 || safeMs < buildupMs * 0.88)
     ) {
       const to = projectIso(eff.targetX, eff.targetY, eff.targetZ, originX, originY);
-      const dropProgress = (safeMs % 480) / 480;
+      const dropProgress = (safeMs % 440) / 440;
       const dropY = 16 + Math.round(dropProgress * Math.max(14, to.sy - 22));
       drawables.push({
         depth: eff.targetX + eff.targetY + eff.targetZ + 0.05,
         layer: eff.targetZ + 1,
         tieX: eff.targetX,
         draw: () => {
-          drawPixelLine(ctx, to.sx - 28, 0, to.sx - 2, 16, PAL512.gold, 2);
+          drawJeweledSpear(ctx, to.sx - 30, -4, to.sx - 2, 16);
           px(ctx, to.sx, dropY, 2, 3, PAL512.white);
           px(ctx, to.sx, dropY + 1, 2, 1, PAL512.goldLight);
           if (dropProgress > 0.78) {
@@ -1250,14 +1466,14 @@ export function renderBlockStageFrame(
     item.draw();
   }
 
-  // 6. Legacy foreground effects (vortex_spear, snowfall)
+  // 6. Legacy foreground effects
   if (safeMs >= buildupMs * 0.75) {
     for (const eff of stage.effects) {
       drawForegroundEffect(ctx, eff, originX, originY, safeMs, t, tick);
     }
   }
 
-  // 7. Time-coded dramatic cues (spear_drama, splash, dust, sparkle_burst)
+  // 7. Time-coded dramatic cues (fixed-length spear_drama, splash, dust, sparkle_burst)
   if (safeMs >= buildupMs) {
     for (const cue of stage.cues) {
       drawDramaticCue(ctx, cue, originX, originY, loopMs, tick);
@@ -1270,6 +1486,82 @@ export function renderBlockStageFrame(
   }
 
   ctx.restore();
+}
+
+/** Draws jellyfish-like primordial oil/earth clumps drifting on the sea and coagulating when stirred. */
+function drawPrimordialDrift(
+  ctx: CanvasRenderingContext2D,
+  cue: Extract<StageCue, { type: "primordial_drift" }>,
+  originX: number,
+  originY: number,
+  loopMs: number,
+  tick: number,
+) {
+  const center = projectIso(cue.centerX, cue.centerY, cue.z, originX, originY);
+  const coag =
+    loopMs < cue.coagulateStartMs
+      ? 0
+      : Math.min(
+          1,
+          (loopMs - cue.coagulateStartMs) /
+            Math.max(1, cue.coagulateEndMs - cue.coagulateStartMs),
+        );
+
+  const clumps: Array<[number, number, number]> = [
+    [-18, -7, 0],
+    [16, -6, 1],
+    [-14, 6, 2],
+    [15, 7, 3],
+    [-4, -10, 4],
+    [6, 9, 5],
+    [0, 0, 6],
+  ];
+
+  // Swirl & pull clumps inward toward center as coagulation progresses
+  const swirlAngle = coag * Math.PI * 2.5;
+  for (const [ox, oy, seed] of clumps) {
+    const spread = 1 - coag * 0.78;
+    const wobbleX = Math.round(Math.sin(tick * 0.7 + seed * 1.4) * (2.5 * (1 - coag * 0.7)));
+    const wobbleY = Math.round(Math.cos(tick * 0.6 + seed * 1.1) * (1.5 * (1 - coag * 0.7)));
+    const rx = (ox * Math.cos(swirlAngle) - oy * Math.sin(swirlAngle)) * spread;
+    const ry = (ox * Math.sin(swirlAngle) * 0.5 + oy * Math.cos(swirlAngle)) * spread;
+    const x = center.sx + Math.round(rx) + wobbleX;
+    const y = center.sy + Math.round(ry) + wobbleY;
+
+    const fill =
+      coag > 0.68
+        ? PAL512.sandTop
+        : coag > 0.35
+          ? PAL512.cream
+          : seed % 2 === 0
+            ? PAL512.seaFoam
+            : PAL512.cloudLeft;
+    const rim = coag > 0.55 ? PAL512.sandLeft : PAL512.seaLight;
+    fillIsoDiamond(ctx, x, y, coag > 0.6 ? 4 : 3, 2, fill, rim);
+  }
+
+  // Once strongly coagulated, show a glowing solidifying core at the vortex center
+  if (coag > 0.55) {
+    const coreRx = Math.round(4 + (coag - 0.55) * 14);
+    const coreRy = Math.max(2, Math.round(coreRx / 2));
+    fillIsoDiamond(
+      ctx,
+      center.sx,
+      center.sy,
+      coreRx,
+      coreRy,
+      PAL512.sandTop,
+      PAL512.sandLeft,
+    );
+    fillIsoDiamond(
+      ctx,
+      center.sx,
+      center.sy - 1,
+      Math.max(2, coreRx - 3),
+      Math.max(1, coreRy - 1),
+      PAL512.cream,
+    );
+  }
 }
 
 function drawDramaticCue(
@@ -1285,54 +1577,72 @@ function drawDramaticCue(
     const from = projectIso(cue.fromX, cue.fromY, cue.fromZ, originX, originY);
     const to = projectIso(cue.targetX, cue.targetY, cue.targetZ, originX, originY);
     const handX = from.sx + 2;
-    const handY = from.sy - 13;
+    const handY = from.sy - 12;
+
+    // Direction & angle from hand to sea target (rigid fixed-length spear!)
+    const dxToSea = to.sx - handX;
+    const dyToSea = to.sy - handY;
+    const targetAngle = Math.atan2(dyToSea, dxToSea);
+    const carryAngle = -1.05; // Matches shoulder-carried angle seamlessly!
 
     if (loopMs < cue.stirStartMs) {
-      // Phase 1: Aim & plunge spear from raised angle down into the ocean
-      const p = (loopMs - cue.aimStartMs) / Math.max(1, cue.stirStartMs - cue.aimStartMs);
-      const ease = p * p;
-      const tipX = handX + (to.sx - handX) * (0.35 + 0.65 * ease);
-      const tipY = handY - 12 * (1 - ease) + (to.sy - handY) * ease;
-      drawPixelLine(ctx, handX, handY, tipX, tipY, PAL512.goldDark, 2);
-      drawPixelLine(ctx, handX - 1, handY - 1, tipX - 1, tipY - 1, PAL512.gold, 1);
-      px(ctx, tipX - 1, tipY - 1, 2, 2, PAL512.goldLight);
+      // Phase 1: Rotate rigid spear from shoulder carry down to target angle (NO stretching!)
+      const p =
+        (loopMs - cue.aimStartMs) /
+        Math.max(1, cue.stirStartMs - cue.aimStartMs);
+      const ease = 1 - (1 - p) * (1 - p);
+      const angle = carryAngle + (targetAngle - carryAngle) * ease;
+      // Slide grip slightly along shaft as tip dips into sea
+      const backLen = 10 * (1 - ease * 0.4);
+      const fwdLen = SPEAR_FIXED_LEN - backLen;
+      const buttX = handX - Math.cos(angle) * backLen;
+      const buttY = handY - Math.sin(angle) * backLen;
+      const tipX = handX + Math.cos(angle) * fwdLen;
+      const tipY = handY + Math.sin(angle) * fwdLen;
+      drawJeweledSpear(ctx, buttX, buttY, tipX, tipY);
       return;
     }
 
     if (loopMs < cue.liftStartMs) {
-      // Phase 2: Stir "koworo-koworo" with expanding concentric ripples & spray
+      // Phase 2: Stir "koworo-koworo" with rigid fixed-length spear dipping into the swirling sea
       const stirMs = loopMs - cue.stirStartMs;
       const stirSpan = Math.max(1, cue.liftStartMs - cue.stirStartMs);
       const growth = Math.min(1, stirMs / stirSpan);
-      const angle = (stirMs / 460) * Math.PI * 2;
-      const vx = to.sx + Math.round(Math.cos(angle) * 6);
-      const vy = to.sy + Math.round(Math.sin(angle) * 3);
-      const rOuter = Math.round(12 + growth * 12 + (tick % 3) * 2);
-      const rInner = Math.round(6 + growth * 6 + (tick % 2));
+      const orbitAngle = (stirMs / 480) * Math.PI * 2;
+      const vx = to.sx + Math.round(Math.cos(orbitAngle) * 5);
+      const vy = to.sy + Math.round(Math.sin(orbitAngle) * 2.5);
+      const rOuter = Math.round(11 + growth * 11 + (tick % 3) * 2);
+      const rInner = Math.round(5 + growth * 5 + (tick % 2));
 
       drawIsoRipple(ctx, vx, vy, rOuter, Math.round(rOuter / 2), PAL512.seaLight);
       drawIsoRipple(ctx, vx, vy, rInner, Math.round(rInner / 2), PAL512.seaFoam);
-      fillIsoDiamond(ctx, vx, vy, 4, 2, PAL512.white);
 
-      drawPixelLine(ctx, handX, handY, vx, vy, PAL512.goldDark, 2);
-      drawPixelLine(ctx, handX - 1, handY - 1, vx - 1, vy - 1, PAL512.gold, 1);
-      px(ctx, vx - 1, vy - 1, 3, 2, PAL512.goldLight);
+      // Anchor tip at (vx, vy) and project rigid SPEAR_FIXED_LEN back through Izanagi's hand
+      const a = Math.atan2(vy - handY, vx - handX);
+      const buttX = vx - Math.cos(a) * SPEAR_FIXED_LEN;
+      const buttY = vy - Math.sin(a) * SPEAR_FIXED_LEN;
+      drawJeweledSpear(ctx, buttX, buttY, vx, vy);
       return;
     }
 
-    // Phase 3: Lift jeweled spear and drip glowing salt crystal back to sea
-    const p = (loopMs - cue.liftStartMs) / Math.max(1, cue.endMs - cue.liftStartMs);
-    const lift = Math.min(1, p * 1.4);
-    const tipX = to.sx - Math.round(lift * 14);
-    const tipY = to.sy - Math.round(lift * 24);
-    drawIsoRipple(ctx, to.sx, to.sy, 18, 9, PAL512.seaLight);
-    drawPixelLine(ctx, handX, handY, tipX, tipY, PAL512.goldDark, 2);
-    drawPixelLine(ctx, handX - 1, handY - 1, tipX - 1, tipY - 1, PAL512.gold, 1);
-    px(ctx, tipX - 1, tipY - 1, 3, 2, PAL512.white);
+    // Phase 3: Lift rigid spear back up to shoulder angle while glowing salt droplets drip from tip
+    const p =
+      (loopMs - cue.liftStartMs) / Math.max(1, cue.endMs - cue.liftStartMs);
+    const liftEase = Math.min(1, p * 1.6);
+    const liftAngle = targetAngle + (-0.35 - targetAngle) * liftEase;
+    const backLen = 8;
+    const fwdLen = SPEAR_FIXED_LEN - backLen;
+    const buttX = handX - Math.cos(liftAngle) * backLen;
+    const buttY = handY - Math.sin(liftAngle) * backLen;
+    const tipX = handX + Math.cos(liftAngle) * fwdLen;
+    const tipY = handY + Math.sin(liftAngle) * fwdLen;
 
-    if (p > 0.25) {
-      const dp = ((p - 0.25) / 0.75) % 0.5;
-      const dropY = tipY + 3 + Math.round(dp * 2 * (to.sy - tipY));
+    drawIsoRipple(ctx, to.sx, to.sy, 16, 8, PAL512.seaLight);
+    drawJeweledSpear(ctx, buttX, buttY, tipX, tipY);
+
+    if (p > 0.2) {
+      const dp = ((p - 0.2) / 0.8) % 0.45;
+      const dropY = tipY + 2 + Math.round((dp / 0.45) * Math.max(12, to.sy - tipY));
       px(ctx, tipX, dropY, 2, 3, PAL512.white);
       px(ctx, tipX, dropY + 1, 2, 1, PAL512.goldLight);
     }
@@ -1435,10 +1745,7 @@ function drawForegroundEffect(
       PAL512.seaFoam,
     );
     fillIsoDiamond(ctx, vx, vy, 4, 2, PAL512.white);
-
-    drawPixelLine(ctx, from.sx + 3, from.sy - 13, vx, vy, PAL512.goldDark, 2);
-    drawPixelLine(ctx, from.sx + 2, from.sy - 14, vx - 1, vy - 1, PAL512.gold, 1);
-    px(ctx, vx - 1, vy - 1, 3, 2, PAL512.goldLight);
+    drawJeweledSpear(ctx, from.sx + 2, from.sy - 13, vx, vy);
     return;
   }
 
@@ -1460,6 +1767,7 @@ export function fillBlockBox(
   z: number,
   block: BlockPlacement["block"],
   variantFn?: (x: number, y: number) => number,
+  extra?: Partial<Pick<BlockPlacement, "phase" | "appearAtMs" | "appearMotion">>,
 ): BlockPlacement[] {
   const out: BlockPlacement[] = [];
   for (let x = x0; x <= x1; x++) {
@@ -1470,6 +1778,7 @@ export function fillBlockBox(
         z,
         block,
         variant: variantFn ? variantFn(x, y) : undefined,
+        ...extra,
       });
     }
   }
@@ -1483,10 +1792,11 @@ export function stackBlocks(
   z0: number,
   z1: number,
   block: BlockPlacement["block"],
+  extra?: Partial<Pick<BlockPlacement, "phase" | "appearAtMs" | "appearMotion">>,
 ): BlockPlacement[] {
   const out: BlockPlacement[] = [];
   for (let z = z0; z <= z1; z++) {
-    out.push({ x, y, z, block });
+    out.push({ x, y, z, block, ...extra });
   }
   return out;
 }

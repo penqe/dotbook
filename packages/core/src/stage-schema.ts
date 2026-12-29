@@ -24,6 +24,7 @@ export const BlockIdSchema = z.enum([
   "wood_plank",
   "wood_dark",
   "wood_post",
+  "wood_wall",
   "bridge_rail",
   "cobble",
   "carpet_red",
@@ -31,6 +32,7 @@ export const BlockIdSchema = z.enum([
   "brick_wall",
   "window_lit",
   "roof_vermilion",
+  "roof_thatch",
   "roof_slate",
   "roof_onion",
   "gold_ornament",
@@ -76,12 +78,25 @@ export const ActorPoseSchema = z.enum([
 ]);
 export type ActorPose = z.infer<typeof ActorPoseSchema>;
 
+export const ActorCarrySchema = z.enum(["spear", "baby"]);
+export type ActorCarry = z.infer<typeof ActorCarrySchema>;
+
 export const BlockPlacementSchema = z.object({
   x: z.number().int(),
   y: z.number().int(),
   z: z.number().int().min(0),
   block: BlockIdSchema,
   variant: z.number().int().min(0).max(3).optional(),
+  /** Optional explicit wipe phase ("ground" -> "structure"). Auto-inferred if omitted. */
+  phase: z.enum(["ground", "structure"]).optional(),
+  /**
+   * Optional story-synchronized appearance time (in post-buildup loopMs).
+   * When set, this block appears dynamically during the puppetry timeline
+   * (e.g. pillar erected after deities land, or new islands rising after rituals).
+   */
+  appearAtMs: z.number().min(0).optional(),
+  /** Rise from below water ("rise") or drop from above ("drop") when appearAtMs triggers. */
+  appearMotion: z.enum(["drop", "rise"]).optional(),
 });
 export type BlockPlacement = z.infer<typeof BlockPlacementSchema>;
 
@@ -107,6 +122,7 @@ export const ActorKeyframeSchema = z.object({
   pose: ActorPoseSchema.optional(),
   hopPx: z.number().min(0).max(8).optional(),
   emote: StageEmoteKindSchema.optional(),
+  carrying: ActorCarrySchema.optional(),
   orbit: z
     .object({
       centerX: z.number(),
@@ -177,6 +193,8 @@ export const StageEffectSchema = z.discriminatedUnion("type", [
     endX: z.number(),
     endY: z.number(),
     z: z.number().default(0),
+    /** Time (loopMs) when Hiruko is placed inside the waiting reed boat. */
+    boardAtMs: z.number().min(0).optional(),
     launchAtMs: z.number().min(0).optional(),
     arriveAtMs: z.number().min(0).optional(),
   }),
@@ -225,6 +243,14 @@ export const StageCueSchema = z.discriminatedUnion("type", [
     x: z.number(),
     y: z.number(),
     z: z.number().default(1),
+  }),
+  z.object({
+    type: z.literal("primordial_drift"),
+    centerX: z.number(),
+    centerY: z.number(),
+    z: z.number().default(0),
+    coagulateStartMs: z.number().min(0),
+    coagulateEndMs: z.number().min(0),
   }),
   z.object({
     type: z.literal("spear_drama"),
