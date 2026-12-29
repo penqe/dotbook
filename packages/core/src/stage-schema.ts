@@ -56,8 +56,25 @@ export type BackdropMood = z.infer<typeof BackdropMoodSchema>;
 export const IsoFacingSchema = z.enum(["se", "sw", "ne", "nw"]);
 export type StageFacing = z.infer<typeof IsoFacingSchema>;
 
-export const StageEmoteKindSchema = z.enum(["!", "?", "heart", "spark"]);
+export const StageEmoteKindSchema = z.enum([
+  "!",
+  "?",
+  "heart",
+  "spark",
+  "...",
+  "sweat",
+]);
 export type StageEmoteKind = z.infer<typeof StageEmoteKindSchema>;
+
+export const ActorPoseSchema = z.enum([
+  "idle",
+  "walk",
+  "happy",
+  "raise",
+  "bow",
+  "shock",
+]);
+export type ActorPose = z.infer<typeof ActorPoseSchema>;
 
 export const BlockPlacementSchema = z.object({
   x: z.number().int(),
@@ -75,6 +92,35 @@ export const StageEmoteSchema = z.object({
   alternateWith: StageEmoteKindSchema.optional(),
 });
 export type StageEmote = z.infer<typeof StageEmoteSchema>;
+
+/**
+ * One beat in a fine-grained puppetry timeline (Illusion City / Xak III style).
+ * Positions interpolate smoothly between consecutive keyframes; stationary holds
+ * play expressive poses (idle breathing, bow/nod, shock hop, raise, happy) and emotes.
+ */
+export const ActorKeyframeSchema = z.object({
+  atMs: z.number().min(0),
+  x: z.number(),
+  y: z.number(),
+  z: z.number().min(0).optional(),
+  facing: IsoFacingSchema.optional(),
+  pose: ActorPoseSchema.optional(),
+  hopPx: z.number().min(0).max(8).optional(),
+  emote: StageEmoteKindSchema.optional(),
+  orbit: z
+    .object({
+      centerX: z.number(),
+      centerY: z.number(),
+      radius: z.number().positive(),
+      clockwise: z.boolean(),
+      /** Start angle index in diamond corners (0=Front, 1=Side, 2=Back, 3=Other side) */
+      startCorner: z.number().min(0).max(4).default(0),
+      /** Fraction of a full revolution to travel during this segment (e.g. 0.5 or 1.0) */
+      turns: z.number().positive().default(1),
+    })
+    .optional(),
+});
+export type ActorKeyframe = z.infer<typeof ActorKeyframeSchema>;
 
 export const StageActorSchema = z.object({
   sprite: z.string().min(1),
@@ -103,6 +149,8 @@ export const StageActorSchema = z.object({
     })
     .optional(),
   emote: StageEmoteSchema.optional(),
+  /** Optional multi-beat puppetry timeline (overrides simple orbit/static pose when present). */
+  timeline: z.array(ActorKeyframeSchema).min(2).optional(),
 });
 export type StageActor = z.infer<typeof StageActorSchema>;
 
@@ -129,6 +177,8 @@ export const StageEffectSchema = z.discriminatedUnion("type", [
     endX: z.number(),
     endY: z.number(),
     z: z.number().default(0),
+    launchAtMs: z.number().min(0).optional(),
+    arriveAtMs: z.number().min(0).optional(),
   }),
   z.object({
     type: z.literal("floating_cloud"),
@@ -144,6 +194,59 @@ export const StageEffectSchema = z.discriminatedUnion("type", [
 ]);
 export type StageEffect = z.infer<typeof StageEffectSchema>;
 
+/** Time-coded dramatic stage cues synchronized with actor timelines. */
+export const StageCueSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("screen_shake"),
+    startMs: z.number().min(0),
+    endMs: z.number().min(0),
+    amplitude: z.number().min(1).max(3).default(1),
+  }),
+  z.object({
+    type: z.literal("splash"),
+    startMs: z.number().min(0),
+    endMs: z.number().min(0),
+    x: z.number(),
+    y: z.number(),
+    z: z.number().default(0),
+  }),
+  z.object({
+    type: z.literal("dust"),
+    startMs: z.number().min(0),
+    endMs: z.number().min(0),
+    x: z.number(),
+    y: z.number(),
+    z: z.number().default(1),
+  }),
+  z.object({
+    type: z.literal("sparkle_burst"),
+    startMs: z.number().min(0),
+    endMs: z.number().min(0),
+    x: z.number(),
+    y: z.number(),
+    z: z.number().default(1),
+  }),
+  z.object({
+    type: z.literal("spear_drama"),
+    fromX: z.number(),
+    fromY: z.number(),
+    fromZ: z.number(),
+    targetX: z.number(),
+    targetY: z.number(),
+    targetZ: z.number().default(0),
+    aimStartMs: z.number().min(0),
+    stirStartMs: z.number().min(0),
+    liftStartMs: z.number().min(0),
+    endMs: z.number().min(0),
+  }),
+  z.object({
+    type: z.literal("birds"),
+    count: z.number().int().min(1).max(5).default(2),
+    yBand: z.number().min(6).max(48).default(18),
+  }),
+]);
+export type StageCue = z.infer<typeof StageCueSchema>;
+
 export const BuildupStyleSchema = z.enum(["back_to_front", "center_out"]);
 export type BuildupStyle = z.infer<typeof BuildupStyleSchema>;
 
@@ -157,11 +260,14 @@ export const BlockStageSchema = z.object({
   buildupMs: z.number().int().min(0).max(4000).optional(),
   /** Buildup wave pattern: back_to_front (default wipe) or center_out (radial growth). */
   buildupStyle: BuildupStyleSchema.optional(),
+  /** Duration of one full post-buildup dramatic puppetry sequence loop in ms. Defaults to 9600ms. */
+  durationMs: z.number().int().min(2000).max(30000).optional(),
   /** Optional vertical drop shadow offset (px) for floating structures with no z=0 piers. */
   floatingShadowOffsetY: z.number().int().min(0).max(40).optional(),
   blocks: z.array(BlockPlacementSchema).min(1),
   actors: z.array(StageActorSchema).default([]),
   effects: z.array(StageEffectSchema).default([]),
+  cues: z.array(StageCueSchema).default([]),
 });
 export type BlockStage = z.infer<typeof BlockStageSchema>;
 

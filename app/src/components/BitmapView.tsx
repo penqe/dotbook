@@ -54,8 +54,8 @@ export function BitmapView({
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     if (!playing || prefersReduced) {
-      // Render completed post-buildup frame when paused or reduced-motion is active
-      renderPuppetryFrame(ctx, choreography, 3600, stage);
+      // Render peak narrative post-buildup frame when paused or reduced-motion is active
+      renderPuppetryFrame(ctx, choreography, 5200, stage);
       return;
     }
 
