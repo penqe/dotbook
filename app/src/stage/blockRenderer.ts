@@ -334,29 +334,21 @@ function drawBackdrop(
       px(ctx, x + 2, 15, 2, 1, farBand);
     }
 
-    // Animated 2:1 diagonal wave dashes
+    // Animated 2:1 diagonal wave dashes with natural sunset/sunrise crest tinting near upper sea
     const shift = (tick % 6) * 2;
     for (let y = 18; y < STAGE_H; y += 10) {
       const rowOff = (Math.floor(y / 10) % 2) * 12;
+      const isUpperSea = y < 56;
       for (let x = -14; x < STAGE_W + 14; x += 24) {
         const ox = x + rowOff + shift;
-        px(ctx, ox, y, 2, 1, wave1);
-        px(ctx, ox + 2, y + 1, 2, 1, wave1);
+        const primaryWave =
+          isUpperSea && (mood === "ocean_dusk" || mood === "ocean_dawn") && (Math.abs(x) + y) % 48 === 0
+            ? wave2
+            : wave1;
+        px(ctx, ox, y, 2, 1, primaryWave);
+        px(ctx, ox + 2, y + 1, 2, 1, primaryWave);
         if ((Math.abs(x) + y) % 30 === 0) {
           px(ctx, ox + 3, y + 4, 2, 1, wave2);
-        }
-      }
-    }
-
-    // Soft horizon glow scattered naturally across waves only at dusk/dawn (no vertical stripe in daytime)
-    if (mood === "ocean_dusk" || mood === "ocean_dawn") {
-      const glint = mood === "ocean_dusk" ? PAL512.duskWave : PAL512.dawnGold;
-      for (let y = 18; y <= 38; y += 6) {
-        const spread = 28 + (y - 18) * 2;
-        const center = mood === "ocean_dusk" ? 176 : 112;
-        for (let i = -2; i <= 2; i++) {
-          const gx = center + i * Math.round(spread / 4) + ((tick + y + i) % 3);
-          px(ctx, gx, y, 3, 1, glint);
         }
       }
     }
@@ -448,9 +440,31 @@ function drawSkyBirds(
   }
 }
 
+/** Draws swaddled baby Hiruko at SD proportion (4x4 head + 6x4 white swaddle with vermilion sash). */
+function drawHirukoBaby(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+) {
+  const ix = Math.round(cx);
+  const iy = Math.round(cy);
+  // White swaddling cloth body (lower-right along SE)
+  px(ctx, ix - 2, iy - 1, 8, 5, PAL512.ink);
+  px(ctx, ix - 1, iy, 6, 3, PAL512.white);
+  px(ctx, ix, iy + 2, 5, 1, PAL512.creamShade);
+  // Tiny vermilion swaddle tie ribbon
+  px(ctx, ix + 1, iy, 1, 3, PAL512.vermilion);
+  // Baby head (4x4 skin + hair tuft + eye + rosy cheek)
+  px(ctx, ix - 5, iy - 4, 6, 6, PAL512.ink);
+  px(ctx, ix - 4, iy - 3, 4, 4, PAL512.sandTop);
+  px(ctx, ix - 4, iy - 3, 3, 1, PAL512.woodLeft); // soft hair tuft
+  px(ctx, ix - 2, iy - 1, 1, 1, PAL512.ink); // tiny eye
+  px(ctx, ix - 3, iy, 1, 1, PAL512.pink); // rosy cheek
+}
+
 /**
  * Draws a clearly recognizable 2:1 isometric woven-reed boat (葦船) oriented along SE,
- * with upturned prow & stern, dark hollow interior, and optional swaddled baby Hiruko inside.
+ * with upturned prow & stern, dark hollow interior, and SD-proportioned baby Hiruko inside.
  */
 function drawReedBoat(
   ctx: CanvasRenderingContext2D,
@@ -464,58 +478,46 @@ function drawReedBoat(
   const iy = Math.round(cy);
 
   // Water ripple & trailing wake when drifting SE
-  drawIsoRipple(ctx, ix, iy + 3, 13, 6, PAL512.duskWave);
+  drawIsoRipple(ctx, ix, iy + 4, 15, 7, PAL512.duskWave);
   if (moving) {
     const wakeOff = (tick % 3) * 2;
-    px(ctx, ix - 13 - wakeOff, iy - 4, 4, 1, PAL512.seaFoam);
-    px(ctx, ix - 16 - wakeOff, iy - 2, 3, 1, PAL512.duskWave);
+    px(ctx, ix - 15 - wakeOff, iy - 5, 5, 1, PAL512.seaFoam);
+    px(ctx, ix - 18 - wakeOff, iy - 2, 4, 1, PAL512.duskWave);
   }
 
-  // Pointed 2:1 SE-aligned boat hull (prow toward SE bottom-right, stern toward NW top-left)
-  // Shadow underneath
-  fillIsoDiamond(ctx, ix, iy + 3, 11, 5, PAL512.duskShadow);
+  fillIsoDiamond(ctx, ix, iy + 4, 13, 6, PAL512.duskShadow);
 
-  // Outer woven reed hull sides (dark ink outline + warm straw gold)
+  // Pointed 2:1 SE-aligned boat hull (generous size to seat SD Hiruko cleanly)
   const hullRows: Array<[number, number, number, number]> = [
-    [-9, -5, 4, 2], // Upturned NW stern tip
-    [-7, -3, 12, 3], // Rear hull
-    [-4, -1, 14, 3], // Mid hull
-    [-1, 1, 13, 3], // Fore hull
-    [5, 3, 7, 2], // Tapered SE prow
-    [9, 2, 3, 2], // Upturned SE prow tip
+    [-11, -6, 4, 2], // Upturned NW stern tip
+    [-9, -4, 14, 3], // Rear hull
+    [-6, -2, 17, 3], // Mid hull
+    [-2, 1, 16, 3], // Fore hull
+    [5, 4, 8, 2], // Tapered SE prow
+    [10, 2, 4, 2], // Upturned SE prow tip
   ];
 
-  // Draw outline first
   for (const [dx, dy, w, h] of hullRows) {
     px(ctx, ix + dx - 1, iy + dy - 1, w + 2, h + 2, PAL512.ink);
   }
-  // Fill warm golden straw body
   for (const [dx, dy, w, h] of hullRows) {
     px(ctx, ix + dx, iy + dy, w, h, PAL512.gold);
   }
-  // Lower hull shading (woven reed bands)
-  px(ctx, ix - 6, iy - 1, 11, 2, PAL512.goldDark);
-  px(ctx, ix - 2, iy + 1, 11, 2, PAL512.goldDark);
-  px(ctx, ix + 4, iy + 3, 6, 1, PAL512.woodRight);
-  // Bright straw rim highlight along top gunwale
-  px(ctx, ix - 8, iy - 5, 3, 1, PAL512.goldLight);
-  px(ctx, ix - 5, iy - 3, 10, 1, PAL512.goldLight);
-  px(ctx, ix + 9, iy + 2, 3, 1, PAL512.goldLight);
+  // Woven reed hull shading
+  px(ctx, ix - 8, iy - 2, 13, 2, PAL512.goldDark);
+  px(ctx, ix - 4, iy + 1, 14, 2, PAL512.goldDark);
+  px(ctx, ix + 4, iy + 4, 8, 1, PAL512.woodRight);
+  // Top gunwale highlight
+  px(ctx, ix - 10, iy - 6, 3, 1, PAL512.goldLight);
+  px(ctx, ix - 6, iy - 4, 12, 1, PAL512.goldLight);
+  px(ctx, ix + 10, iy + 2, 4, 1, PAL512.goldLight);
 
-  // Hollow interior recess of the boat
-  px(ctx, ix - 4, iy - 2, 9, 3, PAL512.woodRight);
-  px(ctx, ix - 2, iy - 1, 8, 2, PAL512.woodDarkRight);
+  // Hollow interior recess
+  px(ctx, ix - 5, iy - 2, 12, 3, PAL512.woodRight);
+  px(ctx, ix - 3, iy - 1, 10, 2, PAL512.woodDarkRight);
 
-  // Swaddled baby Hiruko nestled clearly inside the boat once boarded
   if (hasBaby) {
-    // White swaddling cloth
-    px(ctx, ix - 2, iy - 3, 6, 4, PAL512.ink);
-    px(ctx, ix - 1, iy - 2, 4, 2, PAL512.white);
-    px(ctx, ix, iy - 1, 3, 1, PAL512.cream);
-    // Tiny baby head + rosy cheek peeking out
-    px(ctx, ix - 3, iy - 4, 3, 3, PAL512.ink);
-    px(ctx, ix - 2, iy - 3, 2, 2, PAL512.sandTop);
-    px(ctx, ix - 1, iy - 2, 1, 1, PAL512.pink);
+    drawHirukoBaby(ctx, ix + 1, iy - 2);
   }
 }
 
@@ -810,16 +812,12 @@ function drawIsoCharacter(
     }
   }
 
-  // If cradling swaddled baby Hiruko in arms, draw clearly in front of torso
+  // If cradling swaddled baby Hiruko in arms, draw at proper SD proportion in front of torso
   if (carrying === "baby") {
-    const dirX = facing === "sw" || facing === "nw" ? -3 : 3;
+    const dirX = facing === "sw" || facing === "nw" ? -4 : 4;
     const bx = Math.round(footX + dirX);
     const by = Math.round(footY - 9 - hopPx + (pose === "bow" ? 2 : 0));
-    px(ctx, bx - 2, by - 1, 6, 4, PAL512.ink);
-    px(ctx, bx - 1, by, 4, 2, PAL512.white);
-    px(ctx, bx - 3, by - 2, 3, 3, PAL512.ink);
-    px(ctx, bx - 2, by - 1, 2, 2, PAL512.sandTop);
-    px(ctx, bx - 1, by, 1, 1, PAL512.pink);
+    drawHirukoBaby(ctx, bx, by);
   }
 }
 
