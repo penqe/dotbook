@@ -387,36 +387,81 @@ function drawBackdrop(
   px(ctx, 0, 0, STAGE_W, 44, PAL512.seaMid);
 }
 
+/**
+ * Draws a traditional Japanese emakimono horizontal layered cloud ("suyari-gasumi" / すやり霞)
+ * instead of an isometric block so clouds read unmistakably as airy sky mist rather than sea ice.
+ */
 function drawFloatingCloud(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   scale = 1,
+  mood: BackdropMood = "ocean_day",
 ) {
-  drawIsoPrism(
-    ctx,
-    x,
-    y,
-    Math.round(12 * scale),
-    Math.round(6 * scale),
-    Math.round(3 * scale),
-    PAL512.cloudTop,
-    PAL512.cloudLeft,
-    PAL512.cloudRight,
-    PAL512.cloudLine,
-  );
-  drawIsoPrism(
-    ctx,
-    x + Math.round(12 * scale),
-    y + Math.round(3 * scale),
-    Math.round(8 * scale),
-    Math.round(4 * scale),
-    Math.round(2 * scale),
-    PAL512.cloudTop,
-    PAL512.cloudLeft,
-    PAL512.cloudRight,
-    PAL512.cloudLine,
-  );
+  const s = Math.max(0.65, scale);
+  const w = (v: number) => Math.max(1, Math.round(v * s));
+  const flip = x > STAGE_W / 2;
+
+  const hi =
+    mood === "ocean_dawn"
+      ? PAL512.cream
+      : mood === "ocean_dusk"
+        ? PAL512.dawnGold
+        : mood === "snow_night"
+          ? PAL512.cloudLeft
+          : PAL512.white;
+  const body =
+    mood === "ocean_dawn"
+      ? PAL512.goldLight
+      : mood === "ocean_dusk"
+        ? PAL512.duskWave
+        : mood === "snow_night"
+          ? PAL512.cloudRight
+          : PAL512.cream;
+  const shade =
+    mood === "ocean_dawn"
+      ? PAL512.dawnGold
+      : mood === "ocean_dusk"
+        ? PAL512.duskMid
+        : mood === "snow_night"
+          ? PAL512.cloudLine
+          : PAL512.cloudLeft;
+
+  const totalW = w(36);
+  const left = Math.round(x - totalW * 0.45);
+  const cy = Math.round(y);
+
+  // Helper to place a horizontal bar inside [0..totalW], optionally mirrored for right-side framing
+  const bar = (
+    ox: number,
+    oy: number,
+    bw: number,
+    bh: number,
+    color: string,
+  ) => {
+    const sx = w(ox);
+    const sw = w(bw);
+    const drawX = flip ? left + totalW - sx - sw : left + sx;
+    px(ctx, drawX, cy + oy, sw, bh, color);
+  };
+
+  // Upper horizontal lobe (rounded 1px stepped ends)
+  bar(7, -4, 19, 1, hi);
+  bar(6, -3, 21, 1, body);
+  bar(7, -2, 19, 1, shade);
+
+  // Slender horizontal bridge neck connecting upper lobe to main bar
+  bar(13, -1, 8, 1, body);
+
+  // Main elongated horizontal bar (signature suyari-gasumi sweep)
+  bar(1, 0, 34, 1, hi);
+  bar(0, 1, 36, 1, body);
+  bar(1, 2, 34, 1, shade);
+
+  // Lower slender neck + trailing wisp on the opposite side
+  bar(21, 3, 6, 1, body);
+  bar(16, 4, 16, 1, hi);
+  bar(15, 5, 18, 1, shade);
 }
 
 function drawSkyBirds(
@@ -1125,7 +1170,7 @@ export function renderBlockStageFrame(
     if (eff.type === "floating_cloud") {
       const drift =
         eff.drift > 0 ? Math.round(Math.sin(t * Math.PI * 2) * eff.drift) : 0;
-      drawFloatingCloud(ctx, eff.x + drift, eff.y, eff.scale);
+      drawFloatingCloud(ctx, eff.x + drift, eff.y, eff.scale, stage.backdrop);
     }
   }
   for (const cue of stage.cues) {
