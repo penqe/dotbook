@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { CompiledChapter, CompiledScene } from "@dotbook/core";
 import { BitmapView } from "./BitmapView";
 import { KentenText } from "./KentenText";
+import { LoreCoachmark } from "./LoreCoachmark";
 import { PixelIcon } from "./PixelIcon";
 import type { OriginalDisplayMode } from "./MenuModal";
 
@@ -10,6 +11,8 @@ interface SceneReaderProps {
   sceneIndex: number;
   collectedIds: Set<string>;
   originalMode: OriginalDisplayMode;
+  showLoreFtue: boolean;
+  onDismissLoreFtue: () => void;
   onSelectScene: (index: number) => void;
   onSelectEntity: (entityId: string, surface: string) => void;
   onOpenMenu: () => void;
@@ -21,6 +24,8 @@ export function SceneReader({
   sceneIndex,
   collectedIds,
   originalMode,
+  showLoreFtue,
+  onDismissLoreFtue,
   onSelectScene,
   onSelectEntity,
   onOpenMenu,
@@ -36,6 +41,16 @@ export function SceneReader({
     sceneIndex < chapter.scenes.length - 1
       ? chapter.scenes[sceneIndex + 1]
       : null;
+
+  const ftueTarget = useMemo(() => {
+    if (!showLoreFtue) return null;
+    for (const token of scene.modernTokens) {
+      if (token.type === "kenten" && !collectedIds.has(token.entityId)) {
+        return { entityId: token.entityId, surface: token.surface };
+      }
+    }
+    return null;
+  }, [showLoreFtue, scene.modernTokens, collectedIds]);
 
   const syncScroll = (source: "modern" | "original") => {
     if (syncingSourceRef.current && syncingSourceRef.current !== source) {
@@ -88,6 +103,7 @@ export function SceneReader({
         totalScenes={chapter.scenes.length}
         sceneEntityIds={scene.entityIds}
         collectedIds={collectedIds}
+        isFtueActive={showLoreFtue}
         onOpenMenu={onOpenMenu}
       />
 
@@ -116,6 +132,7 @@ export function SceneReader({
               <KentenText
                 tokens={scene.modernTokens}
                 collectedIds={collectedIds}
+                highlightFirstUncollected={showLoreFtue}
                 onSelectEntity={onSelectEntity}
               />
             </p>
@@ -171,6 +188,14 @@ export function SceneReader({
           </div>
         </div>
       </div>
+      <LoreCoachmark
+        active={showLoreFtue}
+        containerRef={modernScrollRef}
+        targetEntityId={ftueTarget?.entityId ?? null}
+        targetSurface={ftueTarget?.surface ?? null}
+        onCollectTarget={onSelectEntity}
+        onDismiss={onDismissLoreFtue}
+      />
     </article>
   );
 }
