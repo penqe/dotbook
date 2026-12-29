@@ -408,6 +408,12 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
     ],
     effects: [
       {
+        type: "water_reflection",
+        sourceX: 174,
+        preset: "dusk",
+        intensity: 1.05,
+      },
+      {
         type: "drift_boat",
         startX: 6.8,
         startY: 5.1,
@@ -903,8 +909,9 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       },
     ],
     effects: [
+      { type: "water_reflection", sourceX: 198, preset: "dawn", intensity: 0.95 },
       { type: "floating_cloud", x: 14, y: 11, scale: 0.7, drift: 3 },
-      { type: "floating_cloud", x: 186, y: 12, scale: 0.7, drift: 3 },
+      { type: "floating_cloud", x: 146, y: 10, scale: 0.7, drift: 3 },
     ],
     cues: [
       { type: "splash", startMs: 1750, endMs: 2650, x: 7, y: 1, z: 0 },
@@ -1009,8 +1016,9 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
       },
     ],
     effects: [
+      { type: "water_reflection", sourceX: 198, preset: "dawn", intensity: 0.95 },
       { type: "floating_cloud", x: 14, y: 11, scale: 0.7, drift: 3 },
-      { type: "floating_cloud", x: 186, y: 12, scale: 0.7, drift: 3 },
+      { type: "floating_cloud", x: 146, y: 10, scale: 0.7, drift: 3 },
     ],
     cues: [
       { type: "splash", startMs: 1350, endMs: 1950, x: 10, y: 5, z: 0 },

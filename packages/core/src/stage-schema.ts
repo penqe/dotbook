@@ -170,6 +170,15 @@ export const StageActorSchema = z.object({
 });
 export type StageActor = z.infer<typeof StageActorSchema>;
 
+export const WaterReflectionPresetSchema = z.enum([
+  "auto",
+  "day",
+  "dusk",
+  "dawn",
+  "moon",
+]);
+export type WaterReflectionPreset = z.infer<typeof WaterReflectionPresetSchema>;
+
 export const StageEffectSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("vortex_spear"),
@@ -208,6 +217,23 @@ export const StageEffectSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("snowfall"),
     density: z.number().int().min(4).max(40).default(18),
+  }),
+  z.object({
+    type: z.literal("water_reflection"),
+    /** Optional on/off toggle so presets can be disabled without removing coordinates. Defaults to true. */
+    enabled: z.boolean().optional(),
+    /** Horizontal position of the sun/moon light source on the horizon (0..224 px). Defaults to 112. */
+    sourceX: z.number().min(0).max(224).optional(),
+    /** Color grading preset ("auto" derives day/dusk/dawn/moon from stage.backdrop). Defaults to "auto". */
+    preset: WaterReflectionPresetSchema.optional(),
+    /** Horizon waterline Y coordinate where the shimmer path begins. Auto-inferred from backdrop if omitted. */
+    horizonY: z.number().min(0).max(120).optional(),
+    /** Lower Y bound where the shimmer path fades out. Defaults to stage bottom (128). */
+    endY: z.number().min(8).max(128).optional(),
+    /** Width and sparkle intensity scale (0.4..1.6). Defaults to 1. */
+    intensity: z.number().min(0.4).max(1.6).optional(),
+    /** Render a subtle horizon sun/moon glow above the waterline. Defaults to true. */
+    horizonGlow: z.boolean().optional(),
   }),
 ]);
 export type StageEffect = z.infer<typeof StageEffectSchema>;
