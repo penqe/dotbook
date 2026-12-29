@@ -32,16 +32,20 @@ export const PAL512 = {
 
   duskSea: c512(2, 2, 4),
   duskMid: c512(4, 3, 5),
+  duskGlow: c512(5, 3, 4),
   duskWave: c512(6, 4, 4),
+  duskAmber: c512(7, 5, 3),
   duskShadow: c512(1, 1, 3),
 
   dawnSea: c512(2, 4, 5),
   dawnMid: c512(4, 5, 6),
+  dawnBlush: c512(6, 5, 5),
   dawnGold: c512(7, 6, 4),
   dawnShadow: c512(1, 3, 4),
 
   nightSky: c512(1, 1, 2),
   nightMid: c512(2, 2, 4),
+  moonHalo: c512(3, 3, 5),
   nightStar: c512(6, 6, 7),
 
   interiorBg: c512(2, 1, 1),
