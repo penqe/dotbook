@@ -1,9 +1,17 @@
 /**
- * MSX turboR "Illusion City"-inspired 8-bit RPG Puppetry (Souen) Engine
- * - Logical resolution: 224x128 px (28 x 16 tiles of 8x8 px)
+ * MSX turboR "Illusion City"-inspired 8-bit Isometric Quarter-View Puppetry Engine
+ * - Logical resolution: 224x128 px
  * - Strict 512-color palette: RGB 8 discrete levels (0..7 -> 0..255)
- * - Top-down RPG field made of 8x8 px tiles + 16x24 px character sprites
+ * - Crisp integer-scanline 2:1 isometric blocks (zero anti-aliasing)
+ * - 16x24 px 3D-projected Pattern D isometric SD character sprites (SE/SW/NE/NW)
  */
+
+import {
+  ISO_SPRITE_PALETTE,
+  ISO_SPRITES,
+  type IsoFacing,
+  type SpriteKey,
+} from "./isoSprites";
 
 export const STAGE_W = 224;
 export const STAGE_H = 128;
@@ -26,34 +34,52 @@ const P = {
   ink: c512(1, 1, 1),
   white: c512(7, 7, 7),
   cream: c512(7, 7, 6),
-  skin: c512(7, 6, 5),
-  skinShade: c512(6, 4, 3),
-  hair: c512(2, 1, 1),
   gold: c512(7, 6, 2),
+  goldLight: c512(7, 7, 4),
   goldDark: c512(5, 4, 1),
   vermilion: c512(6, 2, 2),
   vermilionLight: c512(7, 4, 4),
   blueCloth: c512(2, 4, 6),
+
   seaDeep: c512(1, 3, 5),
   seaMid: c512(2, 4, 6),
+  seaLight: c512(3, 5, 7),
   seaFoam: c512(5, 7, 7),
-  duskSea: c512(3, 2, 4),
-  duskMid: c512(5, 3, 4),
-  duskFoam: c512(7, 5, 4),
+  seaShadow: c512(0, 2, 4),
+
+  duskSea: c512(2, 2, 4),
+  duskMid: c512(4, 3, 5),
+  duskWave: c512(6, 4, 4),
+  duskShadow: c512(1, 1, 3),
+
   dawnSea: c512(2, 4, 5),
-  dawnMid: c512(5, 5, 5),
+  dawnMid: c512(4, 5, 6),
   dawnGold: c512(7, 6, 4),
-  sand: c512(7, 6, 4),
-  sandDark: c512(6, 5, 3),
-  grass: c512(3, 5, 2),
+  dawnShadow: c512(1, 3, 4),
+
+  sandTop: c512(7, 6, 4),
+  sandLeft: c512(6, 5, 3),
+  sandRight: c512(5, 4, 2),
+
+  grassTop: c512(3, 5, 2),
   grassLight: c512(4, 6, 3),
-  grassDark: c512(2, 4, 2),
-  wood: c512(5, 3, 2),
-  woodLight: c512(6, 4, 2),
-  woodDark: c512(3, 2, 1),
-  cloud: c512(7, 7, 7),
-  cloudShade: c512(6, 6, 7),
-  rock: c512(4, 3, 3),
+  grassLeft: c512(2, 4, 2),
+  grassRight: c512(1, 3, 1),
+
+  woodTop: c512(6, 4, 2),
+  woodTop2: c512(6, 5, 3),
+  woodPost: c512(7, 5, 3),
+  woodLeft: c512(4, 2, 1),
+  woodRight: c512(3, 2, 1),
+
+  cloudTop: c512(7, 7, 7),
+  cloudLeft: c512(6, 6, 7),
+  cloudRight: c512(5, 5, 6),
+  cloudLine: c512(3, 4, 6),
+
+  rockTop: c512(5, 4, 4),
+  rockLeft: c512(4, 3, 3),
+  rockRight: c512(3, 2, 2),
   lava: c512(7, 3, 1),
   pink: c512(7, 5, 6),
 };
@@ -70,216 +96,218 @@ function px(
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-type TileKind =
-  | "sea"
-  | "sea_dusk"
-  | "sea_dawn"
-  | "cloud"
-  | "bridge"
-  | "sand"
-  | "grass"
-  | "flower"
-  | "mountain"
-  | "volcano"
-  | "pillar"
-  | "roof"
-  | "wall";
-
-/** Renders a single 8x8px top-down RPG field tile at grid (gx, gy). */
-function drawTile(
+/** Crisp integer-scanline 2:1 isometric diamond fill (zero anti-aliasing). */
+function fillIsoDiamond(
   ctx: CanvasRenderingContext2D,
-  gx: number,
-  gy: number,
-  kind: TileKind,
-  tick: number,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  fill: string,
+  outline?: string,
 ) {
-  const x = gx * TILE_SIZE;
-  const y = gy * TILE_SIZE;
-  const wave = (tick + gx + gy * 2) % 4;
-
-  switch (kind) {
-    case "sea":
-      px(ctx, x, y, 8, 8, P.seaDeep);
-      if (wave === 0) {
-        px(ctx, x + 1, y + 2, 3, 1, P.seaMid);
-        px(ctx, x + 4, y + 6, 3, 1, P.seaMid);
-      } else if (wave === 2) {
-        px(ctx, x + 2, y + 2, 2, 1, P.seaFoam);
-        px(ctx, x + 3, y + 6, 3, 1, P.seaMid);
+  const icx = Math.round(cx);
+  const icy = Math.round(cy);
+  const iry = Math.max(1, Math.round(ry));
+  for (let dy = -iry; dy <= iry; dy++) {
+    const span = Math.round(rx * (1 - Math.abs(dy) / iry));
+    px(ctx, icx - span, icy + dy, span * 2 + 1, 1, fill);
+    if (outline) {
+      px(ctx, icx - span, icy + dy, 1, 1, outline);
+      px(ctx, icx + span, icy + dy, 1, 1, outline);
+      if (Math.abs(dy) === iry) {
+        px(ctx, icx - span, icy + dy, span * 2 + 1, 1, outline);
       }
-      break;
-
-    case "sea_dusk":
-      px(ctx, x, y, 8, 8, gy < 5 ? P.duskMid : P.duskSea);
-      if (wave === 0 || wave === 2) {
-        px(ctx, x + (wave === 0 ? 1 : 3), y + 3, 3, 1, P.duskFoam);
-      }
-      break;
-
-    case "sea_dawn":
-      px(ctx, x, y, 8, 8, gy < 5 ? P.dawnMid : P.dawnSea);
-      if (wave === 1) {
-        px(ctx, x + 2, y + 2, 3, 1, P.dawnGold);
-      } else if (wave === 3) {
-        px(ctx, x + 1, y + 6, 2, 1, P.seaFoam);
-      }
-      break;
-
-    case "cloud":
-      px(ctx, x, y, 8, 8, P.cloudShade);
-      px(ctx, x + 1, y + 1, 6, 5, P.cloud);
-      px(ctx, x, y + 2, 8, 4, P.cloud);
-      break;
-
-    case "bridge":
-      px(ctx, x, y, 8, 8, P.wood);
-      px(ctx, x, y, 8, 1, P.woodDark);
-      px(ctx, x, y + 7, 8, 1, P.woodDark);
-      px(ctx, x + 1, y + 2, 2, 4, P.woodLight);
-      px(ctx, x + 5, y + 2, 2, 4, P.woodLight);
-      px(ctx, x + 3, y + 1, 1, 6, P.woodDark);
-      px(ctx, x + 7, y + 1, 1, 6, P.woodDark);
-      break;
-
-    case "sand":
-      px(ctx, x, y, 8, 8, P.sand);
-      px(ctx, x + 1, y + 2, 1, 1, P.sandDark);
-      px(ctx, x + 5, y + 5, 1, 1, P.sandDark);
-      px(ctx, x + 6, y + 1, 1, 1, P.cream);
-      break;
-
-    case "grass":
-      px(ctx, x, y, 8, 8, P.grass);
-      px(ctx, x + 1, y + 2, 1, 2, P.grassLight);
-      px(ctx, x + 5, y + 5, 1, 2, P.grassDark);
-      px(ctx, x + 6, y + 1, 1, 1, P.grassLight);
-      break;
-
-    case "flower":
-      px(ctx, x, y, 8, 8, P.grass);
-      px(ctx, x + 2, y + 2, 2, 2, P.pink);
-      px(ctx, x + 3, y + 3, 1, 1, P.gold);
-      px(ctx, x + 5, y + 5, 2, 2, P.cream);
-      break;
-
-    case "mountain":
-      px(ctx, x, y, 8, 8, P.grass);
-      px(ctx, x + 3, y + 1, 2, 2, P.cream);
-      px(ctx, x + 2, y + 3, 4, 2, P.grassDark);
-      px(ctx, x + 1, y + 5, 6, 3, P.grassDark);
-      break;
-
-    case "volcano":
-      px(ctx, x, y, 8, 8, P.sandDark);
-      px(ctx, x + 3, y + 1, 2, 2, P.lava);
-      px(ctx, x + 2, y + 3, 4, 2, P.rock);
-      px(ctx, x + 1, y + 5, 6, 3, P.rock);
-      if (tick % 2 === 0) px(ctx, x + 3, y, 2, 1, P.cream);
-      break;
-
-    case "pillar":
-      px(ctx, x, y, 8, 8, P.grass);
-      px(ctx, x + 2, y, 4, 8, P.wood);
-      px(ctx, x + 3, y, 1, 8, P.woodLight);
-      px(ctx, x + 1, y + 2, 6, 2, P.cream);
-      px(ctx, x + 2, y + 4, 1, 2, P.white);
-      px(ctx, x + 5, y + 4, 1, 2, P.white);
-      break;
-
-    case "roof":
-      px(ctx, x, y, 8, 8, P.woodLight);
-      px(ctx, x, y, 8, 2, P.goldDark);
-      px(ctx, x, y + 4, 8, 1, P.woodDark);
-      px(ctx, x, y + 7, 8, 1, P.woodDark);
-      break;
-
-    case "wall":
-      px(ctx, x, y, 8, 8, P.cream);
-      px(ctx, x, y, 1, 8, P.woodDark);
-      px(ctx, x + 7, y, 1, 8, P.woodDark);
-      px(ctx, x + 2, y + 2, 4, 4, P.wood);
-      break;
+    }
   }
 }
 
-/**
- * Renders a 16x24px top-down RPG character sprite (MSX turboR / MOTHER-2 proportions).
- * Anchor (x, y) is the top-left of the 16x24 sprite box.
- */
-function drawDeitySprite(
+/** Crisp integer-scanline 2:1 isometric prism (top diamond + left/right vertical faces). */
+function drawIsoBox(
   ctx: CanvasRenderingContext2D,
-  who: "izanagi" | "izanami",
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  h: number,
+  topCol: string,
+  leftCol: string,
+  rightCol: string,
+  lineCol = P.ink,
+) {
+  const icx = Math.round(cx);
+  const icy = Math.round(cy);
+  const irx = Math.max(1, Math.round(rx));
+  const iry = Math.max(1, Math.round(ry));
+  const ih = Math.max(1, Math.round(h));
+
+  // Left-front & right-front vertical walls via integer column scanlines
+  for (let dx = -irx; dx <= irx; dx++) {
+    const bottomEdgeY = Math.round(iry * (1 - Math.abs(dx) / irx));
+    const col = dx < 0 ? leftCol : rightCol;
+    px(ctx, icx + dx, icy + bottomEdgeY, 1, ih, col);
+    // Bottom rim outline
+    px(ctx, icx + dx, icy + bottomEdgeY + ih, 1, 1, lineCol);
+  }
+  // Vertical edge lines (leftmost, center ridge, rightmost)
+  px(ctx, icx - irx, icy, 1, ih + 1, lineCol);
+  px(ctx, icx, icy + iry, 1, ih + 1, lineCol);
+  px(ctx, icx + irx, icy, 1, ih + 1, lineCol);
+
+  // Top diamond face
+  fillIsoDiamond(ctx, icx, icy, irx, iry, topCol, lineCol);
+}
+
+/** Crisp pixel ellipse ring (no anti-aliasing) for isometric water ripples. */
+function drawIsoRipple(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  color: string,
+) {
+  const steps = Math.max(16, Math.round(rx * 4));
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const x = Math.round(cx + Math.cos(a) * rx);
+    const y = Math.round(cy + Math.sin(a) * ry);
+    px(ctx, x, y, 1, 1, color);
+  }
+}
+
+/** Crisp pixel line (Bresenham) for spears & sparkles. */
+function drawPixelLine(
+  ctx: CanvasRenderingContext2D,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  color: string,
+  thickness = 1,
+) {
+  let ix0 = Math.round(x0);
+  let iy0 = Math.round(y0);
+  const ix1 = Math.round(x1);
+  const iy1 = Math.round(y1);
+  const dx = Math.abs(ix1 - ix0);
+  const dy = Math.abs(iy1 - iy0);
+  const sx = ix0 < ix1 ? 1 : -1;
+  const sy = iy0 < iy1 ? 1 : -1;
+  let err = dx - dy;
+
+  for (let guard = 0; guard < 256; guard++) {
+    px(ctx, ix0, iy0, thickness, thickness, color);
+    if (ix0 === ix1 && iy0 === iy1) break;
+    const e2 = err * 2;
+    if (e2 > -dy) {
+      err -= dy;
+      ix0 += sx;
+    }
+    if (e2 < dx) {
+      err += dx;
+      iy0 += sy;
+    }
+  }
+}
+
+/** Quiet isometric ocean background with animated 2:1 wave dashes. */
+function drawIsoOcean(
+  ctx: CanvasRenderingContext2D,
+  mood: "day" | "dusk" | "dawn",
+  tick: number,
+) {
+  const base =
+    mood === "dusk" ? P.duskSea : mood === "dawn" ? P.dawnSea : P.seaDeep;
+  const wave1 =
+    mood === "dusk" ? P.duskMid : mood === "dawn" ? P.dawnMid : P.seaMid;
+  const wave2 =
+    mood === "dusk" ? P.duskWave : mood === "dawn" ? P.dawnGold : P.seaLight;
+
+  px(ctx, 0, 0, STAGE_W, STAGE_H, base);
+
+  const shift = (tick % 4) * 2;
+  for (let y = 4; y < STAGE_H; y += 12) {
+    const rowOff = (Math.floor(y / 12) % 2) * 12;
+    for (let x = -12; x < STAGE_W + 12; x += 24) {
+      const ox = x + rowOff + shift;
+      // 2:1 diagonal wave dash
+      px(ctx, ox, y, 2, 1, wave1);
+      px(ctx, ox + 2, y + 1, 2, 1, wave1);
+      if ((Math.abs(x) + y) % 36 === 0) {
+        px(ctx, ox + 3, y + 5, 2, 1, wave2);
+      }
+    }
+  }
+}
+
+/** Floating 2:1 isometric cloud cluster. */
+function drawIsoCloud(
+  ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  stepFrame: number,
-  facing: "down" | "left" | "right" | "up" = "down",
-  raiseArms = false,
+  scale = 1,
 ) {
-  const step = stepFrame % 2;
-  // Soft ground shadow
-  px(ctx, x + 3, y + 21, 10, 3, "rgba(0,0,0,0.32)");
+  drawIsoBox(
+    ctx,
+    x,
+    y,
+    Math.round(12 * scale),
+    Math.round(6 * scale),
+    Math.round(3 * scale),
+    P.cloudTop,
+    P.cloudLeft,
+    P.cloudRight,
+    P.cloudLine,
+  );
+  drawIsoBox(
+    ctx,
+    x + Math.round(12 * scale),
+    y + Math.round(3 * scale),
+    Math.round(8 * scale),
+    Math.round(4 * scale),
+    Math.round(2 * scale),
+    P.cloudTop,
+    P.cloudLeft,
+    P.cloudRight,
+    P.cloudLine,
+  );
+}
 
-  // Hair & silhouette (head: y+1..y+11)
-  if (who === "izanagi") {
-    // Mizura side buns
-    px(ctx, x + 1, y + 4, 3, 5, P.hair);
-    px(ctx, x + 12, y + 4, 3, 5, P.hair);
-    px(ctx, x + 4, y + 1, 8, 4, P.hair);
-  } else {
-    // Long dark hair + golden hair ornament
-    px(ctx, x + 2, y + 2, 12, 14, P.hair);
-    px(ctx, x + 4, y + 1, 8, 3, P.hair);
-    px(ctx, x + 11, y + 3, 2, 2, P.gold);
-  }
+/** Draws a finalized Pattern D 16x24 isometric SD sprite + elliptical shadow. */
+function drawIsoCharacter(
+  ctx: CanvasRenderingContext2D,
+  who: "izanagi" | "izanami",
+  footX: number,
+  footY: number,
+  facing: IsoFacing,
+  stepFrame: number,
+  happy = false,
+  shadowCol = P.woodLeft,
+) {
+  // Grounded 2:1 isometric diamond shadow under feet
+  fillIsoDiamond(ctx, footX, footY, 6, 3, shadowCol);
 
-  // Face (unless facing up)
-  if (facing !== "up") {
-    px(ctx, x + 4, y + 4, 8, 7, P.skin);
-    px(ctx, x + 4, y + 10, 8, 1, P.skinShade);
-    const eyeShift = facing === "left" ? -1 : facing === "right" ? 1 : 0;
-    px(ctx, x + 6 + eyeShift, y + 7, 1, 2, P.ink);
-    px(ctx, x + 9 + eyeShift, y + 7, 1, 2, P.ink);
-    if (who === "izanami") {
-      px(ctx, x + 5 + eyeShift, y + 9, 1, 1, P.vermilionLight);
-      px(ctx, x + 10 + eyeShift, y + 9, 1, 1, P.vermilionLight);
+  const walkIdx = Math.abs(Math.floor(stepFrame)) % 2;
+  const key: SpriteKey = happy
+    ? facing === "sw" || facing === "nw"
+      ? "sw_happy"
+      : "se_happy"
+    : (`${facing}_${walkIdx}` as SpriteKey);
+
+  const rows = ISO_SPRITES[who][key] ?? ISO_SPRITES[who].se_0;
+  const ox = Math.round(footX - 8);
+  const oy = Math.round(footY - 21);
+
+  for (let y = 0; y < rows.length; y++) {
+    const row = rows[y];
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === ".") continue;
+      const col = ISO_SPRITE_PALETTE[ch];
+      if (col) px(ctx, ox + x, oy + y, 1, 1, col);
     }
-  } else {
-    px(ctx, x + 4, y + 4, 8, 7, P.hair);
   }
-
-  // Robe / torso (y+11..y+19)
-  px(ctx, x + 3, y + 11, 10, 8, P.cream);
-  px(ctx, x + 3, y + 11, 1, 8, P.ink);
-  px(ctx, x + 12, y + 11, 1, 8, P.ink);
-
-  if (who === "izanagi") {
-    // Magatama necklace + blue obi sash
-    px(ctx, x + 6, y + 12, 4, 1, P.gold);
-    px(ctx, x + 4, y + 15, 8, 2, P.blueCloth);
-    px(ctx, x + 4, y + 17, 8, 2, P.cream);
-  } else {
-    // Vermilion hakama + collar trim
-    px(ctx, x + 6, y + 12, 4, 1, P.vermilion);
-    px(ctx, x + 4, y + 15, 8, 5, P.vermilion);
-    px(ctx, x + 5, y + 15, 6, 1, P.vermilionLight);
-  }
-
-  // Arms
-  if (raiseArms) {
-    px(ctx, x + 1, y + 9, 2, 5, P.cream);
-    px(ctx, x + 13, y + 9, 2, 5, P.cream);
-    px(ctx, x + 1, y + 8, 2, 2, P.skin);
-    px(ctx, x + 13, y + 8, 2, 2, P.skin);
-  } else {
-    px(ctx, x + 1, y + 12 + step, 2, 5, P.cream);
-    px(ctx, x + 13, y + 13 - step, 2, 5, P.cream);
-  }
-
-  // Feet (2-frame walk cycle)
-  const leftFootY = step === 0 ? y + 19 : y + 20;
-  const rightFootY = step === 0 ? y + 20 : y + 19;
-  px(ctx, x + 4, leftFootY, 3, 3, P.woodDark);
-  px(ctx, x + 9, rightFootY, 3, 3, P.woodDark);
 }
 
 /** Small RPG emoticon bubble above a character's head. */
@@ -289,319 +317,458 @@ function drawEmote(
   y: number,
   type: "!" | "?" | "heart" | "spark",
 ) {
-  px(ctx, x, y, 10, 9, P.white);
-  px(ctx, x, y, 10, 1, P.ink);
-  px(ctx, x, y + 8, 10, 1, P.ink);
-  px(ctx, x, y, 1, 9, P.ink);
-  px(ctx, x + 9, y, 1, 9, P.ink);
-  px(ctx, x + 4, y + 9, 2, 2, P.white);
+  const ix = Math.round(x);
+  const iy = Math.round(y);
+  px(ctx, ix, iy, 10, 9, P.white);
+  px(ctx, ix, iy, 10, 1, P.ink);
+  px(ctx, ix, iy + 8, 10, 1, P.ink);
+  px(ctx, ix, iy, 1, 9, P.ink);
+  px(ctx, ix + 9, iy, 1, 9, P.ink);
+  px(ctx, ix + 4, iy + 9, 2, 2, P.white);
 
   if (type === "!") {
-    px(ctx, x + 4, y + 2, 2, 3, P.vermilion);
-    px(ctx, x + 4, y + 6, 2, 1, P.vermilion);
+    px(ctx, ix + 4, iy + 2, 2, 3, P.vermilion);
+    px(ctx, ix + 4, iy + 6, 2, 1, P.vermilion);
   } else if (type === "?") {
-    px(ctx, x + 3, y + 2, 4, 1, P.blueCloth);
-    px(ctx, x + 6, y + 3, 1, 1, P.blueCloth);
-    px(ctx, x + 4, y + 4, 2, 1, P.blueCloth);
-    px(ctx, x + 4, y + 6, 2, 1, P.blueCloth);
+    px(ctx, ix + 3, iy + 2, 4, 1, P.blueCloth);
+    px(ctx, ix + 6, iy + 3, 1, 1, P.blueCloth);
+    px(ctx, ix + 4, iy + 4, 2, 1, P.blueCloth);
+    px(ctx, ix + 4, iy + 6, 2, 1, P.blueCloth);
   } else if (type === "heart") {
-    px(ctx, x + 2, y + 2, 2, 2, P.vermilion);
-    px(ctx, x + 6, y + 2, 2, 2, P.vermilion);
-    px(ctx, x + 2, y + 3, 6, 2, P.vermilion);
-    px(ctx, x + 3, y + 5, 4, 1, P.vermilion);
-    px(ctx, x + 4, y + 6, 2, 1, P.vermilion);
+    px(ctx, ix + 2, iy + 2, 2, 2, P.vermilion);
+    px(ctx, ix + 6, iy + 2, 2, 2, P.vermilion);
+    px(ctx, ix + 2, iy + 3, 6, 2, P.vermilion);
+    px(ctx, ix + 3, iy + 5, 4, 1, P.vermilion);
+    px(ctx, ix + 4, iy + 6, 2, 1, P.vermilion);
   } else {
-    px(ctx, x + 4, y + 2, 2, 5, P.gold);
-    px(ctx, x + 2, y + 4, 6, 1, P.gold);
+    px(ctx, ix + 4, iy + 2, 2, 5, P.gold);
+    px(ctx, ix + 2, iy + 4, 6, 1, P.gold);
   }
 }
 
-function drawSplashRing(
+/** Isometric sacred wooden pillar (天の御柱) with vermilion/gold finial. */
+function drawIsoPillar(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
+  fillIsoDiamond(ctx, cx, cy + 2, 9, 4, P.grassLeft);
+  drawIsoBox(ctx, cx, cy - 22, 5, 3, 24, P.woodPost, P.woodTop, P.woodLeft, P.ink);
+  drawIsoBox(ctx, cx, cy - 26, 6, 3, 4, P.goldLight, P.vermilion, P.woodRight, P.ink);
+}
+
+/** Isometric mini shrine (八尋殿) on Onogoro Island. */
+function drawIsoShrine(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
+  drawIsoBox(ctx, cx, cy - 8, 12, 6, 9, P.cream, P.cream, P.cloudRight, P.ink);
+  // Vermilion roof eaves
+  drawIsoBox(ctx, cx, cy - 12, 14, 7, 4, P.vermilionLight, P.vermilion, P.woodRight, P.ink);
+  // Gold ridge ornament
+  drawIsoBox(ctx, cx, cy - 15, 6, 3, 2, P.goldLight, P.gold, P.goldDark, P.ink);
+}
+
+/** Isometric Onogoro Island plateau (layered sand base + lush grass top). */
+function drawIsoIsland(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
-  phase: number,
+  rx: number,
+  ry: number,
+  shadowCol = P.seaShadow,
 ) {
-  const r = 6 + (phase % 3) * 4;
-  ctx.strokeStyle = phase % 2 === 0 ? P.white : P.seaFoam;
-  ctx.lineWidth = 1;
-  ctx.strokeRect(
-    Math.round(cx - r),
-    Math.round(cy - r * 0.6),
-    Math.round(r * 2),
-    Math.round(r * 1.2),
+  // Water shadow & foam edge
+  fillIsoDiamond(ctx, cx, cy + 7, rx + 4, ry + 2, shadowCol);
+  drawIsoRipple(ctx, cx, cy + 5, rx + 3, ry + 2, P.seaFoam);
+  // Sand beach tier
+  drawIsoBox(ctx, cx, cy, rx, ry, 5, P.sandTop, P.sandLeft, P.sandRight, P.ink);
+  // Grass plateau tier
+  drawIsoBox(
+    ctx,
+    cx,
+    cy - 4,
+    Math.round(rx * 0.78),
+    Math.round(ry * 0.78),
+    3,
+    P.grassTop,
+    P.grassLeft,
+    P.grassRight,
+    P.ink,
   );
 }
 
-function fillMap(
-  ctx: CanvasRenderingContext2D,
-  base: TileKind,
-  tick: number,
-  overrides: Array<[number, number, TileKind]>,
-) {
-  const grid: TileKind[][] = Array.from({ length: ROWS }, () =>
-    Array.from({ length: COLS }, () => base),
-  );
-  for (const [gx, gy, kind] of overrides) {
-    if (gx >= 0 && gx < COLS && gy >= 0 && gy < ROWS) {
-      grid[gy][gx] = kind;
-    }
-  }
-  for (let gy = 0; gy < ROWS; gy++) {
-    for (let gx = 0; gx < COLS; gx++) {
-      drawTile(ctx, gx, gy, grid[gy][gx], tick);
-    }
-  }
+/** Helper to depth-sort and draw isometric entities by their foot Y coordinate. */
+interface DrawableActor {
+  sortY: number;
+  draw: () => void;
+}
+
+function drawSorted(actors: DrawableActor[]) {
+  actors.sort((a, b) => a.sortY - b.sortY);
+  for (const a of actors) a.draw();
 }
 
 /**
- * Renders one frame of the scene's top-down 8x8 tile puppetry highlight.
- * @param ctx 224x128 2D canvas context
- * @param choreography scene choreography ID (e.g. "kuniumi-01")
- * @param elapsedMs milliseconds elapsed since playback start
+ * Renders one animation frame of a Chapter 1 Kojiki choreography at `elapsedMs`.
  */
 export function renderPuppetryFrame(
   ctx: CanvasRenderingContext2D,
   choreography: string,
   elapsedMs: number,
 ) {
-  const tick = Math.floor(elapsedMs / 240);
-  const t = (elapsedMs % 6400) / 6400; // 6.4s loop
+  const safeMs = Math.max(0, elapsedMs);
+  const tick = Math.floor(safeMs / 320);
+  const t = (safeMs % 4800) / 4800; // 4.8s puppetry loop
 
-  if (choreography === "kuniumi-01") {
-    // Scene 1: Floating bridge over swirling primordial sea
-    const tiles: Array<[number, number, TileKind]> = [];
-    for (let gx = 0; gx < COLS; gx++) {
-      for (let gy = 0; gy < 4; gy++) tiles.push([gx, gy, "cloud"]);
-      if (gx < 6 || gx > 21) {
-        tiles.push([gx, 4, "cloud"], [gx, 5, "cloud"]);
+  ctx.imageSmoothingEnabled = false;
+
+  switch (choreography) {
+    // -------------------------------------------------------------------------
+    // Scene 1: 天の浮橋で、こおろこおろ (Isometric 2:1 Floating Bridge + Vortex)
+    // -------------------------------------------------------------------------
+    case "kuniumi-01": {
+      drawIsoOcean(ctx, "day", tick);
+      const cloudDrift = Math.round(Math.sin(t * Math.PI * 2) * 4);
+      drawIsoCloud(ctx, 36 + cloudDrift, 20, 1);
+
+      // 2:1 Isometric Floating Bridge (NE -> SW)
+      const segments: Array<{ i: number; cx: number; cy: number }> = [];
+      for (let i = 0; i < 15; i++) {
+        segments.push({ i, cx: 224 - i * 16, cy: 10 + i * 8 });
       }
-      if (gx >= 6 && gx <= 21) {
-        tiles.push([gx, 5, "bridge"], [gx, 6, "bridge"]);
+
+      // Pass 1: Ocean shadow under bridge
+      for (const s of segments) {
+        fillIsoDiamond(ctx, s.cx, s.cy + 16, 20, 10, P.seaShadow);
       }
-    }
-    fillMap(ctx, "sea", tick, tiles);
 
-    // Swirling ocean vortex below the spear
-    const sway = Math.round(Math.sin(t * Math.PI * 6) * 8);
-    const tipX = 112 + sway;
-    const tipY = 98;
-    drawSplashRing(ctx, tipX, tipY, tick);
-    drawSplashRing(ctx, tipX, tipY, tick + 1);
-    px(ctx, tipX - 1, tipY - 1, 3, 3, P.white);
-
-    // Izanagi & Izanami standing on bridge stirring with Amenonuboko
-    drawDeitySprite(ctx, "izanagi", 90, 28, tick % 2, "down");
-    drawDeitySprite(ctx, "izanami", 118, 28, (tick + 1) % 2, "down");
-
-    // Jeweled spear (Amenonuboko)
-    ctx.strokeStyle = P.gold;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(116, 40);
-    ctx.lineTo(tipX, tipY);
-    ctx.stroke();
-    px(ctx, tipX - 2, tipY - 2, 4, 3, P.cream);
-
-    if (tick % 6 < 3) drawEmote(ctx, 107, 16, "spark");
-    return;
-  }
-
-  if (choreography === "kuniumi-02") {
-    // Scene 2: Onogoro island — walking around Ame-no-mihashira to meet
-    const tiles: Array<[number, number, TileKind]> = [];
-    for (let gy = 3; gy <= 13; gy++) {
-      for (let gx = 5; gx <= 22; gx++) {
-        const edge = gy === 3 || gy === 13 || gx === 5 || gx === 22;
-        tiles.push([gx, gy, edge ? "sand" : (gx + gy) % 7 === 0 ? "flower" : "grass"]);
-      }
-    }
-    // Central pillar (Ame-no-mihashira) & Yahirodono hall
-    tiles.push([11, 6, "pillar"], [11, 7, "pillar"], [11, 8, "pillar"]);
-    for (let gx = 16; gx <= 20; gx++) {
-      tiles.push([gx, 5, "roof"], [gx, 6, "roof"], [gx, 7, "wall"]);
-    }
-    fillMap(ctx, "sea", tick, tiles);
-
-    // Choreography: circle the pillar and meet at the bottom center
-    let gx1 = 68;
-    let gy1 = 54;
-    let gx2 = 104;
-    let gy2 = 54;
-    let f1: "down" | "left" | "right" | "up" = "right";
-    let f2: "down" | "left" | "right" | "up" = "left";
-    let met = false;
-
-    if (t < 0.35) {
-      const p = t / 0.35;
-      gx1 = 64;
-      gy1 = 42 + p * 36;
-      f1 = "down";
-      gx2 = 112;
-      gy2 = 42 + p * 36;
-      f2 = "down";
-    } else if (t < 0.65) {
-      const p = (t - 0.35) / 0.3;
-      gx1 = 64 + p * 16;
-      gy1 = 78;
-      f1 = "right";
-      gx2 = 112 - p * 16;
-      gy2 = 78;
-      f2 = "left";
-    } else {
-      gx1 = 80;
-      gy1 = 78;
-      gx2 = 96;
-      gy2 = 78;
-      f1 = "right";
-      f2 = "left";
-      met = true;
-    }
-
-    drawDeitySprite(ctx, "izanagi", gx1, gy1, met ? 0 : tick, f1);
-    drawDeitySprite(ctx, "izanami", gx2, gy2, met ? 0 : tick, f2);
-    if (met) {
-      drawEmote(ctx, 91, 64, t < 0.82 ? "!" : "heart");
-    }
-    return;
-  }
-
-  if (choreography === "kuniumi-03") {
-    // Scene 3: Sunset shore — Hiruko's reed boat drifting east
-    const tiles: Array<[number, number, TileKind]> = [];
-    for (let gy = 9; gy < ROWS; gy++) {
-      for (let gx = 0; gx < 14 - (gy - 9); gx++) {
-        tiles.push([gx, gy, gy >= 12 && gx < 8 ? "grass" : "sand"]);
-      }
-    }
-    fillMap(ctx, "sea_dusk", tick, tiles);
-
-    // Setting sun on horizon
-    px(ctx, 168, 22, 16, 16, P.dawnGold);
-    px(ctx, 171, 25, 10, 10, P.cream);
-
-    // Reed boat drifting right across the sea
-    const boatX = 110 + t * 92;
-    const boatY = 58 + Math.round(Math.sin(t * Math.PI * 8) * 2);
-    px(ctx, boatX, boatY + 6, 16, 5, P.wood);
-    px(ctx, boatX + 2, boatY + 5, 12, 2, P.woodLight);
-    px(ctx, boatX + 7, boatY, 2, 6, P.woodDark);
-    px(ctx, boatX + 9, boatY + 1, 5, 4, P.grassLight);
-
-    // Two puzzled deities watching from the sandy shore
-    drawDeitySprite(ctx, "izanagi", 28, 72, 0, "right");
-    drawDeitySprite(ctx, "izanami", 50, 76, 0, "right");
-    if (tick % 4 < 2) {
-      drawEmote(ctx, 32, 60, "?");
-      drawEmote(ctx, 54, 64, "?");
-    }
-    return;
-  }
-
-  if (choreography === "kuniumi-04") {
-    // Scene 4: Birth of Awaji & Shikoku (4-faced island!)
-    const tiles: Array<[number, number, TileKind]> = [];
-    // Shore where deities stand
-    for (let gx = 1; gx <= 7; gx++) {
-      for (let gy = 11; gy <= 14; gy++) tiles.push([gx, gy, gy === 11 || gx === 7 ? "sand" : "grass"]);
-    }
-    // Awaji pops up at t >= 0.2
-    if (t >= 0.2) {
-      for (let gx = 9; gx <= 12; gx++) {
-        for (let gy = 5; gy <= 8; gy++) {
-          tiles.push([gx, gy, gx === 9 || gx === 12 || gy === 5 || gy === 8 ? "sand" : "grass"]);
+      // Pass 2: Support pilings dipping into foam
+      for (const s of segments) {
+        if (s.i % 3 === 1) {
+          drawIsoBox(ctx, s.cx + 10, s.cy + 6, 3, 2, 13, P.woodLeft, P.woodLeft, P.woodRight, P.ink);
+          px(ctx, s.cx + 6, s.cy + 20, 9, 1, P.seaFoam);
         }
       }
-      tiles.push([10, 6, "flower"]);
-    }
-    // Shikoku (4-cornered island) pops up at t >= 0.5
-    if (t >= 0.5) {
-      for (let gx = 16; gx <= 24; gx++) {
-        for (let gy = 3; gy <= 10; gy++) {
-          const edge = gx === 16 || gx === 24 || gy === 3 || gy === 10;
-          tiles.push([gx, gy, edge ? "sand" : "grass"]);
+
+      // Pass 3: Far-side handrail posts + Bridge deck planks
+      for (const s of segments) {
+        if (s.i % 2 === 0) {
+          drawIsoBox(ctx, s.cx - 10, s.cy - 8, 2, 1, 7, P.woodPost, P.woodLeft, P.woodRight, P.ink);
+        }
+        drawIsoBox(
+          ctx,
+          s.cx,
+          s.cy,
+          18,
+          9,
+          6,
+          s.i % 2 === 0 ? P.woodTop : P.woodTop2,
+          P.woodLeft,
+          P.woodRight,
+          P.ink,
+        );
+      }
+
+      // Pass 4: Izanagi & Izanami standing on isometric bridge (painter's order!)
+      const stirX = Math.round(Math.cos(t * Math.PI * 4) * 5);
+      const stirY = Math.round(Math.sin(t * Math.PI * 4) * 2.5);
+      const step = Math.floor(elapsedMs / 420);
+
+      drawSorted([
+        {
+          sortY: 54,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanami", 114, 54, "se", step, t > 0.72),
+        },
+        {
+          sortY: 64,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanagi", 94, 64, "se", step, false),
+        },
+      ]);
+
+      // Pass 5: Front-side handrail posts
+      for (const s of segments) {
+        if (s.i % 3 === 0) {
+          drawIsoBox(ctx, s.cx + 10, s.cy + 2, 2, 1, 5, P.woodPost, P.woodLeft, P.woodRight, P.ink);
         }
       }
-      tiles.push([18, 5, "mountain"], [22, 5, "flower"], [18, 8, "flower"], [22, 8, "mountain"]);
+
+      // Pass 6: Animated isometric concentric vortex & golden jeweled spear
+      const vx = 140 + stirX;
+      const vy = 94 + stirY;
+      const pulse = tick % 3;
+      drawIsoRipple(ctx, vx, vy, 20 + pulse * 2, 10 + pulse, P.seaLight);
+      drawIsoRipple(ctx, vx, vy, 12 + pulse, 6 + Math.floor(pulse / 2), P.seaFoam);
+      fillIsoDiamond(ctx, vx, vy, 5, 2, P.white);
+
+      // Golden spear from Izanagi's hand into vortex
+      drawPixelLine(ctx, 98, 56, vx, vy, P.goldDark, 2);
+      drawPixelLine(ctx, 97, 55, vx - 1, vy - 1, P.gold, 1);
+      px(ctx, vx - 1, vy - 1, 3, 2, P.goldLight);
+
+      if (t > 0.45 && t < 0.8) {
+        drawEmote(ctx, 102, 24, t > 0.62 ? "spark" : "!");
+      }
+      break;
     }
-    fillMap(ctx, "sea", tick, tiles);
 
-    if (t >= 0.12 && t < 0.32) drawSplashRing(ctx, 88, 56, tick);
-    if (t >= 0.42 && t < 0.62) drawSplashRing(ctx, 164, 56, tick);
+    // -------------------------------------------------------------------------
+    // Scene 2: しずくがぽとり、オノゴロ島 (Rising Isometric Island + Salt Drops)
+    // -------------------------------------------------------------------------
+    case "kuniumi-02": {
+      drawIsoOcean(ctx, "day", tick);
+      drawIsoCloud(ctx, 26, 16, 0.9);
+      drawIsoCloud(ctx, 178, 22, 0.85);
 
-    // 4-face glowing indicators on Shikoku
-    if (t >= 0.55) {
-      px(ctx, 142, 36, 4, 4, P.vermilion);
-      px(ctx, 178, 36, 4, 4, P.gold);
-      px(ctx, 142, 68, 4, 4, P.blueCloth);
-      px(ctx, 178, 68, 4, 4, P.pink);
+      const grow = Math.min(1, t * 1.4);
+      const rx = Math.round(28 + grow * 28);
+      const ry = Math.round(14 + grow * 14);
+      const icx = 112;
+      const icy = 74;
+
+      drawIsoIsland(ctx, icx, icy, rx, ry);
+
+      // Falling glowing salt droplets from spear tip above
+      const dropY = 14 + Math.round(((elapsedMs % 1100) / 1100) * 48);
+      drawPixelLine(ctx, 78, 0, 106, 22, P.gold, 2);
+      px(ctx, 108, dropY, 2, 3, P.white);
+      px(ctx, 108, dropY + 1, 2, 1, P.goldLight);
+
+      // Once island rises, show shrine, pillar, and cheering deities!
+      const actors: DrawableActor[] = [];
+      if (grow > 0.55) {
+        actors.push({ sortY: 56, draw: () => drawIsoShrine(ctx, 128, 60) });
+        actors.push({ sortY: 64, draw: () => drawIsoPillar(ctx, 94, 66) });
+      }
+      if (grow > 0.72) {
+        const step = Math.floor(elapsedMs / 350);
+        actors.push({
+          sortY: 74,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanagi", 100, 74, "se", step, true, P.grassLeft),
+        });
+        actors.push({
+          sortY: 78,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanami", 122, 78, "sw", step, true, P.grassLeft),
+        });
+      }
+      drawSorted(actors);
+
+      if (grow > 0.85) {
+        drawEmote(ctx, 107, 42, "spark");
+      }
+      break;
     }
 
-    const raise = (t > 0.1 && t < 0.28) || (t > 0.4 && t < 0.58);
-    drawDeitySprite(ctx, "izanagi", 16, 86, tick, "right", raise);
-    drawDeitySprite(ctx, "izanami", 36, 90, tick, "right", raise);
-    if (t > 0.65) drawEmote(ctx, 28, 74, "spark");
-    return;
-  }
+    // -------------------------------------------------------------------------
+    // Scene 3: 柱をぐるり、あなにやし (True 4-Dir Isometric Diamond Orbit!)
+    // -------------------------------------------------------------------------
+    case "kuniumi-03": {
+      drawIsoOcean(ctx, "day", tick);
+      drawIsoIsland(ctx, 112, 72, 68, 34);
 
-  if (choreography === "kuniumi-05") {
-    // Scene 5: Western & Northern archipelago emerging (Oki, Kyushu volcano, Iki, Tsushima, Sado)
-    const tiles: Array<[number, number, TileKind]> = [];
-    // Oki (t >= 0.1)
-    if (t >= 0.1) {
-      tiles.push([12, 3, "sand"], [13, 3, "grass"], [14, 3, "sand"], [13, 4, "grass"]);
+      const step = Math.floor(elapsedMs / 240);
+      const meet = t > 0.74;
+
+      // Isometric diamond orbit around pillar (112, 68)
+      // Izanagi orbits clockwise; Izanami orbits counter-clockwise; they meet in front!
+      const orbitPos = (phase: number, reverse: boolean): { x: number; y: number; f: IsoFacing } => {
+        const p = reverse ? (1 - phase) % 1 : phase % 1;
+        // 4 diamond vertices: Front(112, 86) -> Left(78, 69) -> Back(112, 52) -> Right(146, 69)
+        if (p < 0.25) {
+          const u = p / 0.25;
+          return { x: 112 - u * 34, y: 86 - u * 17, f: "nw" };
+        } else if (p < 0.5) {
+          const u = (p - 0.25) / 0.25;
+          return { x: 78 + u * 34, y: 69 - u * 17, f: "ne" };
+        } else if (p < 0.75) {
+          const u = (p - 0.5) / 0.25;
+          return { x: 112 + u * 34, y: 52 + u * 17, f: "se" };
+        } else {
+          const u = (p - 0.75) / 0.25;
+          return { x: 146 - u * 34, y: 69 + u * 17, f: "sw" };
+        }
+      };
+
+      const phase = meet ? 0 : t / 0.74;
+      const nagi = meet
+        ? { x: 101, y: 84, f: "se" as IsoFacing }
+        : orbitPos(phase, false);
+      const nami = meet
+        ? { x: 123, y: 84, f: "sw" as IsoFacing }
+        : orbitPos(phase, true);
+
+      drawSorted([
+        { sortY: 68, draw: () => drawIsoPillar(ctx, 112, 68) },
+        {
+          sortY: nagi.y,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanagi", nagi.x, nagi.y, nagi.f, step, meet, P.grassLeft),
+        },
+        {
+          sortY: nami.y,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanami", nami.x, nami.y, nami.f, step, meet, P.grassLeft),
+        },
+      ]);
+
+      if (meet) {
+        drawEmote(ctx, 107, 50, "heart");
+      }
+      break;
     }
-    // Kyushu with volcano (t >= 0.25)
-    if (t >= 0.25) {
-      for (let gx = 4; gx <= 9; gx++) {
-        for (let gy = 8; gy <= 13; gy++) {
-          tiles.push([gx, gy, gx === 4 || gx === 9 || gy === 8 || gy === 13 ? "sand" : "grass"]);
+
+    // -------------------------------------------------------------------------
+    // Scene 4: ヒルコと葦船、やりなおし！ (Dusk Isometric Shore + Reed Boat)
+    // -------------------------------------------------------------------------
+    case "kuniumi-04": {
+      drawIsoOcean(ctx, "dusk", tick);
+
+      // Isometric sandy shore on upper-left
+      drawIsoIsland(ctx, 56, 56, 58, 29, P.duskShadow);
+
+      // Small wooden pier jutting SE into dusk ocean
+      drawIsoBox(ctx, 94, 68, 12, 6, 4, P.woodTop, P.woodLeft, P.woodRight, P.ink);
+
+      // Isometric reed boat (葦船) drifting SE along 2:1 diagonal
+      const bx = 114 + Math.round(t * 76);
+      const by = 78 + Math.round(t * 38) + (tick % 2);
+      drawIsoRipple(ctx, bx, by + 4, 12, 6, P.duskWave);
+      drawIsoBox(ctx, bx, by, 10, 5, 3, P.gold, P.goldDark, P.woodRight, P.ink);
+      // Tiny bundle inside reed boat
+      fillIsoDiamond(ctx, bx, by - 1, 4, 2, P.cream, P.ink);
+
+      const step = Math.floor(elapsedMs / 500);
+      const talk = t > 0.62;
+      drawSorted([
+        {
+          sortY: 56,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanagi", 64, 56, "se", step, false, P.grassLeft),
+        },
+        {
+          sortY: 64,
+          draw: () =>
+            drawIsoCharacter(
+              ctx,
+              "izanami",
+              82,
+              64,
+              talk ? "nw" : "se",
+              step,
+              false,
+              P.sandLeft,
+            ),
+        },
+      ]);
+
+      drawEmote(ctx, talk ? 68 : 78, 28, "?");
+      break;
+    }
+
+    // -------------------------------------------------------------------------
+    // Scene 5: もういちど、柱のまわりへ (Dawn Isometric Pillar Orbit + Celebration)
+    // -------------------------------------------------------------------------
+    case "kuniumi-05": {
+      drawIsoOcean(ctx, "dawn", tick);
+      drawIsoCloud(ctx, 18, 14, 0.9);
+      drawIsoCloud(ctx, 174, 16, 0.9);
+      drawIsoIsland(ctx, 112, 72, 68, 34, P.dawnShadow);
+
+      const step = Math.floor(elapsedMs / 240);
+      const done = t > 0.7;
+      const phase = done ? 0 : t / 0.7;
+
+      const orbitPos = (p: number): { x: number; y: number; f: IsoFacing } => {
+        const pp = p % 1;
+        if (pp < 0.25) {
+          const u = pp / 0.25;
+          return { x: 112 + u * 32, y: 85 - u * 16, f: "ne" };
+        } else if (pp < 0.5) {
+          const u = (pp - 0.25) / 0.25;
+          return { x: 144 - u * 32, y: 69 - u * 16, f: "nw" };
+        } else if (pp < 0.75) {
+          const u = (pp - 0.5) / 0.25;
+          return { x: 112 - u * 32, y: 53 + u * 16, f: "sw" };
+        } else {
+          const u = (pp - 0.75) / 0.25;
+          return { x: 80 + u * 32, y: 69 + u * 16, f: "se" };
+        }
+      };
+
+      const nagi = done
+        ? { x: 100, y: 84, f: "se" as IsoFacing }
+        : orbitPos(phase);
+      const nami = done
+        ? { x: 124, y: 84, f: "sw" as IsoFacing }
+        : orbitPos(1 - phase);
+
+      drawSorted([
+        { sortY: 68, draw: () => drawIsoPillar(ctx, 112, 68) },
+        {
+          sortY: nagi.y,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanagi", nagi.x, nagi.y, nagi.f, step, done, P.grassLeft),
+        },
+        {
+          sortY: nami.y,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanami", nami.x, nami.y, nami.f, step, done, P.grassLeft),
+        },
+      ]);
+
+      if (done) {
+        drawEmote(ctx, 107, 46, tick % 2 === 0 ? "heart" : "spark");
+      }
+      break;
+    }
+
+    // -------------------------------------------------------------------------
+    // Scene 6: 大八島国、ぜんぶそろった！ (Isometric Archipelago Panorama)
+    // -------------------------------------------------------------------------
+    case "kuniumi-06":
+    default: {
+      drawIsoOcean(ctx, "day", tick);
+      drawIsoCloud(ctx, 16, 12, 0.8);
+      drawIsoCloud(ctx, 182, 14, 0.8);
+
+      // 8 isometric islands of Oyashima!
+      const islands = [
+        { x: 42, y: 92, rx: 22, ry: 11, volcano: true },  // 筑紫 (Kyushu)
+        { x: 30, y: 64, rx: 10, ry: 5, volcano: false },  // 対馬
+        { x: 52, y: 74, rx: 10, ry: 5, volcano: false },  // 壱岐
+        { x: 84, y: 42, rx: 12, ry: 6, volcano: false },  // 隠岐
+        { x: 112, y: 76, rx: 32, ry: 16, volcano: false },// 淡路・本州中央
+        { x: 96, y: 104, rx: 20, ry: 10, volcano: false },// 四国
+        { x: 164, y: 46, rx: 12, ry: 6, volcano: false }, // 佐渡
+        { x: 176, y: 74, rx: 28, ry: 14, volcano: true }, // 大倭豊秋津島 (Honshu)
+      ];
+
+      for (const isl of islands) {
+        drawIsoIsland(ctx, isl.x, isl.y, isl.rx, isl.ry);
+        if (isl.volcano) {
+          // Tiny isometric mountain peak
+          drawIsoBox(ctx, isl.x + 2, isl.y - 10, 6, 3, 5, P.rockTop, P.rockLeft, P.rockRight, P.ink);
+          px(ctx, isl.x + 1, isl.y - 12, 3, 2, P.white);
+        } else if (isl.rx >= 20) {
+          // Tiny pink flowers
+          px(ctx, isl.x - 6, isl.y - 5, 2, 2, P.pink);
+          px(ctx, isl.x + 8, isl.y - 4, 2, 2, P.goldLight);
         }
       }
-      tiles.push([6, 10, "volcano"], [7, 10, "mountain"]);
-    }
-    // Iki & Tsushima (t >= 0.48)
-    if (t >= 0.48) {
-      tiles.push([3, 5, "grass"], [4, 5, "sand"], [2, 3, "grass"], [3, 3, "sand"]);
-    }
-    // Sado (t >= 0.68)
-    if (t >= 0.68) {
-      for (let gx = 20; gx <= 23; gx++) {
-        tiles.push([gx, 3, "sand"], [gx, 4, "grass"], [gx, 5, "sand"]);
-      }
-      tiles.push([21, 4, "mountain"]);
-    }
-    fillMap(ctx, "sea", tick, tiles);
 
-    if (t >= 0.2 && t < 0.35) drawSplashRing(ctx, 56, 88, tick);
-    if (t >= 0.62 && t < 0.78) drawSplashRing(ctx, 174, 36, tick);
+      const step = Math.floor(elapsedMs / 320);
+      drawSorted([
+        {
+          sortY: 74,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanagi", 103, 74, "se", step, true, P.grassLeft),
+        },
+        {
+          sortY: 78,
+          draw: () =>
+            drawIsoCharacter(ctx, "izanami", 121, 78, "sw", step, true, P.grassLeft),
+        },
+      ]);
 
-    drawDeitySprite(ctx, "izanagi", 124, 88, tick, "left", t > 0.2 && t < 0.75);
-    drawDeitySprite(ctx, "izanami", 146, 88, tick, "left", t > 0.2 && t < 0.75);
-    if (t > 0.75) drawEmote(ctx, 138, 74, "!");
-    return;
-  }
-
-  // Scene 6: Sunrise panorama over the 8 islands (Oyashima)
-  const tiles: Array<[number, number, TileKind]> = [];
-  // Distant islands across dawn sea
-  [
-    [4, 5], [5, 5], [9, 6], [10, 6], [11, 6], [16, 5], [17, 5], [22, 6], [23, 6],
-  ].forEach(([gx, gy]) => tiles.push([gx, gy, "grass"]));
-  // Foreground hilltop
-  for (let gy = 10; gy < ROWS; gy++) {
-    for (let gx = 0; gx < COLS; gx++) {
-      tiles.push([gx, gy, gy === 10 ? "sand" : (gx + gy) % 5 === 0 ? "flower" : "grass"]);
+      drawEmote(ctx, 107, 42, "spark");
+      break;
     }
   }
-  fillMap(ctx, "sea_dawn", tick, tiles);
-
-  // Rising golden sun
-  px(ctx, 102, 12, 20, 16, P.dawnGold);
-  px(ctx, 106, 15, 12, 10, P.cream);
-
-  const celebrate = tick % 4 < 2;
-  drawDeitySprite(ctx, "izanagi", 94, 78, 0, "up", celebrate);
-  drawDeitySprite(ctx, "izanami", 114, 78, 0, "up", celebrate);
-  if (celebrate) drawEmote(ctx, 107, 64, "spark");
 }
