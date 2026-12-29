@@ -14,6 +14,7 @@ interface BitmapViewProps {
   totalScenes: number;
   sceneEntityIds: string[];
   collectedIds: Set<string>;
+  isFtueActive?: boolean;
   onOpenMenu?: () => void;
 }
 
@@ -33,6 +34,7 @@ export function BitmapView({
   totalScenes,
   sceneEntityIds,
   collectedIds,
+  isFtueActive = false,
   onOpenMenu,
 }: BitmapViewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -76,7 +78,7 @@ export function BitmapView({
       <div className="bitmap-console">
         {/* Left 8-bit gauge panel: LORE collection slots */}
         <div
-          className="bitmap-side bitmap-side-left"
+          className={`bitmap-side bitmap-side-left${isFtueActive ? " is-ftue" : ""}`}
           aria-label={`この場面の LORE ${collectedInScene} / ${sceneEntityIds.length}`}
         >
           <span className="side-label">LORE</span>

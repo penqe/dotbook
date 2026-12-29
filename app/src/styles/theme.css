@@ -279,6 +279,15 @@ button:focus-visible {
   border-right: 2px solid #0e1118;
 }
 
+.bitmap-side-left.is-ftue {
+  background: #252d42;
+  box-shadow: inset 0 0 0 1px rgba(246, 201, 83, 0.55);
+}
+
+.bitmap-side-left.is-ftue .side-label {
+  color: #ffe382;
+}
+
 .bitmap-side-right {
   border-left: 2px solid #0e1118;
 }
@@ -302,7 +311,7 @@ button:focus-visible {
     opacity: 1;
   }
   50% {
-    opacity: 0.28;
+    opacity: 0.35;
   }
 }
 
@@ -311,8 +320,13 @@ button:focus-visible {
   height: 10px;
   border: 1.5px solid #f6c953;
   border-radius: 1px;
-  background: rgba(246, 201, 83, 0.2);
-  animation: slot-blink 1.2s steps(2, end) infinite;
+  background: rgba(246, 201, 83, 0.25);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .side-slot:not(.done) {
+    animation: slot-blink 1.4s steps(2, end) infinite;
+  }
 }
 
 .side-slot.done {
@@ -435,6 +449,79 @@ button:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* First-Time User Experience (FTUE) LORE collection guide bar */
+@keyframes ftue-hand-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+}
+
+.ftue-guide {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #1f2430;
+  color: #fbf8ef;
+  border-bottom: 2px solid var(--border-pixel);
+  font-family: var(--font-pixel);
+  font-size: 0.76rem;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+}
+
+.ftue-guide-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ftue-guide-icon {
+    animation: ftue-hand-nudge 1.2s steps(2, end) infinite;
+  }
+}
+
+.ftue-guide-text {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.ftue-guide-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 5px;
+  vertical-align: 1px;
+  background: #f6c953;
+  color: #1f2430;
+  border: 1px solid #0e1118;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ftue-guide-close {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(251, 248, 239, 0.35);
+  color: #fbf8ef;
+}
+
+.ftue-guide-close:hover {
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .reader-body {
@@ -584,22 +671,37 @@ button:focus-visible {
   100% {
     text-emphasis-color: #c94a38;
     -webkit-text-emphasis-color: #c94a38;
-    background-color: rgba(246, 201, 83, 0.24);
+    background-color: rgba(246, 201, 83, 0.34);
   }
   50% {
-    text-emphasis-color: #e6a817;
-    -webkit-text-emphasis-color: #e6a817;
-    background-color: rgba(246, 201, 83, 0.08);
+    text-emphasis-color: #d98218;
+    -webkit-text-emphasis-color: #d98218;
+    background-color: rgba(246, 201, 83, 0.14);
+  }
+}
+
+@keyframes lore-ftue-pulse {
+  0%,
+  100% {
+    background-color: rgba(246, 201, 83, 0.5);
+    border-left-color: #c94a38;
+  }
+  50% {
+    background-color: rgba(246, 201, 83, 0.22);
+    border-left-color: #e6a817;
   }
 }
 
 .lore-inline {
   display: inline;
   cursor: pointer;
-  padding: 0;
+  padding: 0 0 0 1px;
   margin: 0;
   border: none;
-  background-color: rgba(246, 201, 83, 0.22);
+  border-left: 2px dotted var(--accent-vermilion);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-color: rgba(246, 201, 83, 0.3);
   color: var(--ink);
   font: inherit;
   font-weight: 700;
@@ -609,7 +711,45 @@ button:focus-visible {
   -webkit-text-emphasis-position: over right;
   text-emphasis-color: #c94a38;
   -webkit-text-emphasis-color: #c94a38;
-  animation: lore-glint 1.4s steps(2, end) infinite;
+}
+
+.lore-lead {
+  white-space: nowrap;
+}
+
+.lore-pip {
+  display: inline-block;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-end: 3px;
+  vertical-align: middle;
+  background: #f6c953;
+  border: 1px solid #9c5d0b;
+  box-shadow: inset 0 0 0 1px #fffdf7;
+  transform: rotate(45deg);
+}
+
+.lore-inline.is-ftue-target {
+  background-color: rgba(246, 201, 83, 0.46);
+  border-left: 2px solid var(--accent-vermilion);
+}
+
+.lore-inline.is-ftue-target .lore-pip {
+  inline-size: 7px;
+  block-size: 7px;
+  background: var(--accent-vermilion);
+  border-color: #23211e;
+  box-shadow: inset 0 0 0 1.5px #f6c953;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lore-inline:not(.collected) {
+    animation: lore-glint 1.5s steps(2, end) infinite;
+  }
+
+  .lore-inline.is-ftue-target:not(.collected) {
+    animation: lore-ftue-pulse 1.2s steps(2, end) infinite;
+  }
 }
 
 .lore-inline:focus-visible {
@@ -618,7 +758,7 @@ button:focus-visible {
 }
 
 .lore-inline:hover {
-  background-color: rgba(246, 201, 83, 0.42);
+  background-color: rgba(246, 201, 83, 0.5);
 }
 
 .lore-inline.collected {
@@ -627,6 +767,8 @@ button:focus-visible {
   font-weight: 500;
   text-emphasis-style: none;
   -webkit-text-emphasis-style: none;
+  border-left: none;
+  padding-left: 0;
   border-right: 1.5px solid rgba(47, 125, 87, 0.55);
   padding-right: 1px;
 }
@@ -645,12 +787,6 @@ button:focus-visible {
 
 .lore-inline.collected:hover {
   background-color: rgba(47, 125, 87, 0.12);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lore-inline {
-    animation: none;
-  }
 }
 
 /* Collection Side Panel (Desktop Tabs + Mobile View) */
@@ -1334,6 +1470,23 @@ dialog.acquire-dialog::backdrop {
 
   .side-scene-num {
     font-size: 0.78rem;
+  }
+
+  .ftue-guide {
+    padding: 5px 8px;
+    gap: 6px;
+    font-size: 0.7rem;
+    line-height: 1.3;
+  }
+
+  .ftue-guide-badge {
+    font-size: 0.62rem;
+    padding: 1px 4px;
+  }
+
+  .ftue-guide-close {
+    width: 22px;
+    height: 22px;
   }
 
   .reader-body {

@@ -54,6 +54,7 @@ export function App() {
   const [originalMode, setOriginalMode] =
     useState<OriginalDisplayMode>("reading");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [ftueDismissed, setFtueDismissed] = useState(false);
   const [modalState, setModalState] = useState<{
     entityId: string;
     isNew: boolean;
@@ -111,8 +112,11 @@ export function App() {
   const handleReset = () => {
     setSceneIndex(0);
     setProgress(INITIAL_PROGRESS);
+    setFtueDismissed(false);
     setModalState(null);
   };
+
+  const showLoreFtue = progress.collectedIds.length === 0 && !ftueDismissed;
 
   const resolvedModalEntity = useMemo(() => {
     if (!modalState) return null;
@@ -172,6 +176,8 @@ export function App() {
             sceneIndex={sceneIndex}
             collectedIds={collectedSet}
             originalMode={originalMode}
+            showLoreFtue={showLoreFtue}
+            onDismissLoreFtue={() => setFtueDismissed(true)}
             onSelectScene={handleSelectScene}
             onSelectEntity={handleCollectFromText}
             onOpenMenu={() => setMenuOpen(true)}

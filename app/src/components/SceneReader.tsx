@@ -10,6 +10,8 @@ interface SceneReaderProps {
   sceneIndex: number;
   collectedIds: Set<string>;
   originalMode: OriginalDisplayMode;
+  showLoreFtue: boolean;
+  onDismissLoreFtue: () => void;
   onSelectScene: (index: number) => void;
   onSelectEntity: (entityId: string, surface: string) => void;
   onOpenMenu: () => void;
@@ -21,6 +23,8 @@ export function SceneReader({
   sceneIndex,
   collectedIds,
   originalMode,
+  showLoreFtue,
+  onDismissLoreFtue,
   onSelectScene,
   onSelectEntity,
   onOpenMenu,
@@ -88,8 +92,35 @@ export function SceneReader({
         totalScenes={chapter.scenes.length}
         sceneEntityIds={scene.entityIds}
         collectedIds={collectedIds}
+        isFtueActive={showLoreFtue}
         onOpenMenu={onOpenMenu}
       />
+
+      {showLoreFtue && (
+        <aside
+          className="ftue-guide"
+          role="region"
+          aria-label="LORE採集ガイド"
+        >
+          <span className="ftue-guide-icon" aria-hidden="true">
+            <PixelIcon name="tap_hand" size={14} />
+          </span>
+          <p className="ftue-guide-text">
+            <span className="ftue-guide-badge">LORE</span>
+            <span>
+              光ることばをタップすると、神さま・島・ことばを図鑑に採集できます
+            </span>
+          </p>
+          <button
+            type="button"
+            className="ftue-guide-close"
+            aria-label="採集ガイドをとじる"
+            onClick={onDismissLoreFtue}
+          >
+            <PixelIcon name="close" size={12} />
+          </button>
+        </aside>
+      )}
 
       <div className="reader-body">
         {/* Stacked vertical-rl parallel stage: Top = Modern, Bottom = Original Kojiki */}
@@ -116,6 +147,7 @@ export function SceneReader({
               <KentenText
                 tokens={scene.modernTokens}
                 collectedIds={collectedIds}
+                highlightFirstUncollected={showLoreFtue}
                 onSelectEntity={onSelectEntity}
               />
             </p>
