@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { CompiledChapter, CompiledScene } from "@dotbook/core";
 import { BitmapView } from "./BitmapView";
 import { KentenText } from "./KentenText";
+import { LoreCoachmark } from "./LoreCoachmark";
 import { PixelIcon } from "./PixelIcon";
 import type { OriginalDisplayMode } from "./MenuModal";
 
@@ -40,6 +41,16 @@ export function SceneReader({
     sceneIndex < chapter.scenes.length - 1
       ? chapter.scenes[sceneIndex + 1]
       : null;
+
+  const ftueTarget = useMemo(() => {
+    if (!showLoreFtue) return null;
+    for (const token of scene.modernTokens) {
+      if (token.type === "kenten" && !collectedIds.has(token.entityId)) {
+        return { entityId: token.entityId, surface: token.surface };
+      }
+    }
+    return null;
+  }, [showLoreFtue, scene.modernTokens, collectedIds]);
 
   const syncScroll = (source: "modern" | "original") => {
     if (syncingSourceRef.current && syncingSourceRef.current !== source) {
@@ -95,32 +106,6 @@ export function SceneReader({
         isFtueActive={showLoreFtue}
         onOpenMenu={onOpenMenu}
       />
-
-      {showLoreFtue && (
-        <aside
-          className="ftue-guide"
-          role="region"
-          aria-label="LORE採集ガイド"
-        >
-          <span className="ftue-guide-icon" aria-hidden="true">
-            <PixelIcon name="tap_hand" size={14} />
-          </span>
-          <p className="ftue-guide-text">
-            <span className="ftue-guide-badge">LORE</span>
-            <span>
-              光ることばをタップすると、神さま・島・ことばを図鑑に採集できます
-            </span>
-          </p>
-          <button
-            type="button"
-            className="ftue-guide-close"
-            aria-label="採集ガイドをとじる"
-            onClick={onDismissLoreFtue}
-          >
-            <PixelIcon name="close" size={12} />
-          </button>
-        </aside>
-      )}
 
       <div className="reader-body">
         {/* Stacked vertical-rl parallel stage: Top = Modern, Bottom = Original Kojiki */}
@@ -203,6 +188,14 @@ export function SceneReader({
           </div>
         </div>
       </div>
+      <LoreCoachmark
+        active={showLoreFtue}
+        containerRef={modernScrollRef}
+        targetEntityId={ftueTarget?.entityId ?? null}
+        targetSurface={ftueTarget?.surface ?? null}
+        onCollectTarget={onSelectEntity}
+        onDismiss={onDismissLoreFtue}
+      />
     </article>
   );
 }

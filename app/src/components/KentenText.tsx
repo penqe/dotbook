@@ -62,6 +62,7 @@ export function KentenText({
             role="button"
             tabIndex={0}
             className={className}
+            data-ftue-target={isFtueTarget ? "true" : undefined}
             onClick={() => onSelectEntity(token.entityId, token.surface)}
             onKeyDown={(e) => handleKeyDown(e, token.entityId, token.surface)}
             aria-label={

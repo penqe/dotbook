@@ -116,7 +116,11 @@ export function App() {
     setModalState(null);
   };
 
-  const showLoreFtue = progress.collectedIds.length === 0 && !ftueDismissed;
+  const showLoreFtue =
+    progress.collectedIds.length === 0 &&
+    !ftueDismissed &&
+    !menuOpen &&
+    !modalState;
 
   const resolvedModalEntity = useMemo(() => {
     if (!modalState) return null;
