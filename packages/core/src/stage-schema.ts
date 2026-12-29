@@ -144,14 +144,21 @@ export const StageEffectSchema = z.discriminatedUnion("type", [
 ]);
 export type StageEffect = z.infer<typeof StageEffectSchema>;
 
+export const BuildupStyleSchema = z.enum(["back_to_front", "center_out"]);
+export type BuildupStyle = z.infer<typeof BuildupStyleSchema>;
+
 export const BlockStageSchema = z.object({
   id: z.string().min(1),
   backdrop: BackdropMoodSchema.default("ocean_day"),
   /** Logical canvas projection origin for grid (0, 0, 0). Defaults to (112, 26). */
   originX: z.number().optional(),
   originY: z.number().optional(),
-  /** Duration of the back-to-front diorama buildup wipe in ms. Defaults to 920ms. */
-  buildupMs: z.number().int().min(0).max(3000).optional(),
+  /** Duration of the diorama buildup wipe in ms. Defaults to 920ms. */
+  buildupMs: z.number().int().min(0).max(4000).optional(),
+  /** Buildup wave pattern: back_to_front (default wipe) or center_out (radial growth). */
+  buildupStyle: BuildupStyleSchema.optional(),
+  /** Optional vertical drop shadow offset (px) for floating structures with no z=0 piers. */
+  floatingShadowOffsetY: z.number().int().min(0).max(40).optional(),
   blocks: z.array(BlockPlacementSchema).min(1),
   actors: z.array(StageActorSchema).default([]),
   effects: z.array(StageEffectSchema).default([]),

@@ -572,21 +572,38 @@ export function renderBlockStageFrame(
     }
   }
 
-  // 3. Compute back-to-front buildup wave metrics from block extents
+  // 3. Compute buildup wave metrics from block extents
   let minDepth = Infinity;
   let maxDepth = -Infinity;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let minZ = Infinity;
   let maxZ = 0;
   for (const b of stage.blocks) {
     const d = b.x + b.y;
     if (d < minDepth) minDepth = d;
     if (d > maxDepth) maxDepth = d;
+    if (b.x < minX) minX = b.x;
+    if (b.x > maxX) maxX = b.x;
+    if (b.y < minY) minY = b.y;
+    if (b.y > maxY) maxY = b.y;
+    if (b.z < minZ) minZ = b.z;
     if (b.z > maxZ) maxZ = b.z;
   }
   const depthSpan = Math.max(1, maxDepth - minDepth);
-  const zSpan = Math.max(1, maxZ);
+  const zSpan = Math.max(1, maxZ - Math.min(minZ, maxZ));
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+  const maxDist = Math.max(
+    1,
+    ...stage.blocks.map((b) => Math.hypot(b.x - centerX, b.y - centerY)),
+  );
+  const buildupStyle = stage.buildupStyle ?? "back_to_front";
   const waveWindow = Math.max(0, buildupMs - DROP_DURATION_MS);
 
-  // 4. Collect ocean/ground shadow footprints under z=0 blocks for grounded depth
+  // 4. Collect ocean/ground shadow footprints for grounded or floating depth
   const shadowColor =
     stage.backdrop === "ocean_dusk"
       ? PAL512.duskShadow
@@ -595,6 +612,7 @@ export function renderBlockStageFrame(
         : stage.backdrop === "snow_night"
           ? PAL512.nightSky
           : PAL512.seaShadow;
+  const floatingShadowOffset = stage.floatingShadowOffsetY ?? 0;
 
   const drawables: DrawableItem[] = [];
 
@@ -602,10 +620,17 @@ export function renderBlockStageFrame(
     const spec = BLOCK_CATALOG[b.block];
     if (!spec) continue;
 
-    // Back-to-front (x+y) & bottom-to-top (z) buildup schedule
-    const depthNorm = (b.x + b.y - minDepth) / depthSpan;
-    const zNorm = b.z / zSpan;
-    const wave = depthNorm * 0.72 + zNorm * 0.28;
+    const { sx, sy } = projectIso(b.x, b.y, b.z, originX, originY);
+    if (sx < -28 || sx > STAGE_W + 28 || sy < -28 || sy > STAGE_H + 36) {
+      continue;
+    }
+
+    const zNorm = (b.z - Math.min(minZ, maxZ)) / zSpan;
+    const wave =
+      buildupStyle === "center_out"
+        ? (Math.hypot(b.x - centerX, b.y - centerY) / maxDist) * 0.55 +
+          zNorm * 0.45
+        : ((b.x + b.y - minDepth) / depthSpan) * 0.72 + zNorm * 0.28;
     const startMs = wave * waveWindow;
 
     if (buildupMs > 0 && safeMs < startMs) {
@@ -621,10 +646,17 @@ export function renderBlockStageFrame(
       landingFlash = p >= 0.82 && p < 0.99;
     }
 
-    const { sx, sy } = projectIso(b.x, b.y, b.z, originX, originY);
-
-    // Cast subtle shadow on the base plane once a z=0 block starts descending
-    if (b.z === 0 && spec.footprint !== "rail") {
+    // Cast shadow onto base water/ground plane (or detached offset for floating bridges)
+    if (floatingShadowOffset > 0 && b.z === minZ && spec.footprint === "full") {
+      fillIsoDiamond(
+        ctx,
+        sx,
+        sy + floatingShadowOffset,
+        ISO_RX + 2,
+        ISO_RY + 1,
+        shadowColor,
+      );
+    } else if (b.z === 0 && spec.footprint !== "rail") {
       fillIsoDiamond(ctx, sx, sy + 2, ISO_RX + 1, ISO_RY, shadowColor);
     }
 
@@ -696,7 +728,7 @@ export function renderBlockStageFrame(
     }
   }
 
-  // 6. Add drifting boat into unified depth sort if present
+  // 6. Add depth-sorted dynamic props (drifting boat, falling salt drops)
   for (const eff of stage.effects) {
     if (eff.type === "drift_boat" && safeMs >= buildupMs * 0.65) {
       const bx = eff.startX + (eff.endX - eff.startX) * t;
@@ -724,6 +756,25 @@ export function renderBlockStageFrame(
           fillIsoDiamond(ctx, sx, sy - 4 + bob, 4, 2, PAL512.cream, PAL512.ink);
         },
       });
+    } else if (eff.type === "salt_drop" && (buildupMs === 0 || safeMs < buildupMs + 220)) {
+      // Salt droplets drip from the raised spear tip while the island forms,
+      // participating in the unified depth sort so they never draw over foreground deities.
+      const to = projectIso(eff.targetX, eff.targetY, eff.targetZ, originX, originY);
+      const dropProgress = (safeMs % 520) / 520;
+      const dropY = 16 + Math.round(dropProgress * Math.max(14, to.sy - 22));
+      drawables.push({
+        depth: eff.targetX + eff.targetY + eff.targetZ + 0.05,
+        layer: eff.targetZ + 1,
+        tieX: eff.targetX,
+        draw: () => {
+          drawPixelLine(ctx, to.sx - 28, 0, to.sx - 2, 16, PAL512.gold, 2);
+          px(ctx, to.sx, dropY, 2, 3, PAL512.white);
+          px(ctx, to.sx, dropY + 1, 2, 1, PAL512.goldLight);
+          if (dropProgress > 0.8) {
+            drawIsoRipple(ctx, to.sx, to.sy - 2, 6, 3, PAL512.seaFoam);
+          }
+        },
+      });
     }
   }
 
@@ -735,7 +786,7 @@ export function renderBlockStageFrame(
     item.draw();
   }
 
-  // 7. Foreground narrative effects (spear vortex, falling salt drops, snowfall)
+  // 7. Foreground narrative effects (spear vortex, snowfall)
   if (safeMs >= buildupMs * 0.75) {
     for (const eff of stage.effects) {
       drawForegroundEffect(ctx, eff, originX, originY, safeMs, t, tick);
@@ -780,16 +831,6 @@ function drawForegroundEffect(
     drawPixelLine(ctx, from.sx + 3, from.sy - 13, vx, vy, PAL512.goldDark, 2);
     drawPixelLine(ctx, from.sx + 2, from.sy - 14, vx - 1, vy - 1, PAL512.gold, 1);
     px(ctx, vx - 1, vy - 1, 3, 2, PAL512.goldLight);
-    return;
-  }
-
-  if (eff.type === "salt_drop") {
-    const to = projectIso(eff.targetX, eff.targetY, eff.targetZ, originX, originY);
-    const dropProgress = (safeMs % 1100) / 1100;
-    const dropY = 14 + Math.round(dropProgress * Math.max(16, to.sy - 20));
-    drawPixelLine(ctx, to.sx - 30, 0, to.sx - 2, 18, PAL512.gold, 2);
-    px(ctx, to.sx, dropY, 2, 3, PAL512.white);
-    px(ctx, to.sx, dropY + 1, 2, 1, PAL512.goldLight);
     return;
   }
 

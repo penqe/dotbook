@@ -77,7 +77,7 @@ function buildMiniIsland(
  */
 export const KOJIKI_STAGES: Record<string, BlockStage> = {
   // ---------------------------------------------------------------------------
-  // Scene 1: 天の浮橋で、こおろこおろ
+  // Scene 1: 天の浮橋で、こおろこおろ (橋脚なしの浮橋＋両端見切れ)
   // ---------------------------------------------------------------------------
   "kuniumi-01": {
     id: "kuniumi-01",
@@ -85,19 +85,17 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
     originX: 124,
     originY: 20,
     buildupMs: 920,
+    floatingShadowOffsetY: 16,
     blocks: [
-      // Bridge pilings dipping into the sea (z=0)
-      ...[-2, 2, 6, 10].flatMap((y) => [
-        { x: 2, y, z: 0, block: "wood_post" as const },
-        { x: 4, y, z: 0, block: "wood_post" as const },
-      ]),
-      // 3-wide floating wooden bridge deck (NE -> SW along y axis, z=1)
-      ...fillBlockBox(2, -4, 4, 13, 1, "wood_plank", (_x, y) => Math.abs(y) % 2),
+      // Floating 3-wide wooden bridge deck extending cleanly beyond both NE and SW viewport edges (no piers!)
+      ...fillBlockBox(2, -13, 4, 21, 1, "wood_plank", (_x, y) => Math.abs(y) % 2),
       // Symmetric NW (far, x=2) and SE (front, x=4) handrail posts (z=2)
-      ...[-4, -2, 0, 2, 4, 6, 8, 10, 12].flatMap((y) => [
-        { x: 2, y, z: 2, block: "bridge_rail" as const },
-        { x: 4, y, z: 2, block: "bridge_rail" as const },
-      ]),
+      ...[-12, -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20].flatMap(
+        (y) => [
+          { x: 2, y, z: 2, block: "bridge_rail" as const },
+          { x: 4, y, z: 2, block: "bridge_rail" as const },
+        ],
+      ),
     ],
     actors: [
       {
@@ -132,51 +130,71 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
   },
 
   // ---------------------------------------------------------------------------
-  // Scene 2: しずくがぽとり、オノゴロ島
+  // Scene 2: しずくがぽとり、オノゴロ島 (塩のしずくから放射状に島が育ち、柱をぐるり)
   // ---------------------------------------------------------------------------
   "kuniumi-02": {
     id: "kuniumi-02",
     backdrop: "ocean_day",
     originX: 112,
-    originY: 28,
-    buildupMs: 960,
+    originY: 26,
+    buildupMs: 1700,
+    buildupStyle: "center_out",
     blocks: [
-      ...buildIslandPad(5, 5, 3, [
-        [4, 7],
+      ...buildIslandPad(5, 5, 4, [
+        [3, 4],
         [7, 4],
-        [6, 6],
+        [3, 7],
+        [7, 7],
       ]),
-      // Yahiro-dono mini shrine (八尋殿) on back-right of island
-      ...fillBlockBox(5, 3, 6, 4, 2, "plaster_wall"),
-      ...fillBlockBox(5, 3, 6, 4, 3, "roof_vermilion"),
-      { x: 5, y: 3, z: 4, block: "gold_ornament" },
-      // Sacred wooden pillar (天の御柱) on left-front
-      ...stackBlocks(3, 5, 2, 3, "pillar_sacred"),
-      { x: 3, y: 5, z: 4, block: "gold_ornament" },
+      // Yahiro-dono mini shrine (八尋殿) tucked neatly on the rear edge of the island
+      ...fillBlockBox(5, 2, 6, 2, 2, "plaster_wall"),
+      ...fillBlockBox(5, 2, 6, 2, 3, "roof_vermilion"),
+      { x: 5, y: 2, z: 4, block: "gold_ornament" },
+      // Central sacred wooden pillar (天の御柱) — deities orbit cleanly around it
+      ...stackBlocks(5, 5, 2, 4, "pillar_sacred"),
+      { x: 5, y: 5, z: 5, block: "gold_ornament" },
     ],
     actors: [
       {
         sprite: "izanagi",
-        x: 4.4,
-        y: 6.2,
+        x: 6.1,
+        y: 6.9,
         z: 1,
         facing: "se",
-        happy: true,
-        emote: { kind: "spark", afterRatio: 0.35 },
+        orbit: {
+          centerX: 5,
+          centerY: 5,
+          radius: 1.85,
+          clockwise: true,
+          meetRatio: 0.74,
+          meetX: 6.1,
+          meetY: 6.9,
+          meetFacing: "se",
+        },
+        emote: { kind: "spark", afterRatio: 0.75, alternateWith: "heart" },
       },
       {
         sprite: "izanami",
-        x: 6.2,
-        y: 6.2,
+        x: 6.9,
+        y: 6.1,
         z: 1,
         facing: "sw",
-        happy: true,
+        orbit: {
+          centerX: 5,
+          centerY: 5,
+          radius: 1.85,
+          clockwise: false,
+          meetRatio: 0.74,
+          meetX: 6.9,
+          meetY: 6.1,
+          meetFacing: "sw",
+        },
       },
     ],
     effects: [
-      { type: "floating_cloud", x: 24, y: 16, scale: 0.9, drift: 3 },
-      { type: "floating_cloud", x: 180, y: 20, scale: 0.85, drift: 3 },
-      { type: "salt_drop", targetX: 4.8, targetY: 5.0, targetZ: 1 },
+      { type: "floating_cloud", x: 24, y: 15, scale: 0.9, drift: 3 },
+      { type: "floating_cloud", x: 180, y: 18, scale: 0.85, drift: 3 },
+      { type: "salt_drop", targetX: 5, targetY: 5, targetZ: 0 },
     ],
   },
 
