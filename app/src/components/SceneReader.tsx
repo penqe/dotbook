@@ -43,8 +43,12 @@ export function SceneReader({
 }: SceneReaderProps) {
   const modernScrollRef = useRef<HTMLDivElement>(null);
   const originalScrollRef = useRef<HTMLDivElement>(null);
-  const syncingSourceRef = useRef<"modern" | "original" | null>(null);
-  const rafUnlockRef = useRef<number>(0);
+  const activeDriverRef = useRef<"modern" | "original" | null>(null);
+  const unlockTimerRef = useRef<number | null>(null);
+  const programmaticTargetRef = useRef<{
+    modern: number | null;
+    original: number | null;
+  }>({ modern: null, original: null });
   const scene: CompiledScene =
     chapter.scenes[sceneIndex] ?? chapter.scenes[0];
   const prevScene = sceneIndex > 0 ? chapter.scenes[sceneIndex - 1] : null;
@@ -70,16 +74,47 @@ export function SceneReader({
     return null;
   }, [showLoreFtue, scene.modernTokens, collectedIds]);
 
+  const scheduleDriverRelease = () => {
+    if (unlockTimerRef.current !== null) {
+      window.clearTimeout(unlockTimerRef.current);
+    }
+    unlockTimerRef.current = window.setTimeout(() => {
+      activeDriverRef.current = null;
+      programmaticTargetRef.current.modern = null;
+      programmaticTargetRef.current.original = null;
+      unlockTimerRef.current = null;
+    }, 180);
+  };
+
+  const claimScrollDriver = (source: "modern" | "original") => {
+    activeDriverRef.current = source;
+    programmaticTargetRef.current[source] = null;
+    scheduleDriverRelease();
+  };
+
   const syncScroll = (source: "modern" | "original") => {
     if (!showLowerTier) return;
-    if (syncingSourceRef.current && syncingSourceRef.current !== source) {
-      return;
-    }
+    const other: "modern" | "original" =
+      source === "modern" ? "original" : "modern";
     const fromEl =
       source === "modern" ? modernScrollRef.current : originalScrollRef.current;
     const toEl =
       source === "modern" ? originalScrollRef.current : modernScrollRef.current;
     if (!fromEl || !toEl) return;
+
+    // Ignore scroll events fired as a synthetic echo of our own programmatic assignment
+    const expected = programmaticTargetRef.current[source];
+    if (expected !== null && Math.abs(fromEl.scrollLeft - expected) <= 3) {
+      programmaticTargetRef.current[source] = null;
+      return;
+    }
+
+    // Never let the follower pane push back on the pane the user is actively scrolling
+    if (activeDriverRef.current && activeDriverRef.current !== source) {
+      return;
+    }
+    activeDriverRef.current = source;
+    scheduleDriverRelease();
 
     const fromMax = fromEl.scrollWidth - fromEl.clientWidth;
     const toMax = toEl.scrollWidth - toEl.clientWidth;
@@ -89,16 +124,16 @@ export function SceneReader({
       1,
       Math.max(0, Math.abs(fromEl.scrollLeft) / fromMax),
     );
-    syncingSourceRef.current = source;
-    toEl.scrollLeft = -(ratio * toMax);
-
-    cancelAnimationFrame(rafUnlockRef.current);
-    rafUnlockRef.current = requestAnimationFrame(() => {
-      syncingSourceRef.current = null;
-    });
+    const targetLeft = Math.round(-(ratio * toMax));
+    if (Math.abs(toEl.scrollLeft - targetLeft) >= 2) {
+      programmaticTargetRef.current[other] = targetLeft;
+      toEl.scrollLeft = targetLeft;
+    }
   };
 
   useEffect(() => {
+    activeDriverRef.current = null;
+    programmaticTargetRef.current = { modern: null, original: null };
     if (modernScrollRef.current) modernScrollRef.current.scrollLeft = 0;
     if (originalScrollRef.current) originalScrollRef.current.scrollLeft = 0;
   }, [chapter.chapter_id, sceneIndex]);
@@ -106,12 +141,17 @@ export function SceneReader({
   // Keep lower tier scroll aligned with upper tier when switching display modes
   useEffect(() => {
     if (showLowerTier) {
+      activeDriverRef.current = "modern";
       syncScroll("modern");
     }
   }, [lowerTierMode.id, showLowerTier]);
 
   useEffect(() => {
-    return () => cancelAnimationFrame(rafUnlockRef.current);
+    return () => {
+      if (unlockTimerRef.current !== null) {
+        window.clearTimeout(unlockTimerRef.current);
+      }
+    };
   }, []);
 
   const lowerProseClass = (() => {
@@ -157,6 +197,9 @@ export function SceneReader({
             ref={modernScrollRef}
             className={`vertical-tier tier-modern${showLowerTier ? "" : " is-single-tier"}`}
             aria-label="本文（縦組み）"
+            onPointerDown={() => claimScrollDriver("modern")}
+            onTouchStart={() => claimScrollDriver("modern")}
+            onWheel={() => claimScrollDriver("modern")}
             onScroll={() => syncScroll("modern")}
           >
             {prevScene && (
@@ -226,6 +269,9 @@ export function SceneReader({
               ref={originalScrollRef}
               className={`vertical-tier tier-original${isCommentary ? " tier-commentary" : ""}`}
               aria-label={`${lowerTierMode.label}（縦組み）`}
+              onPointerDown={() => claimScrollDriver("original")}
+              onTouchStart={() => claimScrollDriver("original")}
+              onWheel={() => claimScrollDriver("original")}
               onScroll={() => syncScroll("original")}
             >
               {isCommentary && (

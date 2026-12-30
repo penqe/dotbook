@@ -670,15 +670,7 @@ button:focus-visible {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 12px 14px;
-  background:
-    repeating-linear-gradient(
-      to left,
-      transparent 0,
-      transparent 39px,
-      rgba(35, 33, 30, 0.05) 39px,
-      rgba(35, 33, 30, 0.05) 40px
-    ),
-    #fbf8ef;
+  background: #fbf8ef;
 }
 
 .tier-modern {
@@ -688,15 +680,7 @@ button:focus-visible {
 .tier-original {
   height: 204px;
   border-top: 2px solid var(--border-pixel);
-  background:
-    repeating-linear-gradient(
-      to left,
-      transparent 0,
-      transparent 39px,
-      rgba(35, 33, 30, 0.055) 39px,
-      rgba(35, 33, 30, 0.055) 40px
-    ),
-    #f4eee0;
+  background: #f4eee0;
 }
 
 /* Scroll-end scene navigation buttons embedded at the right/left ends of vertical-rl prose */
@@ -773,17 +757,31 @@ button:focus-visible {
   margin: 0;
   white-space: pre-line;
   letter-spacing: 0.06em;
+  --col-pitch: 2.15em;
+  --rule-color: rgba(35, 33, 30, 0.11);
+  background-image: repeating-linear-gradient(
+    to left,
+    transparent 0,
+    transparent calc(var(--col-pitch) - 1px),
+    var(--rule-color) calc(var(--col-pitch) - 1px),
+    var(--rule-color) var(--col-pitch)
+  );
+  background-position: right top;
+  background-repeat: repeat-x;
+  border-right: 1px solid var(--rule-color);
 }
 
 .prose-modern {
   font-size: 1.12rem;
   line-height: 2.15;
+  --col-pitch: 2.15em;
 }
 
 .prose-original {
   font-family: var(--font-classic);
   font-size: 1.18rem;
   line-height: 2.1;
+  --col-pitch: 2.1em;
   color: #231f1a;
 }
 
@@ -791,6 +789,7 @@ button:focus-visible {
   font-family: var(--font-classic);
   font-size: 1.06rem;
   line-height: 2.05;
+  --col-pitch: 2.05em;
   color: #35302a;
 }
 
@@ -1540,15 +1539,7 @@ dialog.acquire-dialog::backdrop {
 }
 
 .tier-commentary {
-  background:
-    repeating-linear-gradient(
-      to left,
-      transparent 0,
-      transparent 35px,
-      rgba(44, 110, 145, 0.08) 35px,
-      rgba(44, 110, 145, 0.08) 36px
-    ),
-    #eef3f6;
+  background: #eef3f6;
   border-top: 2px solid var(--accent-ocean);
 }
 
@@ -1572,18 +1563,26 @@ dialog.acquire-dialog::backdrop {
   font-family: var(--font-modern);
   font-size: 0.96rem;
   line-height: 2;
+  --col-pitch: 2em;
+  --rule-color: rgba(44, 110, 145, 0.15);
   color: #24313d;
 }
 
-/* Subtle gold cue when an already-collected entity appears under a new alias/surface */
+/* Keep already-collected entities visually calm across scenes; only tint the tiny seal gold for undiscovered aliases */
 .lore-inline.collected.has-new-alias {
-  background-color: rgba(246, 201, 83, 0.22);
-  border-right: 1.5px solid #c48a1d;
+  background-color: transparent;
+  border-right: 1.5px solid rgba(196, 138, 29, 0.7);
 }
 
 .lore-inline.collected.has-new-alias::after {
   background: #f6c953;
   border-color: #9c5d0b;
+}
+
+.dialog-extra-aliases {
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  color: #9aa4b8;
 }
 
 /* Entity Dex Alias Collection Summary & Card Badges */
@@ -2326,16 +2325,19 @@ dialog.acquire-dialog::backdrop {
   .prose-modern {
     font-size: 1.12rem;
     line-height: 2.04;
+    --col-pitch: 2.04em;
   }
 
   .prose-original {
     font-size: 1.18rem;
     line-height: 2.0;
+    --col-pitch: 2.0em;
   }
 
   .prose-reading {
     font-size: 1.12rem;
     line-height: 2.0;
+    --col-pitch: 2.0em;
   }
 
   .scroll-edge-nav.prev {

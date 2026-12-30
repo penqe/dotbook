@@ -33,6 +33,23 @@ test("compileBook compiles Kojiki with explicit lower_tier modes, map grid tiles
   assert.ok(book.map.pins.every((p) => Array.isArray(p.tiles) && p.tiles.length > 0));
   assert.ok(book.knownSurfaces["deity:izanagi"]?.includes("イザナギ"));
   assert.ok(book.knownSurfaces["deity:izanagi"]?.includes("伊邪那岐命"));
+
+  // Only obtainable surfaces count toward alias collection completion (Codex P2 check)
+  const resolvedIzanagi = resolveEntity(
+    book.entities["deity:izanagi"],
+    book.chapters[0],
+    {
+      maxSceneIndex: 0,
+      collectedIds: ["deity:izanagi"],
+      discoveredSurfaces: {
+        "deity:izanagi": ["イザナギ", "伊邪那岐命"],
+      },
+    },
+    book,
+  );
+  assert.equal(resolvedIzanagi.discoveredAliasCount, 2);
+  assert.equal(resolvedIzanagi.totalAliasCount, 2);
+  assert.ok(resolvedIzanagi.extraAliases.includes("伊弉諾尊"));
 });
 
 test("compileBook compiles Karamazov Chapter 1 with 6 scenes, snow_town map, commentary mode, and Russian nicknames", async () => {

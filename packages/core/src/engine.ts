@@ -34,7 +34,10 @@ export interface ResolvedEntity {
   activeStage: EntityStage;
   discoveredSurfaces: string[];
   discoveredAliases: string[];
+  /** Collectible calling names that actually appear as tappable kenten tokens. */
   aliasCollection: AliasCollectionEntry[];
+  /** Additional declared aliases not appearing as tappable tokens in this book (informational). */
+  extraAliases: string[];
   discoveredAliasCount: number;
   totalAliasCount: number;
 }
@@ -109,30 +112,42 @@ export function resolveEntity(
     new Set(discoveredSurfaces.filter((s) => s !== entity.name)),
   );
 
-  // Merge canonical name, declared aliases, book-wide kenten surfaces, and tapped surfaces
-  const candidateLabels: string[] = [];
-  const seenLabels = new Set<string>();
-  const addLabel = (label: string) => {
+  // Build collectible pool strictly from obtainable kenten surfaces in the book
+  // (plus any already-discovered surfaces) so 100% completion is always achievable.
+  const obtainableLabels: string[] = [];
+  const seenObtainable = new Set<string>();
+  const addObtainable = (label: string) => {
     const trimmed = label.trim();
-    if (!trimmed || seenLabels.has(trimmed)) return;
-    seenLabels.add(trimmed);
-    candidateLabels.push(trimmed);
+    if (!trimmed || seenObtainable.has(trimmed)) return;
+    seenObtainable.add(trimmed);
+    obtainableLabels.push(trimmed);
   };
 
-  addLabel(entity.name);
-  for (const alias of entity.aliases) addLabel(alias);
-  for (const surface of book?.knownSurfaces?.[entity.id] ?? []) {
-    addLabel(surface);
+  const bookSurfaces = book?.knownSurfaces?.[entity.id];
+  if (bookSurfaces && bookSurfaces.length > 0) {
+    for (const surface of bookSurfaces) addObtainable(surface);
+  } else {
+    addObtainable(entity.name);
+    for (const alias of entity.aliases) addObtainable(alias);
   }
-  for (const surface of discoveredSurfaces) addLabel(surface);
+  for (const surface of discoveredSurfaces) addObtainable(surface);
 
-  const aliasCollection: AliasCollectionEntry[] = candidateLabels.map(
+  const aliasCollection: AliasCollectionEntry[] = obtainableLabels.map(
     (label) => ({
       label,
       discovered: discoveredSet.has(label),
       isPrimary: label === entity.name,
     }),
   );
+
+  // Retain any non-occurring declared aliases as informational reference names
+  const extraAliases: string[] = [];
+  for (const alias of entity.aliases) {
+    const trimmed = alias.trim();
+    if (trimmed && !seenObtainable.has(trimmed)) {
+      extraAliases.push(trimmed);
+    }
+  }
 
   const discoveredAliasCount = aliasCollection.filter(
     (entry) => entry.discovered,
@@ -145,6 +160,7 @@ export function resolveEntity(
     discoveredSurfaces,
     discoveredAliases,
     aliasCollection,
+    extraAliases,
     discoveredAliasCount,
     totalAliasCount: aliasCollection.length,
   };
