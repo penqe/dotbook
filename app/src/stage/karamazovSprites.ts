@@ -331,6 +331,44 @@ export function buildKaramazovSprites(
     G: "w",
   });
 
+  // 8. Smerdyakov: slicked dark hair, pale complexion, crisp dark waistcoat & white cook's apron
+  const smerdyakov = remapSpriteSet(
+    maleBase,
+    {
+      H: "h",
+      h: "d",
+      d: "k",
+      s: "c", // slightly paler complexion
+      S: "s",
+      c: "M", // slate-charcoal servant coat
+      C: "m",
+      b: "w", // crisp white cook's apron
+      B: "z",
+      N: "Z",
+      g: "w", // white collar
+      G: "z",
+      w: "w",
+      u: "k",
+      U: "k",
+    },
+    (key, g) => {
+      // Crisp white cook apron center strip on front poses
+      if (key.startsWith("se")) {
+        for (const y of [14, 15, 16, 17, 18]) {
+          setPx(g, 7, y, "w");
+          setPx(g, 8, y, "w");
+          setPx(g, 9, y, "z");
+        }
+      } else if (key.startsWith("sw")) {
+        for (const y of [14, 15, 16, 17, 18]) {
+          setPx(g, 6, y, "z");
+          setPx(g, 7, y, "w");
+          setPx(g, 8, y, "w");
+        }
+      }
+    },
+  );
+
   return {
     fyodor,
     dmitri,
@@ -339,5 +377,6 @@ export function buildKaramazovSprites(
     zosima,
     grushenka,
     katerina,
+    smerdyakov,
   };
 }
