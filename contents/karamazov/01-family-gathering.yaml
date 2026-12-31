@@ -13,6 +13,8 @@ scenes:
       caption: ちょっと困った父と、個性が強すぎる三人の息子。すべてはこの屋敷からはじまる。
       palette: interior
       choreography: karamazov-01
+      cast: [person:fyodor, person:dmitri, person:ivan, person:alexey]
+      setting: place:karamazov-house
     modern: |
       ロシアの片隅に、[[スコトプリゴニエフスク|place:skotoprigonyevsk]]という雪の地方都市がある。その町でいちばん噂の絶えない場所が、暖炉の煙とワインの匂いが漂う[[カラマーゾフ家の屋敷|place:karamazov-house]]だ。
       ここの主は、[[フョードル|person:fyodor]]。人の神経を逆なでする冗談と、お金と、お酒と、恋愛が大好きな「ちょっと困った」地主である。
@@ -29,10 +31,12 @@ scenes:
     title: 雪の石畳と、長男ドミートリーの焦り
     art:
       src: /assets/karamazov/scene-02.png
-      alt: 雪の降る夜の石畳通りで、苛立たしげに行き来するドミートリーに駆け寄るアリョーシャの操演シーン
+      alt: 雪の降る夜の石畳通りで、青いドレスの婚約者カテリーナと赤いドレスのグルーシェニカのあいだで苛立たしげに行き来するドミートリーの操演シーン
       caption: 遺産三千ルーブルと、ふたりの女性。長男ドミートリーの胸はもう爆発寸前だった。
       palette: snow
       choreography: karamazov-02
+      cast: [person:dmitri, person:katerina, person:grushenka]
+      setting: place:cobble-street
     modern: |
       雪がしんしんと降る[[雪の石畳通り|place:cobble-street]]を、長男[[ドミートリー|person:dmitri]]がブーツの音を鳴らしながら落ち着きなく歩き回っていた。
       彼の頭の中は、二つの大きな火種でいっぱいだった。ひとつは、亡き母から受け継ぐはずだった[[遺産三千ルーブル|item:inheritance]]のこと。「父の[[フョードル|person:fyodor]]は、帳簿をごまかして母の遺産を独り占めしているに違いない！」と[[ドミートリー|person:dmitri]]は息巻く。
@@ -52,6 +56,8 @@ scenes:
       caption: 賑やかな居酒屋の片隅で、冷静な次男がそっと差し出した危険な問い。
       palette: interior
       choreography: karamazov-03
+      cast: [person:ivan, person:alexey]
+      setting: place:tavern
     modern: |
       町の中心にある賑やかな[[居酒屋『メトロポリ』|place:tavern]]。オルガンの音が響く奥の席で、次男[[イワン|person:ivan]]と三男[[アリョーシャ|person:alexey]]が熱いお茶を前に向かい合っていた。
       [[イワン|person:ivan]]は兄の[[ドミートリー|person:dmitri]]とは正反対で、声を荒らげることはめったにない。けれど蝋燭の明かりに照らされた眼鏡の奥の瞳は、どこか氷のように張りつめていた。
@@ -71,6 +77,8 @@ scenes:
       caption: 凍った川を渡った先にある静かな聖域。けれど嵐はすぐそこまで迫っていた。
       palette: snow
       choreography: karamazov-04
+      cast: [person:zosima, person:alexey]
+      setting: place:monastery
     modern: |
       町の喧騒から離れ、凍った川に架かる橋を渡った北の森の奥に、金色の玉ねぎ屋根が光る[[修道院|place:monastery]]がある。
       ここで見習い修道士として暮らす[[アリョーシャ|person:alexey]]にとって、何より大切な心の師が、高齢の賢者[[長老ゾシマ|person:zosima]]だった。
@@ -91,6 +99,8 @@ scenes:
       caption: 静かな僧房が一瞬で劇場に変わる。これぞカラマーゾフ流のスキャンダル。
       palette: interior
       choreography: karamazov-05
+      cast: [person:zosima, person:fyodor, person:dmitri, person:ivan, person:alexey]
+      setting: place:zosima-cell
     modern: |
       イコンと蝋燭が静かに揺れる[[長老の僧房|place:zosima-cell]]に、ついに[[フョードル|person:fyodor]]、次男[[イワン|person:ivan]]、そして緊張で顔をこわばらせた[[アリョーシャ|person:alexey]]が顔を揃えた。
       [[長老ゾシマ|person:zosima]]は温かな声で語りかける。「何よりも、ご自分に嘘をつくのをおやめなさい」。
@@ -106,12 +116,14 @@ scenes:
     title: ゾシマの平伏と、嵐の前夜
     art:
       src: /assets/karamazov/scene-06.png
-      alt: 張りつめた僧房で、病の身の長老ゾシマが激昂するドミートリーの足元へ深くひざまずく劇的な操演シーン
+      alt: 張りつめた僧房で、驚愕するフョードルとアリョーシャの前で、病の身の長老ゾシマが激昂するドミートリーの足元へ深くひざまずく劇的な操演シーン
       caption: 「私はあの人の未来に待つ、大きな苦しみの前に頭を下げたのだよ」
       palette: interior
       choreography: karamazov-06
+      cast: [person:zosima, person:dmitri, person:fyodor, person:alexey]
+      setting: place:zosima-cell
     modern: |
-      父と長男の怒号が頂点に達し、誰もが最悪の結末を覚悟した——まさにその瞬間だった。
+      父[[フョードル|person:fyodor]]と長男[[ドミートリー|person:dmitri]]の怒号が頂点に達し、誰もが最悪の結末を覚悟した——まさにその瞬間だった。
       病で弱っていたはずの[[長老ゾシマ|person:zosima]]が、すっと立ち上がった。そして驚愕する一同の前で、激昂している[[ドミートリー|person:dmitri]]の足元まで歩み寄ると、床に額がつくほど深くひざまずいたのだ。
       部屋が凍りつく。[[ドミートリー|person:dmitri]]は顔から血の気を失い、「おお、なんということだ！」と叫んで[[長老の僧房|place:zosima-cell]]を飛び出していった。
       嵐の去ったあと、[[ゾシマ|person:zosima]]は[[アリョーシャ|person:alexey]]にだけそっと打ち明ける。「私はね、昨日あの人の目に見た、これから訪れる大きな苦しみの前に頭を下げたのだよ」。

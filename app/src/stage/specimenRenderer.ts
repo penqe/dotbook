@@ -1,5 +1,6 @@
 import { BLOCK_CATALOG, c512, PAL512 } from "./blockCatalog";
 import { ISO_SPRITE_PALETTE, ISO_SPRITES, type SpriteKey } from "./isoSprites";
+import { ENTITY_TO_SPRITE } from "./spriteRegistry";
 import { PIXEL_ICON_PALETTE, resolvePixelIconRows } from "../components/PixelIcon";
 
 export const SPECIMEN_W = 36;
@@ -64,59 +65,32 @@ interface CustomSpecimen {
   variant?: "peak" | "twin" | "flower" | "rock" | "reed" | "standard";
 }
 
-type SpecimenSpec = CharacterSpecimen | CustomSpecimen;
+export type SpecimenSpec = CharacterSpecimen | CustomSpecimen;
+
+function characterSpecimen(
+  entityId: string,
+  backdrop: BackdropKind,
+  pedestal: PedestalKind,
+): CharacterSpecimen {
+  return {
+    kind: "character",
+    spriteId: ENTITY_TO_SPRITE[entityId] ?? entityId,
+    backdrop,
+    pedestal,
+  };
+}
 
 /** Single Source of Truth mapping entity IDs to their BitmapView-matched miniature diorama. */
-const ENTITY_SPECIMENS: Record<string, SpecimenSpec> = {
-  // Karamazov cast (exact 16x24 BitmapView ISO_SPRITES)
-  "person:fyodor": {
-    kind: "character",
-    spriteId: "fyodor",
-    backdrop: "warm_interior",
-    pedestal: "carpet",
-  },
-  "person:dmitri": {
-    kind: "character",
-    spriteId: "dmitri",
-    backdrop: "winter_night",
-    pedestal: "snow_cobble",
-  },
-  "person:ivan": {
-    kind: "character",
-    spriteId: "ivan",
-    backdrop: "warm_interior",
-    pedestal: "wood_floor",
-  },
-  "person:alexey": {
-    kind: "character",
-    spriteId: "alyosha",
-    backdrop: "winter_night",
-    pedestal: "monastery_stone",
-  },
-  "person:zosima": {
-    kind: "character",
-    spriteId: "zosima",
-    backdrop: "warm_interior",
-    pedestal: "wood_floor",
-  },
-  "person:grushenka": {
-    kind: "character",
-    spriteId: "grushenka",
-    backdrop: "warm_interior",
-    pedestal: "warm_wood",
-  },
-  "person:katerina": {
-    kind: "character",
-    spriteId: "katerina",
-    backdrop: "winter_night",
-    pedestal: "plaster_blue",
-  },
-  "person:smerdyakov": {
-    kind: "character",
-    spriteId: "smerdyakov",
-    backdrop: "warm_interior",
-    pedestal: "wood_floor",
-  },
+export const ENTITY_SPECIMENS: Record<string, SpecimenSpec> = {
+  // Karamazov cast (exact 16x24 BitmapView ISO_SPRITES via spriteRegistry)
+  "person:fyodor": characterSpecimen("person:fyodor", "warm_interior", "carpet"),
+  "person:dmitri": characterSpecimen("person:dmitri", "winter_night", "snow_cobble"),
+  "person:ivan": characterSpecimen("person:ivan", "warm_interior", "wood_floor"),
+  "person:alexey": characterSpecimen("person:alexey", "winter_night", "monastery_stone"),
+  "person:zosima": characterSpecimen("person:zosima", "warm_interior", "wood_floor"),
+  "person:grushenka": characterSpecimen("person:grushenka", "warm_interior", "warm_wood"),
+  "person:katerina": characterSpecimen("person:katerina", "winter_night", "plaster_blue"),
+  "person:smerdyakov": characterSpecimen("person:smerdyakov", "warm_interior", "wood_floor"),
 
   // Karamazov places, items & concepts
   "place:skotoprigonyevsk": { kind: "skotoprigonyevsk", backdrop: "winter_night" },
@@ -132,19 +106,9 @@ const ENTITY_SPECIMENS: Record<string, SpecimenSpec> = {
   "concept:starets": { kind: "starets", backdrop: "warm_interior" },
   "concept:buffoonery": { kind: "buffoonery", backdrop: "relic_dark" },
 
-  // Kojiki cast (exact 16x24 BitmapView ISO_SPRITES)
-  "deity:izanagi": {
-    kind: "character",
-    spriteId: "izanagi",
-    backdrop: "myth_heaven",
-    pedestal: "cloud",
-  },
-  "deity:izanami": {
-    kind: "character",
-    spriteId: "izanami",
-    backdrop: "myth_heaven",
-    pedestal: "cloud",
-  },
+  // Kojiki cast (exact 16x24 BitmapView ISO_SPRITES via spriteRegistry)
+  "deity:izanagi": characterSpecimen("deity:izanagi", "myth_heaven", "cloud"),
+  "deity:izanami": characterSpecimen("deity:izanami", "myth_heaven", "cloud"),
 
   // Kojiki signature places, items & concepts
   "place:takamagahara": { kind: "takamagahara", backdrop: "myth_heaven" },

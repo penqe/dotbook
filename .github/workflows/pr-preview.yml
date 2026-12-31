@@ -39,6 +39,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Test (core & stage consistency)
+        run: pnpm test
+
       - name: Build PR preview bundle
         env:
           VITE_BASE: /dotbook/pr-preview/pr-${{ github.event.pull_request.number }}/

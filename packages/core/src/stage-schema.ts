@@ -140,6 +140,8 @@ export type ActorKeyframe = z.infer<typeof ActorKeyframeSchema>;
 
 export const StageActorSchema = z.object({
   sprite: z.string().min(1),
+  /** Optional explicit entity ID (e.g. "person:dmitri"); inferred from spriteRegistry when omitted. */
+  entityId: z.string().min(1).optional(),
   x: z.number(),
   y: z.number(),
   z: z.number().min(0),

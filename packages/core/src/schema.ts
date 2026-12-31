@@ -96,6 +96,10 @@ export const SceneArtSchema = z.object({
   caption: z.string().min(1),
   palette: z.string().optional(),
   choreography: z.string().optional(),
+  /** Explicit entity IDs that should appear as actors on this scene's BitmapView stage. */
+  cast: z.array(z.string().min(1)).optional(),
+  /** Optional setting entity ID (place:...) grounding the stage backdrop/location. */
+  setting: z.string().min(1).optional(),
   stage: BlockStageSchema.optional(),
 });
 export type SceneArt = z.infer<typeof SceneArtSchema>;

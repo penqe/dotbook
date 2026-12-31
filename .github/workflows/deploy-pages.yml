@@ -36,6 +36,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Test (core & stage consistency)
+        run: pnpm test
+
       - name: Build content & app for GitHub Pages
         env:
           VITE_BASE: /dotbook/

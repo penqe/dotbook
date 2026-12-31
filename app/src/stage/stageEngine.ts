@@ -41,6 +41,11 @@ export function registerStages(stages: Record<string, BlockStage>) {
   Object.assign(STAGE_REGISTRY, stages);
 }
 
+/** Checks whether a choreography ID is registered (without falling back). */
+export function hasRegisteredStage(choreography: string): boolean {
+  return Object.prototype.hasOwnProperty.call(STAGE_REGISTRY, choreography);
+}
+
 /** Resolves a declarative BlockStage either from inline scene data or the registry. */
 export function resolveBlockStage(
   choreography: string,
