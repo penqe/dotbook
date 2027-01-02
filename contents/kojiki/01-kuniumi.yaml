@@ -13,6 +13,8 @@ scenes:
       caption: 「修理固成（つくりかためなせ）」— 塩のしずくから、最初の島が生まれた。
       palette: sky
       choreography: kuniumi-01
+      cast: [deity:izanagi, deity:izanami]
+      setting: place:takamagahara
     modern: |
       そのとき、[[高天原|place:takamagahara]]の天つ神たちはみんなで命を下し、[[イザナギ|deity:izanagi]]と[[イザナミ|deity:izanami]]の二柱に「この[[漂っている国|concept:tadayou]]を、しっかり整え固めなさい」と告げて、[[天沼矛|item:amenonuboko]]を授け、国づくりを委ねた。
       ふたりは天の浮橋に立ち、その沼矛を海へ差し下ろしてかき混ぜ、塩を「[[こおろ、こおろ|concept:koworokoworo]]」と音を立ててかき鳴らして引き上げた。そのとき、矛の先から垂れ落ちた塩が積み重なってひとつの島となった。これが[[オノゴロ島|place:onogoro]]である。
@@ -31,6 +33,8 @@ scenes:
       caption: 塩の島に柱と八尋殿を建て、国を生むための約束を交わす。
       palette: ocean
       choreography: kuniumi-02
+      cast: [deity:izanagi, deity:izanami]
+      setting: place:onogoro
     modern: |
       ふたりはその島へ天降り、[[天の御柱|item:amenomihashira]]を立て、立派な[[八尋殿|concept:yahirodono]]を建てた。そこで[[イザナギ|deity:izanagi]]は妻の[[イザナミ|deity:izanami]]に「あなたの体はどのようにできているのか」とたずねた。イザナミは「私の体には、育ちきって合わせ目の開いたところがひとつあります」と答えた。
       イザナギは「私の体には、育ちきって余ったところがひとつある。だからこの余ったところであなたの足りないところを塞いで、国土を生み成そうと思うが、どうだろうか」とたずね、イザナミは「それはよいですね」と応じた。
@@ -50,6 +54,8 @@ scenes:
       caption: 掛け合いの順番が違ったため、最初の子は葦船で海へと流された。
       palette: dusk
       choreography: kuniumi-03
+      cast: [deity:izanagi, deity:izanami]
+      setting: place:onogoro
     modern: |
       約束を終えて柱を回って出会ったとき、先に[[イザナミ|deity:izanami]]が「[[あなにやし|concept:ananiyashi]]、なんてすてきな男の人！」と言い、あとから[[イザナギ|deity:izanagi]]が「[[あなにやし|concept:ananiyashi]]、なんてすてきな女の人！」と言った。
       おたがいに言い終えたあと、イザナギは「女のほうから先に声をかけるのはよくない」と告げた。けれどもそのまま結ばれて生まれた子は、[[水蛭子|deity:hiruko]]だった。この子は葦の舟に乗せて海へ流し去った。
@@ -69,6 +75,8 @@ scenes:
       caption: うまくいかないときは、高天原の「太占」で原因をたずねよう。
       palette: sky
       choreography: kuniumi-04
+      cast: [deity:izanagi, deity:izanami]
+      setting: place:takamagahara
     modern: |
       そこで[[イザナギ|deity:izanagi]]と[[イザナミ|deity:izanami]]の二柱は話し合い、「いま私たちが生んだ子はうまくいかなかった。やはり[[高天原|place:takamagahara]]の天つ神のもとへ申し上げよう」と、そろって天へ上り、教えを請うた。
       すると天つ神の仰せによって、[[太占（ふとまに）|concept:futomani]]で占ったうえでお告げが下った。「女の神から先に声をかけたためによくなかったのだ。もう一度下界へ降りて、言い直してきなさい」と。
@@ -87,6 +95,8 @@ scenes:
       caption: やり直した儀式は大成功。最初に淡路、続いて4つの顔をもつ四国が生まれた。
       palette: meadow
       choreography: kuniumi-05
+      cast: [deity:izanagi, deity:izanami]
+      setting: place:onogoro
     modern: |
       ふたりはさっそく降り直し、前と同じように[[天の御柱|item:amenomihashira]]を回った。こんどは[[イザナギ|deity:izanagi]]が先に「[[あなにやし|concept:ananiyashi]]、なんてすてきな女の人！」と声をかけ、あとから[[イザナミ|deity:izanami]]が「[[あなにやし|concept:ananiyashi]]、なんてすてきな男の人！」と応えた。
       こうして言い終えて結ばれ、最初に生まれたのは[[淡道之穂之狭別島|place:awaji]]（淡路島）。つぎに[[伊予之二名島|place:iyo-no-futana]]（四国）を生んだ。
@@ -106,6 +116,8 @@ scenes:
       caption: 九州もまた「身ひとつにして面四つ」。4つの国すべてに日の神の名が刻まれる。
       palette: ocean
       choreography: kuniumi-06
+      cast: [deity:izanagi, deity:izanami]
+      setting: place:tsukushi
     modern: |
       つぎに生まれたのは日本海の[[隠岐之三子島|place:oki]]で、[[またの名|concept:matanona]]を天之忍許呂別という。
       続いて西の大きな[[筑紫島|place:tsukushi]]（九州）を生んだ。この島もまた[[体はひとつで顔がよっつ|concept:mi-hitotsu]]あり、顔ごとに名がついている。筑紫国は[[白日別|deity:shirahiwake]]、豊国は[[豊日別|deity:toyohiwake]]、肥国は[[建日向日豊久士比泥別|deity:takehimukahi]]、そして熊曽国は[[建日別|deity:takehiwake]]という。
@@ -124,6 +136,8 @@ scenes:
       caption: 西の海路の要所と北の島がそろい、大八島はあとひとつ。
       palette: ocean
       choreography: kuniumi-07
+      cast: [deity:izanagi, deity:izanami]
+      setting: place:tsushima
     modern: |
       さらに[[伊伎島|place:iki]]（壱岐）を生んだ。[[またの名|concept:matanona]]を天比登都柱という。
       つぎに[[津島|place:tsushima]]（対馬）を生んだ。[[またの名|concept:matanona]]を天之狭手依比売という。
@@ -143,6 +157,8 @@ scenes:
       caption: こうして最初に生まれた8つの島がそろい、「大八島国」と呼ばれるようになった。
       palette: sunrise
       choreography: kuniumi-08
+      cast: [deity:izanagi, deity:izanami]
+      setting: place:oyamato
     modern: |
       つぎに8ばんめの島として、いちばん大きな[[大倭豊秋津島|place:oyamato]]（本州）を生んだ。[[またの名|concept:matanona]]を天御虚空豊秋津根別という。
       こうして、この8つの島が最初に生まれた国であることから、この地は[[大八島国|concept:oyashima]]と呼ばれるようになった。
@@ -161,6 +177,8 @@ scenes:
       caption: 大八島国のあと、帰り道に生まれた6つの小島をもって「国生み」は完結する。
       palette: sunrise
       choreography: kuniumi-09
+      cast: [deity:izanagi, deity:izanami]
+      setting: place:kibi-no-kojima
     modern: |
       そうしてのち、帰り道についたとき、[[吉備児島|place:kibi-no-kojima]]（[[またの名|concept:matanona]]・建日方別）を生んだ。つぎに[[小豆島|place:azukijima]]（またの名・大野手比売）、つぎに[[大島|place:ooshima]]（またの名・大多麻流別）、つぎに[[女島|place:himejima]]（またの名・天一根）を生んだ。
       さらに西の海へ[[知訶島|place:chika]]（またの名・天之忍男）、つぎに[[両児島|place:futago]]（またの名・天両屋）を生んだ。（吉備児島から天両屋島まで、あわせて6つの島である。）

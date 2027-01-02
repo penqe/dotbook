@@ -16,6 +16,7 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "../../..");
 const kojikiDir = path.join(repoRoot, "contents/kojiki");
+const karamazovDir = path.join(repoRoot, "contents/karamazov");
 
 test("compileBook compiles Kojiki with explicit lower_tier modes, map grid tiles, and knownSurfaces", async () => {
   const book = await compileBook(kojikiDir);
@@ -49,6 +50,28 @@ test("compileBook compiles Kojiki with explicit lower_tier modes, map grid tiles
   assert.equal(resolvedIzanagi.discoveredAliasCount, 2);
   assert.equal(resolvedIzanagi.totalAliasCount, 2);
   assert.ok(resolvedIzanagi.extraAliases.includes("伊弉諾尊"));
+});
+
+test("compileBook compiles Karamazov Chapter 1 with 6 scenes, snow_town map, commentary mode, and Russian nicknames", async () => {
+  const book = await compileBook(karamazovDir);
+
+  assert.equal(book.meta.book_id, "karamazov");
+  assert.equal(book.chapters.length, 1);
+  assert.equal(book.chapters[0].scenes.length, 6);
+  assert.equal(book.entityOrder.length, 20);
+  assert.equal(book.collectibleEntityIds.length, 20);
+  assert.equal(book.relations.length, 15);
+  assert.equal(book.map.theme, "snow_town");
+  assert.equal(book.map.fog_style, "snow_mist");
+  assert.equal(book.map.pins.length, 8);
+  assert.equal(book.meta.lower_tier.default_mode, "commentary");
+  assert.deepEqual(
+    book.meta.lower_tier.modes.map((m) => m.id),
+    ["commentary", "off"],
+  );
+  assert.ok(book.knownSurfaces["person:dmitri"]?.includes("ミーチャ"));
+  assert.ok(book.knownSurfaces["person:alexey"]?.includes("アリョーシャ"));
+  assert.ok(book.knownSurfaces["person:ivan"]?.includes("ワーニャ"));
 });
 
 test("buildContent auto-discovers multiple books, sorts by order, and generates manifest + library.ts", async () => {

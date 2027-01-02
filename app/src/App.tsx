@@ -120,6 +120,16 @@ export function App() {
     );
   }, [activeBook, activeBookId, progressRecord]);
 
+  useEffect(() => {
+    if (viewMode === "bookshelf") {
+      document.title = "dotbook — 本棚";
+    } else if (activeBook && chapter) {
+      document.title = `dotbook — ${activeBook.meta.title}・第${chapter.number}章 ${chapter.title}`;
+    } else if (activeEntry) {
+      document.title = `dotbook — ${activeEntry.title}`;
+    }
+  }, [viewMode, activeBook, chapter, activeEntry]);
+
   const chapterIndex = useMemo(() => {
     if (!activeBook || !chapter) return 0;
     const idx = activeBook.chapters.findIndex(

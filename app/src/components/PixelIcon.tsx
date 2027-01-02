@@ -843,14 +843,10 @@ const SPRITES: Record<string, string[]> = {
   ],
 };
 
-interface PixelIconProps {
-  name: string;
-  size?: number;
-  className?: string;
-}
+export const PIXEL_ICON_PALETTE = PALETTE;
 
-export function PixelIcon({ name, size = 18, className }: PixelIconProps) {
-  const rows =
+export function resolvePixelIconRows(name: string): readonly string[] {
+  return (
     SPRITES[name] ??
     (name.startsWith("place:")
       ? SPRITES["place:onogoro"]
@@ -862,7 +858,18 @@ export function PixelIcon({ name, size = 18, className }: PixelIconProps) {
             ? SPRITES.item_default
             : name.startsWith("concept:")
               ? SPRITES["concept:matanona"]
-              : SPRITES.locked);
+              : SPRITES.locked)
+  );
+}
+
+interface PixelIconProps {
+  name: string;
+  size?: number;
+  className?: string;
+}
+
+export function PixelIcon({ name, size = 18, className }: PixelIconProps) {
+  const rows = resolvePixelIconRows(name);
 
   return (
     <svg

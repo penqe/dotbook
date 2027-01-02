@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { ResolvedEntity } from "@dotbook/core";
+import { ROLE_LABELS } from "../lib/labels";
 import { PixelIcon } from "./PixelIcon";
+import { SpecimenView } from "./SpecimenView";
 
 interface AcquireModalProps {
   resolved: ResolvedEntity | null;
@@ -9,15 +11,6 @@ interface AcquireModalProps {
   discoveredSurface?: string | null;
   onClose: () => void;
 }
-
-const ROLE_LABELS: Record<string, string> = {
-  deity: "神",
-  person: "人",
-  place: "地名・島",
-  item: "アイテム",
-  concept: "ことば",
-  creature: "生き物",
-};
 
 export function AcquireModal({
   resolved,
@@ -111,8 +104,14 @@ export function AcquireModal({
           </p>
 
           <div className="dialog-head">
-            <div className="dialog-avatar" aria-hidden="true">
-              <PixelIcon name={resolved.entity.id} size={36} />
+            <div className="dialog-avatar is-specimen" aria-hidden="true">
+              <SpecimenView
+                entityId={resolved.entity.id}
+                roles={resolved.entity.roles}
+                scale={3}
+                animated
+                celebrate={isNewDiscovery || isNewAlias}
+              />
             </div>
             <div>
               <h1 id="acquire-dialog-title" className="dialog-title">

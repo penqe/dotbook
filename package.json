@@ -7,7 +7,9 @@
     "build:content": "pnpm --filter @dotbook/core build:content",
     "dev": "pnpm build:content && pnpm --filter @dotbook/app dev",
     "build": "pnpm build:content && pnpm --filter @dotbook/app build",
-    "typecheck": "pnpm build:content && pnpm --filter @dotbook/core typecheck && pnpm --filter @dotbook/app typecheck"
+    "typecheck": "pnpm build:content && pnpm --filter @dotbook/core typecheck && pnpm --filter @dotbook/app typecheck",
+    "test:consistency": "pnpm --filter @dotbook/core exec tsx --test ../../scripts/stage-consistency.test.ts",
+    "test": "pnpm --filter @dotbook/core test && pnpm test:consistency"
   },
   "engines": {
     "node": ">=20.0.0",

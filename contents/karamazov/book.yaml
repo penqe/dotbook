@@ -1,0 +1,24 @@
+book_id: karamazov
+series: dotbook-world-lit
+title: カラマーゾフの兄弟
+subtitle: 8bit 室内心理劇で読み解く、愛称と因縁のロシア大河
+tagline: ミーチャ、アリョーシャ…呼び名違いを採集して、複雑な家族と恋愛の相関図を解き明かそう。
+author: フョードル・ドストエフスキー
+era: 1880年・ロシア文学
+accent_color: "#2c6e91"
+order: 2
+lower_tier:
+  label: 下段（解説・心理メモ）の表示
+  default_mode: commentary
+  modes:
+    - id: commentary
+      label: 解説・心理メモ
+      kind: commentary
+      source: commentary
+      style: note
+    - id: off
+      label: 1段集中
+      kind: off
+      source: none
+chapters:
+  - 01-family-gathering.yaml

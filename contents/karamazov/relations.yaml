@@ -1,0 +1,105 @@
+relations:
+  - id: rel-fyodor-dmitri
+    from: person:fyodor
+    to: person:dmitri
+    kind: parent_of
+    label: 長男
+    unlock_at: scene-01
+
+  - id: rel-fyodor-ivan
+    from: person:fyodor
+    to: person:ivan
+    kind: parent_of
+    label: 次男
+    unlock_at: scene-01
+
+  - id: rel-fyodor-alexey
+    from: person:fyodor
+    to: person:alexey
+    kind: parent_of
+    label: 三男
+    unlock_at: scene-01
+
+  - id: rel-smerdyakov-house
+    from: person:smerdyakov
+    to: place:karamazov-house
+    kind: located_at
+    label: 屋敷の料理人
+    unlock_at: scene-01
+
+  - id: rel-dmitri-katerina
+    from: person:dmitri
+    to: person:katerina
+    kind: spouse_of
+    label: 婚約者
+    unlock_at: scene-02
+
+  - id: rel-dmitri-grushenka
+    from: person:dmitri
+    to: person:grushenka
+    kind: rivals
+    label: 激しく恋い焦がれる
+    unlock_at: scene-02
+
+  - id: rel-fyodor-grushenka
+    from: person:fyodor
+    to: person:grushenka
+    kind: rivals
+    label: 遺産をちらつかせ求愛
+    unlock_at: scene-02
+
+  - id: rel-dmitri-inheritance
+    from: person:dmitri
+    to: item:inheritance
+    kind: wields
+    label: 返還を迫る
+    unlock_at: scene-02
+
+  - id: rel-ivan-thesis
+    from: person:ivan
+    to: concept:everything-permitted
+    kind: wields
+    label: 危険な問いを抱く
+    unlock_at: scene-03
+
+  - id: rel-ivan-katerina
+    from: person:ivan
+    to: person:katerina
+    kind: rivals
+    label: 秘めた想い
+    unlock_at: scene-03
+
+  - id: rel-alexey-monastery
+    from: person:alexey
+    to: place:monastery
+    kind: located_at
+    label: 見習い修道士
+    unlock_at: scene-04
+
+  - id: rel-zosima-alexey
+    from: person:zosima
+    to: person:alexey
+    kind: parent_of
+    label: 心の師と弟子
+    unlock_at: scene-04
+
+  - id: rel-zosima-starets
+    from: person:zosima
+    to: concept:starets
+    kind: wields
+    label: 魂の導き手
+    unlock_at: scene-04
+
+  - id: rel-fyodor-buffoonery
+    from: person:fyodor
+    to: concept:buffoonery
+    kind: wields
+    label: 僧房で大暴走
+    unlock_at: scene-05
+
+  - id: rel-zosima-dmitri
+    from: person:zosima
+    to: person:dmitri
+    kind: aspect_of
+    label: 未来の苦しみに平伏
+    unlock_at: scene-06

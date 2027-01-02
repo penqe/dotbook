@@ -218,6 +218,46 @@ export async function compileBook(bookDir: string): Promise<CompiledBook> {
         }
       }
 
+      if (scene.art.cast) {
+        const seenCast = new Set<string>();
+        for (const castId of scene.art.cast) {
+          if (seenCast.has(castId)) {
+            throw new Error(
+              `Duplicate cast entity "${castId}" in ${chapterFile} (${scene.id})`,
+            );
+          }
+          seenCast.add(castId);
+          const castEntity = entities[castId];
+          if (!castEntity) {
+            throw new Error(
+              `Unknown cast entity "${castId}" in ${chapterFile} (${scene.id})`,
+            );
+          }
+          const isActorRole = castEntity.roles.some(
+            (role) => role === "person" || role === "deity" || role === "creature",
+          );
+          if (!isActorRole) {
+            throw new Error(
+              `Cast entity "${castId}" in ${chapterFile} (${scene.id}) must have a person, deity, or creature role`,
+            );
+          }
+        }
+      }
+
+      if (scene.art.setting) {
+        const settingEntity = entities[scene.art.setting];
+        if (!settingEntity) {
+          throw new Error(
+            `Unknown setting entity "${scene.art.setting}" in ${chapterFile} (${scene.id})`,
+          );
+        }
+        if (!settingEntity.roles.includes("place")) {
+          throw new Error(
+            `Setting entity "${scene.art.setting}" in ${chapterFile} (${scene.id}) must have the "place" role`,
+          );
+        }
+      }
+
       return {
         ...scene,
         modernTokens,

@@ -17,6 +17,7 @@ import {
   TILE_SIZE,
 } from "./blockRenderer";
 import { KOJIKI_STAGES } from "./kojikiStages";
+import { KARAMAZOV_STAGES } from "./karamazovStages";
 
 export {
   c512,
@@ -32,11 +33,17 @@ export {
 /** Built-in stage registry keyed by choreography ID. */
 const STAGE_REGISTRY: Record<string, BlockStage> = {
   ...KOJIKI_STAGES,
+  ...KARAMAZOV_STAGES,
 };
 
 /** Registers additional series stages at runtime or during bundle init. */
 export function registerStages(stages: Record<string, BlockStage>) {
   Object.assign(STAGE_REGISTRY, stages);
+}
+
+/** Checks whether a choreography ID is registered (without falling back). */
+export function hasRegisteredStage(choreography: string): boolean {
+  return Object.prototype.hasOwnProperty.call(STAGE_REGISTRY, choreography);
 }
 
 /** Resolves a declarative BlockStage either from inline scene data or the registry. */

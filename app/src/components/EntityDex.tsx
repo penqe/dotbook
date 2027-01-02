@@ -1,10 +1,13 @@
+import { useState } from "react";
 import type {
   CompiledBook,
   CompiledChapter,
   ReadingProgress,
 } from "@dotbook/core";
 import { resolveEntity } from "@dotbook/core";
+import { ROLE_LABELS } from "../lib/labels";
 import { PixelIcon } from "./PixelIcon";
+import { SpecimenView } from "./SpecimenView";
 
 interface EntityDexProps {
   book: CompiledBook;
@@ -13,21 +16,14 @@ interface EntityDexProps {
   onInspectEntity: (entityId: string) => void;
 }
 
-const ROLE_LABELS: Record<string, string> = {
-  deity: "神",
-  person: "人",
-  place: "地名・島",
-  item: "アイテム",
-  concept: "ことば",
-  creature: "生き物",
-};
-
 export function EntityDex({
   book,
   chapter,
   progress,
   onInspectEntity,
 }: EntityDexProps) {
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+
   const entries = chapter.collectibleEntityIds
     .map((entityId) => {
       const entity = book.entities[entityId];
@@ -79,8 +75,15 @@ export function EntityDex({
                 disabled
                 aria-label="未採集のカード"
               >
+                <div className="dex-specimen-stage" aria-hidden="true">
+                  <SpecimenView
+                    entityId={entity.id}
+                    roles={entity.roles}
+                    locked
+                    scale={2}
+                  />
+                </div>
                 <div className="dex-card-head">
-                  <PixelIcon name="locked" size={20} />
                   <span className="dex-name">？？？</span>
                 </div>
                 <p className="dex-quip">光る LORE をタップして採集しよう</p>
@@ -93,6 +96,7 @@ export function EntityDex({
           );
           const remainingAliases =
             resolved.totalAliasCount - resolved.discoveredAliasCount;
+          const isHovered = hoveredId === entity.id;
 
           return (
             <button
@@ -100,9 +104,20 @@ export function EntityDex({
               type="button"
               className="dex-card"
               onClick={() => onInspectEntity(entity.id)}
+              onMouseEnter={() => setHoveredId(entity.id)}
+              onMouseLeave={() => setHoveredId((prev) => (prev === entity.id ? null : prev))}
+              onFocus={() => setHoveredId(entity.id)}
+              onBlur={() => setHoveredId((prev) => (prev === entity.id ? null : prev))}
             >
+              <div className="dex-specimen-stage" aria-hidden="true">
+                <SpecimenView
+                  entityId={entity.id}
+                  roles={entity.roles}
+                  scale={2}
+                  animated={isHovered}
+                />
+              </div>
               <div className="dex-card-head">
-                <PixelIcon name={entity.id} size={22} />
                 <span className="dex-name">{entity.name}</span>
               </div>
               <div className="dex-roles">
