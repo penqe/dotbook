@@ -31,6 +31,9 @@ test("compileBook compiles Kojiki with explicit lower_tier modes, map grid tiles
   assert.equal(book.map.grid?.base_tile, "sea");
   assert.equal(book.map.grid?.zones.length, 1);
   assert.ok(book.map.pins.every((p) => Array.isArray(p.tiles) && p.tiles.length > 0));
+  assert.equal(book.graphLayout?.height, 972);
+  assert.equal(book.graphLayout?.bands.length, 4);
+  assert.equal(Object.keys(book.graphLayout?.nodes ?? {}).length, 32);
   assert.ok(book.knownSurfaces["deity:izanagi"]?.includes("イザナギ"));
   assert.ok(book.knownSurfaces["deity:izanagi"]?.includes("伊邪那岐命"));
 
@@ -61,6 +64,9 @@ test("compileBook compiles Karamazov Chapter 1 with 6 scenes, snow_town map, com
   assert.equal(book.entityOrder.length, 20);
   assert.equal(book.collectibleEntityIds.length, 20);
   assert.equal(book.relations.length, 15);
+  assert.equal(book.graphLayout?.height, 566);
+  assert.equal(book.graphLayout?.bands.length, 4);
+  assert.equal(Object.keys(book.graphLayout?.nodes ?? {}).length, 14);
   assert.equal(book.map.theme, "snow_town");
   assert.equal(book.map.fog_style, "snow_mist");
   assert.equal(book.map.pins.length, 8);

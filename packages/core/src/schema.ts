@@ -293,6 +293,33 @@ export const MapCoordsSchema = z.object({
 });
 export type MapCoords = z.infer<typeof MapCoordsSchema>;
 
+export const GraphNodePositionSchema = z.object({
+  x: z.number(),
+  y: z.number(),
+});
+export type GraphNodePosition = z.infer<typeof GraphNodePositionSchema>;
+
+export const GraphBandSchema = z.object({
+  x: z.number().default(12),
+  y: z.number(),
+  width: z.number().positive().default(496),
+  height: z.number().positive(),
+  fill: z.string().min(1),
+  label: z.string().min(1),
+  label_color: z.string().min(1),
+  label_x: z.number().optional(),
+  label_y: z.number().optional(),
+});
+export type GraphBand = z.infer<typeof GraphBandSchema>;
+
+export const GraphLayoutSchema = z.object({
+  width: z.number().positive().default(520),
+  height: z.number().positive(),
+  bands: z.array(GraphBandSchema).default([]),
+  nodes: z.record(z.string().min(1), GraphNodePositionSchema),
+});
+export type GraphLayout = z.infer<typeof GraphLayoutSchema>;
+
 export const BookMetaSchema = z.object({
   book_id: z.string().min(1),
   series: z.string().min(1),
@@ -345,6 +372,7 @@ export interface CompiledBook {
   entities: Record<string, Entity>;
   entityOrder: string[];
   relations: Relation[];
+  graphLayout?: GraphLayout;
   map: MapCoords;
   collectibleEntityIds: string[];
   knownSurfaces: Record<string, string[]>;

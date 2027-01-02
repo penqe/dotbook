@@ -1,6 +1,4 @@
-import type { SpriteKey } from "./isoSprites";
-
-type SpriteSet = Record<SpriteKey, readonly string[]>;
+import type { SpriteKey, SpriteSet } from "./spriteTypes";
 
 function remapSpriteSet(
   base: SpriteSet,

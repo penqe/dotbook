@@ -1,5 +1,5 @@
 import type { BlockPlacement, BlockStage } from "@dotbook/core";
-import { fillBlockBox, stackBlocks } from "./blockRenderer";
+import { fillBlockBox, stackBlocks } from "./blockBuilders";
 
 type DynamicExtra = Partial<
   Pick<BlockPlacement, "phase" | "appearAtMs" | "appearMotion">
