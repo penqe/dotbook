@@ -244,7 +244,7 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
     backdrop: "ocean_day",
     originX: 112,
     originY: 26,
-    buildupMs: 1350,
+    buildupMs: 2400,
     buildupStyle: "center_out",
     durationMs: 11200,
     blocks: [
@@ -348,7 +348,7 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
   // Scene 3: ちょっと順番ちがったかも (夕暮れの浜辺と葦船)
   // Izanami carries swaddled Hiruko to pier -> gently places baby into woven reed boat ->
   // boat drifts smoothly toward bottom-right (SE) -> couple stands side-by-side (SW-NE separated!)
-  // watching in silence (...) -> sweat/? -> look to Takamagahara!
+  // overcome with deep grief (slumped trembling sobs & falling teardrops) before looking to Takamagahara!
   // ---------------------------------------------------------------------------
   "kuniumi-03": {
     id: "kuniumi-03",
@@ -356,7 +356,7 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
     originX: 106,
     originY: 26,
     buildupMs: 900,
-    durationMs: 10800,
+    durationMs: 11200,
     blocks: [
       ...fillBlockBox(0, 2, 4, 7, 0, "sand", undefined, { phase: "ground" }),
       ...fillBlockBox(0, 2, 3, 6, 1, "grass", (x, y) => (x + y) % 2, {
@@ -380,13 +380,13 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
         facing: "se",
         timeline: [
           { atMs: 0, x: 1.2, y: 4.8, facing: "se", pose: "walk" },
-          { atMs: 1800, x: 2.3, y: 5.4, facing: "se", pose: "idle" },
-          { atMs: 2400, x: 2.3, y: 5.4, facing: "se", pose: "bow" },
-          { atMs: 3600, x: 2.3, y: 5.4, facing: "se", pose: "idle" },
-          { atMs: 6400, x: 2.3, y: 5.4, facing: "se", pose: "idle", emote: "?" },
-          { atMs: 8200, x: 2.3, y: 5.4, facing: "ne", pose: "bow", emote: "!" },
-          { atMs: 9800, x: 2.3, y: 5.4, facing: "ne", pose: "idle" },
-          { atMs: 10800, x: 2.3, y: 5.4, facing: "ne", pose: "idle" },
+          { atMs: 1800, x: 2.3, y: 5.4, facing: "se", pose: "bow" },
+          { atMs: 2600, x: 2.3, y: 5.4, facing: "se", pose: "bow", emote: "..." },
+          { atMs: 3800, x: 2.3, y: 5.4, facing: "se", pose: "grief", emote: "tear" },
+          { atMs: 7400, x: 2.3, y: 5.4, facing: "se", pose: "bow", emote: "..." },
+          { atMs: 8800, x: 2.3, y: 5.4, facing: "ne", pose: "bow", emote: "?" },
+          { atMs: 10200, x: 2.3, y: 5.4, facing: "ne", pose: "idle" },
+          { atMs: 11200, x: 2.3, y: 5.4, facing: "ne", pose: "idle" },
         ],
       },
       {
@@ -401,12 +401,13 @@ export const KOJIKI_STAGES: Record<string, BlockStage> = {
           { atMs: 1900, x: 5.0, y: 5.0, facing: "se", pose: "bow", carrying: "baby" },
           // Place Hiruko gently into the boat at 2600ms (baby leaves arms & appears inside boat!)
           { atMs: 2600, x: 5.0, y: 5.0, facing: "se", pose: "bow" },
-          { atMs: 3400, x: 4.2, y: 4.9, facing: "se", pose: "walk" },
-          { atMs: 4200, x: 4.2, y: 4.9, facing: "se", pose: "idle", emote: "..." },
-          { atMs: 6400, x: 4.2, y: 4.9, facing: "sw", pose: "shock", hopPx: 2, emote: "sweat" },
-          { atMs: 8200, x: 4.2, y: 4.9, facing: "ne", pose: "bow" },
-          { atMs: 9800, x: 4.2, y: 4.9, facing: "ne", pose: "idle" },
-          { atMs: 10800, x: 4.2, y: 4.9, facing: "ne", pose: "idle" },
+          { atMs: 3300, x: 4.2, y: 4.9, facing: "se", pose: "walk" },
+          // Deep, trembling grief watching Hiruko drift away on the dusk sea
+          { atMs: 3800, x: 4.2, y: 4.9, facing: "se", pose: "grief", emote: "tear" },
+          { atMs: 7400, x: 4.2, y: 4.9, facing: "se", pose: "grief", emote: "..." },
+          { atMs: 8800, x: 4.2, y: 4.9, facing: "ne", pose: "bow" },
+          { atMs: 10200, x: 4.2, y: 4.9, facing: "ne", pose: "idle" },
+          { atMs: 11200, x: 4.2, y: 4.9, facing: "ne", pose: "idle" },
         ],
       },
     ],

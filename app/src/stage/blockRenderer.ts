@@ -177,11 +177,20 @@ export function renderBlockStageFrame(
       .map((b) => Math.hypot(b.x - centerX, b.y - centerY)),
   );
   const buildupStyle = stage.buildupStyle ?? "back_to_front";
+  const hasSaltDrop = stage.effects.some((e) => e.type === "salt_drop");
 
-  // 3-phase wipe windows: Ground -> Structures -> Actors
-  const groundEndMs = hasStructuresInWipe ? buildupMs * 0.54 : buildupMs * 0.82;
-  const structStartMs = buildupMs * 0.52;
-  const structEndMs = buildupMs * 0.86;
+  // 3-phase wipe windows: (Optional salt-drop lead-in + beat) -> Ground -> Structures -> Actors
+  const groundStartMs =
+    hasSaltDrop && buildupMs > 0 ? Math.round(buildupMs * 0.44) : 0;
+  const groundEndMs = hasStructuresInWipe
+    ? hasSaltDrop
+      ? buildupMs * 0.86
+      : buildupMs * 0.54
+    : hasSaltDrop
+      ? buildupMs * 0.9
+      : buildupMs * 0.82;
+  const structStartMs = hasSaltDrop ? buildupMs * 0.78 : buildupMs * 0.52;
+  const structEndMs = buildupMs * 0.9;
   const actorStartMs = Math.max(0, buildupMs - 160);
 
   const shadowColor =
@@ -250,7 +259,9 @@ export function renderBlockStageFrame(
             ? (Math.hypot(b.x - centerX, b.y - centerY) / maxDist) * 0.7 +
               (b.z > 0 ? 0.3 : 0)
             : (b.x + b.y - minDepthG) / depthSpanG;
-        startMs = wave * Math.max(0, groundEndMs - DROP_DURATION_MS);
+        startMs =
+          groundStartMs +
+          wave * Math.max(0, groundEndMs - groundStartMs - DROP_DURATION_MS);
       } else {
         const wave =
           (b.x + b.y - minDepthS) / depthSpanS * 0.65 +
@@ -264,8 +275,14 @@ export function renderBlockStageFrame(
       if (safeMs < startMs + DROP_DURATION_MS) {
         const p = Math.min(1, (safeMs - startMs) / DROP_DURATION_MS);
         const ease = 1 - (1 - p) * (1 - p);
-        offsetY = -Math.round((1 - ease) * DROP_HEIGHT_PX);
-        landingFlash = p >= 0.82 && p < 0.99;
+        if (hasSaltDrop && phase === "ground") {
+          // Salt island coagulates and rises smoothly from the ocean surface
+          offsetY = Math.round((1 - ease) * 9);
+          risingRipple = b.z === 0;
+        } else {
+          offsetY = -Math.round((1 - ease) * DROP_HEIGHT_PX);
+          landingFlash = p >= 0.82 && p < 0.99;
+        }
       }
     }
 
@@ -432,21 +449,75 @@ export function renderBlockStageFrame(
       });
     } else if (
       eff.type === "salt_drop" &&
-      (buildupMs === 0 || safeMs < buildupMs * 0.88)
+      (buildupMs === 0 || safeMs < groundStartMs + 340)
     ) {
       const to = projectIso(eff.targetX, eff.targetY, eff.targetZ, originX, originY);
-      const dropProgress = (safeMs % 440) / 440;
-      const dropY = 16 + Math.round(dropProgress * Math.max(14, to.sy - 22));
+      const dropPhaseEnd = buildupMs > 0 ? Math.max(480, Math.round(groundStartMs * 0.7)) : 720;
+      const spearLiftP =
+        buildupMs > 0 && safeMs > dropPhaseEnd
+          ? Math.min(1, (safeMs - dropPhaseEnd) / Math.max(1, groundStartMs + 340 - dropPhaseEnd))
+          : 0;
+      const spearLiftY = Math.round(spearLiftP * 24);
+      const inDropPhase = buildupMs === 0 || safeMs <= dropPhaseEnd;
+      const dropCycleMs = Math.max(240, Math.round(dropPhaseEnd / 2));
+      const dropProgress = (safeMs % dropCycleMs) / dropCycleMs;
+      const dropY = 16 + Math.round(dropProgress * Math.max(14, to.sy - 20));
+      const beatP =
+        buildupMs > 0 && safeMs > dropPhaseEnd
+          ? Math.min(1, (safeMs - dropPhaseEnd) / Math.max(1, groundStartMs - dropPhaseEnd))
+          : 0;
+
       drawables.push({
         depth: eff.targetX + eff.targetY + eff.targetZ + 0.05,
         layer: eff.targetZ + 1,
         tieX: eff.targetX,
         draw: () => {
-          drawJeweledSpear(ctx, to.sx - 30, -4, to.sx - 2, 16);
-          px(ctx, to.sx, dropY, 2, 3, PAL512.white);
-          px(ctx, to.sx, dropY + 1, 2, 1, PAL512.goldLight);
-          if (dropProgress > 0.78) {
-            drawIsoRipple(ctx, to.sx, to.sy - 2, 6, 3, PAL512.seaFoam);
+          if (spearLiftP < 1) {
+            drawJeweledSpear(
+              ctx,
+              to.sx - 30,
+              -4 - spearLiftY,
+              to.sx - 2,
+              16 - spearLiftY,
+              tick,
+            );
+          }
+          if (inDropPhase) {
+            px(ctx, to.sx, dropY, 2, 3, PAL512.white);
+            px(ctx, to.sx, dropY + 1, 2, 1, PAL512.goldLight);
+            if (dropProgress > 0.72) {
+              const rp = (dropProgress - 0.72) / 0.28;
+              drawIsoRipple(
+                ctx,
+                to.sx,
+                to.sy - 1,
+                Math.round(5 + rp * 8),
+                Math.round(2 + rp * 4),
+                PAL512.seaFoam,
+              );
+            }
+          } else if (safeMs <= groundStartMs + 140) {
+            // Anticipatory beat: salt ripples shimmer & coagulate into a glowing core before the island rises
+            const rx = Math.round(7 + beatP * 11);
+            const ry = Math.max(3, Math.round(rx / 2));
+            drawIsoRipple(ctx, to.sx, to.sy - 1, rx, ry, PAL512.seaLight);
+            drawIsoRipple(
+              ctx,
+              to.sx,
+              to.sy - 1,
+              Math.max(4, rx - 4),
+              Math.max(2, ry - 2),
+              PAL512.seaFoam,
+            );
+            fillIsoDiamond(
+              ctx,
+              to.sx,
+              to.sy - 1,
+              Math.round(3 + beatP * 5),
+              Math.max(2, Math.round(2 + beatP * 2)),
+              beatP > 0.5 ? PAL512.sandTop : PAL512.cream,
+              PAL512.white,
+            );
           }
         },
       });

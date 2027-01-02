@@ -429,7 +429,7 @@
 
 .vertical-tier {
   writing-mode: vertical-rl;
-  text-orientation: upright;
+  text-orientation: mixed;
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -555,6 +555,14 @@
   line-height: 2.05;
   --col-pitch: 2.05em;
   color: #35302a;
+}
+
+/* Keep em-dash runs (——) vertical and seamlessly joined without letter-spacing gaps */
+.jp-dash {
+  display: inline;
+  text-orientation: mixed;
+  letter-spacing: -0.08em;
+  white-space: nowrap;
 }
 
 /* Pure inline LORE trigger: wraps naturally across vertical-rl lines without breaking columns */

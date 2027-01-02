@@ -11,19 +11,78 @@ import {
   STAGE_W,
 } from "./metrics";
 
-/** Draws a fixed-length jeweled spear (天沼矛) from grip point along unit angle (radians). */
+/**
+ * Draws a fixed-length jeweled spear (天沼矛) with strictly uniform 2px shaft width
+ * at every rotation angle (orthogonal 1px normal offset), sacred jewels (瓊),
+ * traveling gold shimmer, and twinkling pixel star glints.
+ */
 export function drawJeweledSpear(
   ctx: CanvasRenderingContext2D,
   buttX: number,
   buttY: number,
   tipX: number,
   tipY: number,
+  tick = 0,
 ) {
-  drawPixelLine(ctx, buttX, buttY, tipX, tipY, PAL512.goldDark, 2);
-  drawPixelLine(ctx, buttX - 1, buttY - 1, tipX - 1, tipY - 1, PAL512.gold, 1);
-  // Jeweled tip glint
-  px(ctx, tipX - 1, tipY - 1, 3, 2, PAL512.goldLight);
-  px(ctx, tipX, tipY, 1, 1, PAL512.white);
+  const dx = tipX - buttX;
+  const dy = tipY - buttY;
+  const len = Math.max(1, Math.hypot(dx, dy));
+  const ux = dx / len;
+  const uy = dy / len;
+
+  // Strictly orthogonal 1px lit-side offset so width stays constant at every angle
+  const ox = Math.abs(dx) >= Math.abs(dy) ? 0 : -1;
+  const oy = Math.abs(dx) >= Math.abs(dy) ? -1 : 0;
+
+  drawPixelLine(ctx, buttX, buttY, tipX, tipY, PAL512.goldDark, 1);
+  drawPixelLine(ctx, buttX + ox, buttY + oy, tipX + ox, tipY + oy, PAL512.gold, 1);
+
+  // Traveling specular shimmer along the lit edge of the golden shaft
+  const shimmerPhase = (tick % 6) / 6;
+  for (let i = 0; i < 2; i++) {
+    const f = ((shimmerPhase + i * 0.48) % 0.84) + 0.08;
+    const sx = Math.round(buttX + dx * f + ox);
+    const sy = Math.round(buttY + dy * f + oy);
+    px(ctx, sx, sy, 1, 1, PAL512.goldLight);
+    if ((tick + i) % 2 === 0) {
+      px(ctx, Math.round(buttX + dx * Math.min(0.95, f + 0.04) + ox), Math.round(buttY + dy * Math.min(0.95, f + 0.04) + oy), 1, 1, PAL512.white);
+    }
+  }
+
+  // Sacred jewels (瓊 = 玉) mounted along the spear: vermilion collar gem & jade/aqua gem
+  const gem1X = Math.round(buttX + dx * 0.82);
+  const gem1Y = Math.round(buttY + dy * 0.82);
+  px(ctx, gem1X, gem1Y, 2, 2, PAL512.vermilion);
+  px(ctx, gem1X, gem1Y, 1, 1, tick % 2 === 0 ? PAL512.white : PAL512.goldLight);
+
+  const gem2X = Math.round(buttX + dx * 0.68);
+  const gem2Y = Math.round(buttY + dy * 0.68);
+  px(ctx, gem2X, gem2Y, 2, 2, PAL512.seaFoam);
+  px(ctx, gem2X, gem2Y, 1, 1, PAL512.white);
+
+  // Pointed gleaming spearhead aligned cleanly along shaft vector
+  const headX = Math.round(tipX - ux * 2);
+  const headY = Math.round(tipY - uy * 2);
+  px(ctx, headX + ox, headY + oy, 1, 1, PAL512.goldLight);
+  px(ctx, Math.round(tipX), Math.round(tipY), 1, 1, PAL512.white);
+  px(ctx, Math.round(tipX + ox), Math.round(tipY + oy), 1, 1, PAL512.goldLight);
+
+  // Twinkling 3x3 cross-star sparkles around spearhead and mid-shaft
+  const sparkA = tick % 4;
+  if (sparkA === 0 || sparkA === 1) {
+    const sx = Math.round(tipX + ox * 2 - ux * 3);
+    const sy = Math.round(tipY + oy * 2 - uy * 3);
+    const col = sparkA === 0 ? PAL512.white : PAL512.goldLight;
+    px(ctx, sx, sy - 1, 1, 3, col);
+    px(ctx, sx - 1, sy, 3, 1, col);
+  }
+  if (sparkA === 2 || sparkA === 3) {
+    const sx = Math.round(buttX + dx * 0.45 + ox * 2);
+    const sy = Math.round(buttY + dy * 0.45 + oy * 2);
+    const col = sparkA === 2 ? PAL512.white : PAL512.goldLight;
+    px(ctx, sx, sy - 1, 1, 3, col);
+    px(ctx, sx - 1, sy, 3, 1, col);
+  }
 }
 
 /** Draws swaddled baby Hiruko at SD proportion (4x4 head + 6x4 white swaddle with vermilion sash). */
@@ -218,7 +277,7 @@ export function drawDramaticCue(
       const buttY = handY - Math.sin(angle) * backLen;
       const tipX = handX + Math.cos(angle) * fwdLen;
       const tipY = handY + Math.sin(angle) * fwdLen;
-      drawJeweledSpear(ctx, buttX, buttY, tipX, tipY);
+      drawJeweledSpear(ctx, buttX, buttY, tipX, tipY, tick);
       return;
     }
 
@@ -240,7 +299,7 @@ export function drawDramaticCue(
       const a = Math.atan2(vy - handY, vx - handX);
       const buttX = vx - Math.cos(a) * SPEAR_FIXED_LEN;
       const buttY = vy - Math.sin(a) * SPEAR_FIXED_LEN;
-      drawJeweledSpear(ctx, buttX, buttY, vx, vy);
+      drawJeweledSpear(ctx, buttX, buttY, vx, vy, tick);
       return;
     }
 
@@ -257,7 +316,7 @@ export function drawDramaticCue(
     const tipY = handY + Math.sin(liftAngle) * fwdLen;
 
     drawIsoRipple(ctx, to.sx, to.sy, 16, 8, PAL512.seaLight);
-    drawJeweledSpear(ctx, buttX, buttY, tipX, tipY);
+    drawJeweledSpear(ctx, buttX, buttY, tipX, tipY, tick);
 
     if (p > 0.2) {
       const dp = ((p - 0.2) / 0.8) % 0.45;
@@ -364,7 +423,7 @@ export function drawForegroundEffect(
       PAL512.seaFoam,
     );
     fillIsoDiamond(ctx, vx, vy, 4, 2, PAL512.white);
-    drawJeweledSpear(ctx, from.sx + 2, from.sy - 13, vx, vy);
+    drawJeweledSpear(ctx, from.sx + 2, from.sy - 13, vx, vy, tick);
     return;
   }
 

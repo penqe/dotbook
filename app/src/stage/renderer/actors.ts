@@ -50,6 +50,7 @@ export function drawIsoCharacter(
   const ox = Math.round(footX - 8);
   const idleBob = pose === "idle" && breathTick % 4 === 0 ? 1 : 0;
   const happyBob = pose === "happy" && breathTick % 2 === 0 ? -1 : 0;
+  const griefSob = pose === "grief" && breathTick % 2 === 0 ? 1 : 0;
   const oy = Math.round(footY - 21 - hopPx + happyBob);
 
   // If carrying the fixed-length jeweled spear across the shoulder, draw rear shaft first
@@ -62,22 +63,39 @@ export function drawIsoCharacter(
     const buttY = handY - Math.sin(angle) * 10;
     const tipX = handX + Math.cos(angle) * (SPEAR_FIXED_LEN - 10);
     const tipY = handY + Math.sin(angle) * (SPEAR_FIXED_LEN - 10);
-    drawJeweledSpear(ctx, buttX, buttY, tipX, tipY);
+    drawJeweledSpear(ctx, buttX, buttY, tipX, tipY, breathTick);
   }
 
   for (let y = 0; y < rows.length; y++) {
     const row = rows[y];
     const rowDy =
-      pose === "bow" && y < 14
-        ? 1
-        : pose === "idle" && y < 13
-          ? idleBob
-          : 0;
+      pose === "grief" && y < 14
+        ? 2 + griefSob
+        : pose === "bow" && y < 14
+          ? 1
+          : pose === "idle" && y < 13
+            ? idleBob
+            : 0;
+    const rowDx =
+      pose === "grief" && y < 12 && breathTick % 4 === 1 ? 1 : 0;
     for (let x = 0; x < row.length; x++) {
       const ch = row[x];
       if (ch === ".") continue;
       const col = ISO_SPRITE_PALETTE[ch];
-      if (col) px(ctx, ox + x, oy + y + rowDy, 1, 1, col);
+      if (col) px(ctx, ox + x + rowDx, oy + y + rowDy, 1, 1, col);
+    }
+  }
+
+  // Animated falling pixel teardrops during deep grief
+  if (pose === "grief") {
+    const tearPhase = breathTick % 3;
+    const faceSide = facing === "sw" || facing === "nw" ? -2 : 2;
+    const tx = Math.round(footX + faceSide);
+    const ty = Math.round(oy + 11 + griefSob + tearPhase * 2);
+    px(ctx, tx, ty, 1, 2, PAL512.seaLight);
+    px(ctx, tx, ty, 1, 1, PAL512.white);
+    if (tearPhase >= 1) {
+      px(ctx, tx - faceSide, ty - 2, 1, 2, PAL512.seaLight);
     }
   }
 
@@ -134,6 +152,16 @@ export function drawEmote(
     px(ctx, ix + 3, iy + 3 + dy, 4, 2, PAL512.seaLight);
     px(ctx, ix + 4, iy + 3 + dy, 1, 1, PAL512.white);
     px(ctx, ix + 4, iy + 5 + dy, 2, 1, PAL512.blueCloth);
+  } else if (type === "tear") {
+    // Twin falling glistening teardrops for deep grief
+    const dy1 = tick % 2;
+    const dy2 = (tick + 1) % 2;
+    px(ctx, ix + 2, iy + 2 + dy1, 2, 3, PAL512.seaLight);
+    px(ctx, ix + 2, iy + 2 + dy1, 1, 1, PAL512.white);
+    px(ctx, ix + 2, iy + 4 + dy1, 2, 1, PAL512.blueCloth);
+    px(ctx, ix + 6, iy + 2 + dy2, 2, 3, PAL512.seaLight);
+    px(ctx, ix + 6, iy + 2 + dy2, 1, 1, PAL512.white);
+    px(ctx, ix + 6, iy + 4 + dy2, 2, 1, PAL512.blueCloth);
   } else {
     px(ctx, ix + 4, iy + 2, 2, 5, PAL512.gold);
     px(ctx, ix + 2, iy + 4, 6, 1, PAL512.gold);
