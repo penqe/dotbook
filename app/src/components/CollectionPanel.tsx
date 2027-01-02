@@ -31,6 +31,10 @@ export function CollectionPanel({
   progress,
   onInspectEntity,
 }: CollectionPanelProps) {
+  const collectedSet = new Set(progress.collectedIds);
+  const chapterCollectedCount = chapter.collectibleEntityIds.filter((id) =>
+    collectedSet.has(id),
+  ).length;
   const relationCount = getVisibleRelations(book, chapter, progress).length;
   const mapCount = getMapPinStates(book, chapter, progress).filter(
     (p) => p.collected,
@@ -70,7 +74,7 @@ export function CollectionPanel({
           <PixelIcon name="nav_dex" size={16} />
           <span>ずかん</span>
           <span className="tab-count">
-            {progress.collectedIds.length}/{chapter.collectibleEntityIds.length}
+            {chapterCollectedCount}/{chapter.collectibleEntityIds.length}
           </span>
         </button>
 

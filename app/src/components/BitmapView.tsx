@@ -12,6 +12,7 @@ interface BitmapViewProps {
   stage?: BlockStage;
   alt: string;
   title: string;
+  chapterNumber?: number;
   sceneOrder: number;
   totalScenes: number;
   sceneEntityIds: string[];
@@ -33,6 +34,7 @@ export function BitmapView({
   stage,
   alt,
   title,
+  chapterNumber = 1,
   sceneOrder,
   totalScenes,
   sceneEntityIds,
@@ -120,7 +122,7 @@ export function BitmapView({
 
         {/* Right 8-bit gauge panel: scene counter, play/pause & 512C lamp */}
         <div className="bitmap-side bitmap-side-right">
-          <span className="side-label">CH.1</span>
+          <span className="side-label">CH.{chapterNumber}</span>
           <button
             type="button"
             className="side-scene-btn"

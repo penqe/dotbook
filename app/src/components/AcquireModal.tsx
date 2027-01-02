@@ -5,6 +5,8 @@ import { PixelIcon } from "./PixelIcon";
 interface AcquireModalProps {
   resolved: ResolvedEntity | null;
   isNewDiscovery: boolean;
+  isNewAlias?: boolean;
+  discoveredSurface?: string | null;
   onClose: () => void;
 }
 
@@ -20,6 +22,8 @@ const ROLE_LABELS: Record<string, string> = {
 export function AcquireModal({
   resolved,
   isNewDiscovery,
+  isNewAlias = false,
+  discoveredSurface = null,
   onClose,
 }: AcquireModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -77,11 +81,16 @@ export function AcquireModal({
     onClose();
   };
 
-  const allAliases = resolved
-    ? Array.from(
-        new Set([...resolved.entity.aliases, ...resolved.discoveredAliases]),
-      )
-    : [];
+  const kickerText = (() => {
+    if (!resolved) return "";
+    if (isNewDiscovery) {
+      return ` LORE「${resolved.entity.name}」を みつけた！`;
+    }
+    if (isNewAlias && discoveredSurface) {
+      return ` べつの呼び名「${discoveredSurface}」を コレクション！`;
+    }
+    return ` LORE メモ：${resolved.entity.name}`;
+  })();
 
   return (
     <dialog
@@ -94,12 +103,11 @@ export function AcquireModal({
       {resolved && (
         <div className="dialog-body">
           <p className="dialog-kicker">
-            <PixelIcon name={isNewDiscovery ? "star" : "diamond"} size={14} />
-            <span>
-              {isNewDiscovery
-                ? ` LORE「${resolved.entity.name}」を みつけた！`
-                : ` LORE メモ：${resolved.entity.name}`}
-            </span>
+            <PixelIcon
+              name={isNewDiscovery || isNewAlias ? "star" : "diamond"}
+              size={14}
+            />
+            <span>{kickerText}</span>
           </p>
 
           <div className="dialog-head">
@@ -135,17 +143,57 @@ export function AcquireModal({
           <p className="dialog-quip">「{resolved.activeStage.quip}」</p>
           <p className="dialog-desc">{resolved.activeStage.description}</p>
 
-          {allAliases.length > 0 && (
-            <>
-              <p className="dialog-section-label">べつめい・ひょうき</p>
-              <div className="dialog-aliases">
-                {allAliases.map((alias) => (
-                  <span key={alias} className="alias-tag">
-                    {alias}
-                  </span>
-                ))}
-              </div>
-            </>
+          {(resolved.aliasCollection.length > 1 ||
+            resolved.extraAliases.length > 0) && (
+            <section
+              className="dialog-alias-section"
+              aria-label="呼び名コレクション"
+            >
+              {resolved.aliasCollection.length > 1 && (
+                <>
+                  <div className="dialog-section-head">
+                    <p className="dialog-section-label">
+                      <PixelIcon name="alias" size={12} />
+                      <span>
+                        呼び名コレクション（{resolved.discoveredAliasCount}/
+                        {resolved.totalAliasCount}）
+                      </span>
+                    </p>
+                    <span className="dialog-alias-hint">
+                      本文・メモの別表記をタップして集めよう
+                    </span>
+                  </div>
+                  <div className="dialog-aliases">
+                    {resolved.aliasCollection.map((entry) => {
+                      const isJustFound =
+                        (isNewDiscovery || isNewAlias) &&
+                        discoveredSurface === entry.label;
+                      return (
+                        <span
+                          key={entry.label}
+                          className={`alias-tag${entry.discovered ? " is-collected" : " is-uncollected"}${isJustFound ? " is-new" : ""}`}
+                        >
+                          {entry.discovered && (
+                            <span className="alias-check" aria-hidden="true">
+                              ★
+                            </span>
+                          )}
+                          <span>{entry.label}</span>
+                          {isJustFound && (
+                            <span className="alias-new-badge">NEW</span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {resolved.extraAliases.length > 0 && (
+                <p className="dialog-extra-aliases">
+                  その他の表記：{resolved.extraAliases.join("・")}
+                </p>
+              )}
+            </section>
           )}
 
           {resolved.entity.aspects.length > 0 && (

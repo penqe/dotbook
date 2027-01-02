@@ -4,6 +4,7 @@ import type { InlineToken } from "@dotbook/core";
 interface KentenTextProps {
   tokens: InlineToken[];
   collectedIds: Set<string>;
+  discoveredSurfaces?: Record<string, string[]>;
   highlightFirstUncollected?: boolean;
   onSelectEntity: (entityId: string, surface: string) => void;
 }
@@ -16,6 +17,7 @@ interface KentenTextProps {
 export function KentenText({
   tokens,
   collectedIds,
+  discoveredSurfaces,
   highlightFirstUncollected = false,
   onSelectEntity,
 }: KentenTextProps) {
@@ -43,10 +45,15 @@ export function KentenText({
           return <span key={index}>{token.value}</span>;
         }
         const isCollected = collectedIds.has(token.entityId);
+        const isNewSurface =
+          isCollected &&
+          discoveredSurfaces !== undefined &&
+          !(discoveredSurfaces[token.entityId]?.includes(token.surface) ?? false);
         const isFtueTarget = !isCollected && index === firstUncollectedIndex;
         const className = [
           "lore-inline",
           isCollected ? "collected" : "",
+          isNewSurface ? "has-new-alias" : "",
           isFtueTarget ? "is-ftue-target" : "",
         ]
           .filter(Boolean)
@@ -55,6 +62,18 @@ export function KentenText({
         const chars = Array.from(token.surface);
         const firstChar = chars[0] ?? "";
         const restChars = chars.slice(1).join("");
+
+        const ariaLabel = !isCollected
+          ? `${token.surface}（LOREを採集）`
+          : isNewSurface
+            ? `${token.surface}（べつの呼び名を発見・タップで追加）`
+            : `${token.surface}（採集済み・LOREを見る）`;
+
+        const titleText = !isCollected
+          ? `${token.surface}（タップしてLOREを採集）`
+          : isNewSurface
+            ? `${token.surface}（新しい呼び名をコレクションに追加）`
+            : `${token.surface}（採集済み・LOREを見る）`;
 
         return (
           <span
@@ -65,16 +84,8 @@ export function KentenText({
             data-ftue-target={isFtueTarget ? "true" : undefined}
             onClick={() => onSelectEntity(token.entityId, token.surface)}
             onKeyDown={(e) => handleKeyDown(e, token.entityId, token.surface)}
-            aria-label={
-              isCollected
-                ? `${token.surface}（採集済み・LOREを見る）`
-                : `${token.surface}（LOREを採集）`
-            }
-            title={
-              isCollected
-                ? `${token.surface}（採集済み・LOREを見る）`
-                : `${token.surface}（タップしてLOREを採集）`
-            }
+            aria-label={ariaLabel}
+            title={titleText}
           >
             {isCollected ? (
               token.surface

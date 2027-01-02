@@ -100,14 +100,58 @@ export const SceneArtSchema = z.object({
 });
 export type SceneArt = z.infer<typeof SceneArtSchema>;
 
+export const LowerTierKindSchema = z.enum([
+  "parallel",
+  "commentary",
+  "off",
+]);
+export type LowerTierKind = z.infer<typeof LowerTierKindSchema>;
+
+export const LowerTierSourceSchema = z.enum([
+  "original_reading",
+  "original",
+  "commentary",
+  "none",
+]);
+export type LowerTierSource = z.infer<typeof LowerTierSourceSchema>;
+
+export const LowerTierStyleSchema = z.enum(["classic", "note", "modern"]);
+export type LowerTierStyle = z.infer<typeof LowerTierStyleSchema>;
+
+export const LowerTierModeOptionSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  description: z.string().optional(),
+  kind: LowerTierKindSchema,
+  /** Scene field to render; inferred from kind/id when omitted. */
+  source: LowerTierSourceSchema.optional(),
+  /** Optional custom key inside scene.lower_texts. */
+  track_key: z.string().optional(),
+  /** Typography preset for the lower tier. */
+  style: LowerTierStyleSchema.optional(),
+});
+export type LowerTierModeOption = z.infer<typeof LowerTierModeOptionSchema>;
+
+export const LowerTierConfigSchema = z.object({
+  /** Heading shown in reader/menu settings, e.g. "古事記（下段）の表示" or "下段テキスト表示". */
+  label: z.string().min(1),
+  /** Default mode ID (must match one of modes[].id). */
+  default_mode: z.string().min(1),
+  /** Modes available for this book. */
+  modes: z.array(LowerTierModeOptionSchema).min(1),
+});
+export type LowerTierConfig = z.infer<typeof LowerTierConfigSchema>;
+
 export const SceneSchema = z.object({
   id: z.string().min(1),
   order: z.number().int().positive(),
   title: z.string().min(1),
   art: SceneArtSchema,
   modern: z.string().min(1),
-  original: z.string().min(1),
+  original: z.string().optional(),
   original_reading: z.string().optional(),
+  commentary: z.string().optional(),
+  lower_texts: z.record(z.string(), z.string()).optional(),
   ruby_notes: z.array(RubyNoteSchema).default([]),
 });
 export type Scene = z.infer<typeof SceneSchema>;
@@ -122,6 +166,74 @@ export const ChapterSchema = z.object({
 });
 export type Chapter = z.infer<typeof ChapterSchema>;
 
+export const MapThemeSchema = z.enum([
+  "archipelago",
+  "snow_town",
+  "parchment",
+  "forest_realm",
+]);
+export type MapTheme = z.infer<typeof MapThemeSchema>;
+
+export const MapFogStyleSchema = z.enum(["cloud", "snow_mist", "ink_fog"]);
+export type MapFogStyle = z.infer<typeof MapFogStyleSchema>;
+
+export const MapTileKindSchema = z.enum([
+  // Base / backdrop tiles
+  "sky",
+  "sea",
+  "snow_ground",
+  "cobble",
+  "road",
+  "river",
+  "river_frozen",
+  "meadow",
+  "forest_bg",
+  "parchment",
+  // Discoverable / landmark footprint tiles
+  "island",
+  "celestial",
+  "building",
+  "mansion",
+  "monastery",
+  "tavern",
+  "square",
+  "bridge",
+  "shrine",
+  "mountain",
+  "forest",
+]);
+export type MapTileKind = z.infer<typeof MapTileKindSchema>;
+
+export const MapTerrainZoneSchema = z.object({
+  tile: MapTileKindSchema,
+  /** Inclusive tile bounds [x1, y1, x2, y2]. */
+  rect: z.tuple([
+    z.number().int().min(0),
+    z.number().int().min(0),
+    z.number().int().min(0),
+    z.number().int().min(0),
+  ]),
+  /** Draw an 8-bit dashed divider along the bottom edge of this zone. */
+  divider_bottom: z.boolean().optional(),
+});
+export type MapTerrainZone = z.infer<typeof MapTerrainZoneSchema>;
+
+export const MapBackdropLayerSchema = z.object({
+  tile: MapTileKindSchema,
+  tiles: z.array(z.tuple([z.number().int().min(0), z.number().int().min(0)])),
+});
+export type MapBackdropLayer = z.infer<typeof MapBackdropLayerSchema>;
+
+export const MapGridConfigSchema = z.object({
+  cols: z.number().int().positive().default(30),
+  rows: z.number().int().positive().default(22),
+  tile_size: z.number().int().positive().default(8),
+  base_tile: MapTileKindSchema.optional(),
+  zones: z.array(MapTerrainZoneSchema).default([]),
+  layers: z.array(MapBackdropLayerSchema).default([]),
+});
+export type MapGridConfig = z.infer<typeof MapGridConfigSchema>;
+
 export const MapRealmSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -135,17 +247,43 @@ export const MapPinSchema = z.object({
   realm: z.string().min(1),
   x: z.number().min(0).max(1000),
   y: z.number().min(0).max(1000),
+  /** Optional explicit tile-grid center [gx, gy]. Auto-derived from x/y if omitted. */
+  grid_pos: z.tuple([z.number().min(0), z.number().min(0)]).optional(),
+  /** Short label shown on unlocked map hotspots (falls back to modern_name or entity.name). */
+  label: z.string().min(1).optional(),
   modern_name: z.string().optional(),
   unlock_at: z.string().min(1),
-  shape: z.enum(["island", "star", "shrine", "pillar"]).default("island"),
+  shape: z
+    .enum([
+      "island",
+      "star",
+      "shrine",
+      "pillar",
+      "building",
+      "monastery",
+      "tavern",
+      "square",
+      "bridge",
+    ])
+    .default("island"),
+  /** 8x8 tile footprints revealed when this entity is collected. */
+  tiles: z
+    .array(z.tuple([z.number().int().min(0), z.number().int().min(0)]))
+    .optional(),
+  /** Tile brush used to draw revealed footprint tiles. */
+  tile_kind: MapTileKindSchema.optional(),
 });
 export type MapPin = z.infer<typeof MapPinSchema>;
 
 export const MapCoordsSchema = z.object({
   map_id: z.string().min(1),
   title: z.string().min(1),
+  theme: MapThemeSchema.default("archipelago"),
+  fog_style: MapFogStyleSchema.optional(),
+  caption: z.string().optional(),
   width: z.number().positive(),
   height: z.number().positive(),
+  grid: MapGridConfigSchema.optional(),
   realms: z.array(MapRealmSchema).min(1),
   pins: z.array(MapPinSchema),
 });
@@ -157,9 +295,18 @@ export const BookMetaSchema = z.object({
   title: z.string().min(1),
   subtitle: z.string().min(1),
   tagline: z.string().min(1),
+  author: z.string().optional(),
+  era: z.string().optional(),
+  accent_color: z.string().optional(),
+  order: z.number().int().optional(),
+  lower_tier: LowerTierConfigSchema.optional(),
   chapters: z.array(z.string().min(1)).min(1),
 });
 export type BookMeta = z.infer<typeof BookMetaSchema>;
+
+export interface CompiledBookMeta extends Omit<BookMeta, "lower_tier"> {
+  lower_tier: LowerTierConfig;
+}
 
 export interface TextToken {
   type: "text";
@@ -176,8 +323,10 @@ export type InlineToken = TextToken | KentenToken;
 
 export interface CompiledScene extends Scene {
   modernTokens: InlineToken[];
-  originalTokens: InlineToken[];
+  originalTokens?: InlineToken[];
   readingTokens?: InlineToken[];
+  commentaryTokens?: InlineToken[];
+  lowerTextTokens?: Record<string, InlineToken[]>;
   entityIds: string[];
 }
 
@@ -187,10 +336,47 @@ export interface CompiledChapter extends Omit<Chapter, "scenes"> {
 }
 
 export interface CompiledBook {
-  meta: BookMeta;
+  meta: CompiledBookMeta;
   chapters: CompiledChapter[];
   entities: Record<string, Entity>;
   entityOrder: string[];
   relations: Relation[];
   map: MapCoords;
+  collectibleEntityIds: string[];
+  knownSurfaces: Record<string, string[]>;
+}
+
+export interface BookManifestChapter {
+  chapter_id: string;
+  number: number;
+  title: string;
+  subtitle: string;
+  estimated_minutes: number;
+  sceneCount: number;
+  collectibleCount: number;
+}
+
+export interface BookManifestEntry {
+  book_id: string;
+  series: string;
+  title: string;
+  subtitle: string;
+  tagline: string;
+  author?: string;
+  era?: string;
+  accent_color?: string;
+  order?: number;
+  lower_tier: LowerTierConfig;
+  mapTheme: MapTheme;
+  mapTitle: string;
+  chapterCount: number;
+  totalScenes: number;
+  totalCollectibles: number;
+  chapters: BookManifestChapter[];
+  dataFile: string;
+}
+
+export interface BookManifest {
+  generatedAt: string;
+  books: BookManifestEntry[];
 }

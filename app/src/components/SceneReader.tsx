@@ -1,19 +1,26 @@
 import { useEffect, useMemo, useRef } from "react";
-import type { CompiledChapter, CompiledScene } from "@dotbook/core";
+import type {
+  CompiledChapter,
+  CompiledScene,
+  LowerTierModeOption,
+} from "@dotbook/core";
+import { getLowerTierTokens } from "@dotbook/core";
 import { BitmapView } from "./BitmapView";
 import { KentenText } from "./KentenText";
 import { LoreCoachmark } from "./LoreCoachmark";
 import { PixelIcon } from "./PixelIcon";
-import type { OriginalDisplayMode } from "./MenuModal";
 
 interface SceneReaderProps {
   chapter: CompiledChapter;
   sceneIndex: number;
   collectedIds: Set<string>;
-  originalMode: OriginalDisplayMode;
+  discoveredSurfaces: Record<string, string[]>;
+  lowerTierMode: LowerTierModeOption;
+  nextChapter?: { number: number; title: string } | null;
   showLoreFtue: boolean;
   onDismissLoreFtue: () => void;
   onSelectScene: (index: number) => void;
+  onNextChapter?: () => void;
   onSelectEntity: (entityId: string, surface: string) => void;
   onOpenMenu: () => void;
   onOpenDex: () => void;
@@ -23,24 +30,39 @@ export function SceneReader({
   chapter,
   sceneIndex,
   collectedIds,
-  originalMode,
+  discoveredSurfaces,
+  lowerTierMode,
+  nextChapter = null,
   showLoreFtue,
   onDismissLoreFtue,
   onSelectScene,
+  onNextChapter,
   onSelectEntity,
   onOpenMenu,
   onOpenDex,
 }: SceneReaderProps) {
   const modernScrollRef = useRef<HTMLDivElement>(null);
   const originalScrollRef = useRef<HTMLDivElement>(null);
-  const syncingSourceRef = useRef<"modern" | "original" | null>(null);
-  const rafUnlockRef = useRef<number>(0);
-  const scene: CompiledScene = chapter.scenes[sceneIndex];
+  const activeDriverRef = useRef<"modern" | "original" | null>(null);
+  const unlockTimerRef = useRef<number | null>(null);
+  const programmaticTargetRef = useRef<{
+    modern: number | null;
+    original: number | null;
+  }>({ modern: null, original: null });
+  const scene: CompiledScene =
+    chapter.scenes[sceneIndex] ?? chapter.scenes[0];
   const prevScene = sceneIndex > 0 ? chapter.scenes[sceneIndex - 1] : null;
   const nextScene =
     sceneIndex < chapter.scenes.length - 1
       ? chapter.scenes[sceneIndex + 1]
       : null;
+
+  const lowerTokens = useMemo(
+    () => getLowerTierTokens(scene, lowerTierMode),
+    [scene, lowerTierMode],
+  );
+  const showLowerTier = lowerTierMode.kind !== "off" && lowerTokens !== null;
+  const isCommentary = lowerTierMode.kind === "commentary";
 
   const ftueTarget = useMemo(() => {
     if (!showLoreFtue) return null;
@@ -52,15 +74,47 @@ export function SceneReader({
     return null;
   }, [showLoreFtue, scene.modernTokens, collectedIds]);
 
-  const syncScroll = (source: "modern" | "original") => {
-    if (syncingSourceRef.current && syncingSourceRef.current !== source) {
-      return;
+  const scheduleDriverRelease = () => {
+    if (unlockTimerRef.current !== null) {
+      window.clearTimeout(unlockTimerRef.current);
     }
+    unlockTimerRef.current = window.setTimeout(() => {
+      activeDriverRef.current = null;
+      programmaticTargetRef.current.modern = null;
+      programmaticTargetRef.current.original = null;
+      unlockTimerRef.current = null;
+    }, 180);
+  };
+
+  const claimScrollDriver = (source: "modern" | "original") => {
+    activeDriverRef.current = source;
+    programmaticTargetRef.current[source] = null;
+    scheduleDriverRelease();
+  };
+
+  const syncScroll = (source: "modern" | "original") => {
+    if (!showLowerTier) return;
+    const other: "modern" | "original" =
+      source === "modern" ? "original" : "modern";
     const fromEl =
       source === "modern" ? modernScrollRef.current : originalScrollRef.current;
     const toEl =
       source === "modern" ? originalScrollRef.current : modernScrollRef.current;
     if (!fromEl || !toEl) return;
+
+    // Ignore scroll events fired as a synthetic echo of our own programmatic assignment
+    const expected = programmaticTargetRef.current[source];
+    if (expected !== null && Math.abs(fromEl.scrollLeft - expected) <= 3) {
+      programmaticTargetRef.current[source] = null;
+      return;
+    }
+
+    // Never let the follower pane push back on the pane the user is actively scrolling
+    if (activeDriverRef.current && activeDriverRef.current !== source) {
+      return;
+    }
+    activeDriverRef.current = source;
+    scheduleDriverRelease();
 
     const fromMax = fromEl.scrollWidth - fromEl.clientWidth;
     const toMax = toEl.scrollWidth - toEl.clientWidth;
@@ -70,28 +124,48 @@ export function SceneReader({
       1,
       Math.max(0, Math.abs(fromEl.scrollLeft) / fromMax),
     );
-    syncingSourceRef.current = source;
-    toEl.scrollLeft = -(ratio * toMax);
-
-    cancelAnimationFrame(rafUnlockRef.current);
-    rafUnlockRef.current = requestAnimationFrame(() => {
-      syncingSourceRef.current = null;
-    });
+    const targetLeft = Math.round(-(ratio * toMax));
+    if (Math.abs(toEl.scrollLeft - targetLeft) >= 2) {
+      programmaticTargetRef.current[other] = targetLeft;
+      toEl.scrollLeft = targetLeft;
+    }
   };
 
   useEffect(() => {
+    activeDriverRef.current = null;
+    programmaticTargetRef.current = { modern: null, original: null };
     if (modernScrollRef.current) modernScrollRef.current.scrollLeft = 0;
     if (originalScrollRef.current) originalScrollRef.current.scrollLeft = 0;
-  }, [sceneIndex]);
+  }, [chapter.chapter_id, sceneIndex]);
 
-  // Keep original/reading scroll aligned with modern tier when toggling mode
+  // Keep lower tier scroll aligned with upper tier when switching display modes
   useEffect(() => {
-    syncScroll("modern");
-  }, [originalMode]);
+    if (showLowerTier) {
+      activeDriverRef.current = "modern";
+      syncScroll("modern");
+    }
+  }, [lowerTierMode.id, showLowerTier]);
 
   useEffect(() => {
-    return () => cancelAnimationFrame(rafUnlockRef.current);
+    return () => {
+      if (unlockTimerRef.current !== null) {
+        window.clearTimeout(unlockTimerRef.current);
+      }
+    };
   }, []);
+
+  const lowerProseClass = (() => {
+    if (isCommentary || lowerTierMode.style === "note") {
+      return "vertical-prose prose-commentary";
+    }
+    if (lowerTierMode.style === "modern") {
+      return "vertical-prose prose-modern";
+    }
+    if (lowerTierMode.source === "original" || lowerTierMode.id === "kanbun") {
+      return "vertical-prose prose-original";
+    }
+    return "vertical-prose prose-reading";
+  })();
 
   return (
     <article className="pixel-box reader-card" aria-label="絵物語ビューア">
@@ -100,6 +174,7 @@ export function SceneReader({
         stage={scene.art.stage}
         alt={scene.art.alt}
         title={scene.title}
+        chapterNumber={chapter.number}
         sceneOrder={scene.order}
         totalScenes={chapter.scenes.length}
         sceneEntityIds={scene.entityIds}
@@ -109,12 +184,22 @@ export function SceneReader({
       />
 
       <div className="reader-body">
-        {/* Stacked vertical-rl parallel stage: Top = Modern, Bottom = Original Kojiki */}
-        <div className="parallel-stage" aria-label="現代文と原文の縦組み対照">
+        {/* Stacked vertical-rl stage: Top = Main story, Bottom = Configurable lower tier (parallel / commentary / off) */}
+        <div
+          className={`parallel-stage${showLowerTier ? "" : " is-single-tier"}`}
+          aria-label={
+            showLowerTier
+              ? `本文と${lowerTierMode.label}の縦組み表示`
+              : "本文（1段集中・縦組み）"
+          }
+        >
           <div
             ref={modernScrollRef}
-            className="vertical-tier tier-modern"
-            aria-label="現代文（縦組み）"
+            className={`vertical-tier tier-modern${showLowerTier ? "" : " is-single-tier"}`}
+            aria-label="本文（縦組み）"
+            onPointerDown={() => claimScrollDriver("modern")}
+            onTouchStart={() => claimScrollDriver("modern")}
+            onWheel={() => claimScrollDriver("modern")}
             onScroll={() => syncScroll("modern")}
           >
             {prevScene && (
@@ -133,6 +218,7 @@ export function SceneReader({
               <KentenText
                 tokens={scene.modernTokens}
                 collectedIds={collectedIds}
+                discoveredSurfaces={discoveredSurfaces}
                 highlightFirstUncollected={showLoreFtue}
                 onSelectEntity={onSelectEntity}
               />
@@ -149,44 +235,61 @@ export function SceneReader({
                 <span className="scroll-edge-sub">{nextScene.title}</span>
                 <PixelIcon name="arrow_left" size={12} />
               </button>
+            ) : nextChapter && onNextChapter ? (
+              <button
+                type="button"
+                className="scroll-edge-nav next is-finish"
+                aria-label={`第${nextChapter.number}章へ: ${nextChapter.title}`}
+                onClick={onNextChapter}
+              >
+                <span className="scroll-edge-label">
+                  第{nextChapter.number}章へ
+                </span>
+                <span className="scroll-edge-sub">{nextChapter.title}</span>
+                <PixelIcon name="arrow_left" size={12} />
+              </button>
             ) : (
               <button
                 type="button"
                 className="scroll-edge-nav next is-finish"
-                aria-label="第1章おわり・ずかんを見る"
+                aria-label={`第${chapter.number}章おわり・ずかんを見る`}
                 onClick={onOpenDex}
               >
-                <span className="scroll-edge-label">第1章おわり</span>
+                <span className="scroll-edge-label">
+                  第{chapter.number}章おわり
+                </span>
                 <span className="scroll-edge-sub">ずかんを見る</span>
                 <PixelIcon name="nav_dex" size={14} />
               </button>
             )}
           </div>
 
-          <div
-            ref={originalScrollRef}
-            className="vertical-tier tier-original"
-            aria-label="古事記 原文（縦組み）"
-            onScroll={() => syncScroll("original")}
-          >
-            {originalMode === "kanbun" || !scene.readingTokens ? (
-              <p className="vertical-prose prose-original">
+          {showLowerTier && lowerTokens && (
+            <div
+              ref={originalScrollRef}
+              className={`vertical-tier tier-original${isCommentary ? " tier-commentary" : ""}`}
+              aria-label={`${lowerTierMode.label}（縦組み）`}
+              onPointerDown={() => claimScrollDriver("original")}
+              onTouchStart={() => claimScrollDriver("original")}
+              onWheel={() => claimScrollDriver("original")}
+              onScroll={() => syncScroll("original")}
+            >
+              {isCommentary && (
+                <div className="tier-mode-tag" aria-hidden="true">
+                  <PixelIcon name="note" size={12} />
+                  <span>{lowerTierMode.label}</span>
+                </div>
+              )}
+              <p className={lowerProseClass}>
                 <KentenText
-                  tokens={scene.originalTokens}
+                  tokens={lowerTokens}
                   collectedIds={collectedIds}
+                  discoveredSurfaces={discoveredSurfaces}
                   onSelectEntity={onSelectEntity}
                 />
               </p>
-            ) : (
-              <p className="vertical-prose prose-reading">
-                <KentenText
-                  tokens={scene.readingTokens}
-                  collectedIds={collectedIds}
-                  onSelectEntity={onSelectEntity}
-                />
-              </p>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
       <LoreCoachmark
