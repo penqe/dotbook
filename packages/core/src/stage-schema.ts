@@ -65,6 +65,7 @@ export const StageEmoteKindSchema = z.enum([
   "spark",
   "...",
   "sweat",
+  "tear",
 ]);
 export type StageEmoteKind = z.infer<typeof StageEmoteKindSchema>;
 
@@ -75,6 +76,7 @@ export const ActorPoseSchema = z.enum([
   "raise",
   "bow",
   "shock",
+  "grief",
 ]);
 export type ActorPose = z.infer<typeof ActorPoseSchema>;
 

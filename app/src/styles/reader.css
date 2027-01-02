@@ -429,7 +429,7 @@
 
 .vertical-tier {
   writing-mode: vertical-rl;
-  text-orientation: upright;
+  text-orientation: mixed;
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -557,6 +557,14 @@
   color: #35302a;
 }
 
+/* Keep em-dash runs (——) vertical and seamlessly joined without letter-spacing gaps */
+.jp-dash {
+  display: inline;
+  text-orientation: mixed;
+  letter-spacing: -0.08em;
+  white-space: nowrap;
+}
+
 /* Pure inline LORE trigger: wraps naturally across vertical-rl lines without breaking columns */
 @keyframes lore-glint {
   0%,
@@ -665,8 +673,11 @@
   padding-right: 1px;
 }
 
-.lore-inline.collected::after {
-  content: "";
+.lore-tail {
+  white-space: nowrap;
+}
+
+.lore-done-pip {
   display: inline-block;
   inline-size: 7px;
   block-size: 7px;
@@ -722,7 +733,7 @@
   border-right: 1.5px solid rgba(196, 138, 29, 0.7);
 }
 
-.lore-inline.collected.has-new-alias::after {
+.lore-inline.collected.has-new-alias .lore-done-pip {
   background: #f6c953;
   border-color: #9c5d0b;
 }

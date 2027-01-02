@@ -9,6 +9,20 @@ interface KentenTextProps {
   onSelectEntity: (entityId: string, surface: string) => void;
 }
 
+function renderProseSegment(text: string, keyPrefix: string) {
+  if (!text.includes("—")) return text;
+  const parts = text.split(/(—+)/g);
+  return parts.map((part, idx) =>
+    part.startsWith("—") ? (
+      <span key={`${keyPrefix}-dash-${idx}`} className="jp-dash">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /**
  * Renders inline collectible LORE tokens using a true inline <span> (not <button>,
  * because browsers treat <button> as an atomic inline-block that cannot wrap cleanly
@@ -42,7 +56,11 @@ export function KentenText({
     <>
       {tokens.map((token, index) => {
         if (token.type === "text") {
-          return <span key={index}>{token.value}</span>;
+          return (
+            <span key={index}>
+              {renderProseSegment(token.value, `t-${index}`)}
+            </span>
+          );
         }
         const isCollected = collectedIds.has(token.entityId);
         const isNewSurface =
@@ -62,6 +80,8 @@ export function KentenText({
         const chars = Array.from(token.surface);
         const firstChar = chars[0] ?? "";
         const restChars = chars.slice(1).join("");
+        const headChars = chars.slice(0, -1).join("");
+        const lastChar = chars[chars.length - 1] ?? "";
 
         const ariaLabel = !isCollected
           ? `${token.surface}（LOREを採集）`
@@ -88,7 +108,13 @@ export function KentenText({
             title={titleText}
           >
             {isCollected ? (
-              token.surface
+              <>
+                {headChars}
+                <span className="lore-tail">
+                  {lastChar}
+                  <span className="lore-done-pip" aria-hidden="true" />
+                </span>
+              </>
             ) : (
               <>
                 <span className="lore-lead">
