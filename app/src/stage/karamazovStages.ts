@@ -1,5 +1,5 @@
 import type { BlockPlacement, BlockStage } from "@dotbook/core";
-import { fillBlockBox, stackBlocks } from "./blockRenderer";
+import { fillBlockBox, stackBlocks } from "./blockBuilders";
 
 /**
  * Helper to build a cutaway L-shaped interior room (back-left x=0 and back-right y=0 walls)

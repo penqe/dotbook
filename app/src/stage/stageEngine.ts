@@ -16,24 +16,24 @@ import {
   STAGE_W,
   TILE_SIZE,
 } from "./blockRenderer";
-import { KOJIKI_STAGES } from "./kojikiStages";
-import { KARAMAZOV_STAGES } from "./karamazovStages";
+import {
+  getDefaultFallbackStage,
+  registerBookStagePlugin,
+  STAGE_REGISTRY,
+} from "./books/registry";
+import type { BookStagePlugin } from "./books/types";
 
 export {
   c512,
   COLS,
   DEFAULT_BUILDUP_MS,
+  registerBookStagePlugin,
   renderBlockStageFrame,
   ROWS,
   STAGE_H,
   STAGE_W,
   TILE_SIZE,
-};
-
-/** Built-in stage registry keyed by choreography ID. */
-const STAGE_REGISTRY: Record<string, BlockStage> = {
-  ...KOJIKI_STAGES,
-  ...KARAMAZOV_STAGES,
+  type BookStagePlugin,
 };
 
 /** Registers additional series stages at runtime or during bundle init. */
@@ -52,7 +52,7 @@ export function resolveBlockStage(
   inlineStage?: BlockStage,
 ): BlockStage {
   if (inlineStage) return inlineStage;
-  return STAGE_REGISTRY[choreography] ?? KOJIKI_STAGES["kuniumi-01"];
+  return STAGE_REGISTRY[choreography] ?? getDefaultFallbackStage();
 }
 
 /**

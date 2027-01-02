@@ -4,6 +4,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { compileBook } from "../packages/core/src/build-content.ts";
+import { BOOK_STAGE_PLUGINS } from "../app/src/stage/books/registry.ts";
 import { ISO_SPRITES } from "../app/src/stage/isoSprites.ts";
 import {
   ENTITY_TO_SPRITE,
@@ -34,6 +35,22 @@ async function discoverBookDirs(): Promise<string[]> {
   }
   return dirs.sort();
 }
+
+test("BOOK_STAGE_PLUGINS registers unique per-book stage plugins", () => {
+  const seenIds = new Set<string>();
+  for (const plugin of BOOK_STAGE_PLUGINS) {
+    assert.ok(
+      !seenIds.has(plugin.bookId),
+      `Duplicate BookStagePlugin registered for "${plugin.bookId}"`,
+    );
+    seenIds.add(plugin.bookId);
+    assert.ok(
+      Object.keys(plugin.stages).length > 0,
+      `BookStagePlugin "${plugin.bookId}" must register at least one stage`,
+    );
+  }
+  assert.ok(BOOK_STAGE_PLUGINS.length >= 2);
+});
 
 test("spriteRegistry maps 1-to-1 with ISO_SPRITES and ENTITY_SPECIMENS", () => {
   for (const [entityId, spriteId] of Object.entries(ENTITY_TO_SPRITE)) {

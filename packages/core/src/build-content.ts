@@ -6,6 +6,7 @@ import {
   BookMetaSchema,
   ChapterSchema,
   EntitiesFileSchema,
+  GraphLayoutSchema,
   MapCoordsSchema,
   RelationsFileSchema,
   type BookManifest,
@@ -14,6 +15,7 @@ import {
   type CompiledBook,
   type CompiledChapter,
   type Entity,
+  type GraphLayout,
   type InlineToken,
   type LowerTierConfig,
   type LowerTierModeOption,
@@ -153,6 +155,13 @@ export async function compileBook(bookDir: string): Promise<CompiledBook> {
 
   const mapRaw = await readJson(path.join(bookDir, "map-coords.json"));
   const map = MapCoordsSchema.parse(mapRaw);
+
+  const graphLayoutPath = path.join(bookDir, "graph-layout.json");
+  let graphLayout: GraphLayout | undefined;
+  if (await fileExists(graphLayoutPath)) {
+    const graphLayoutRaw = await readJson(graphLayoutPath);
+    graphLayout = GraphLayoutSchema.parse(graphLayoutRaw);
+  }
 
   const chapters: CompiledChapter[] = [];
   const validSceneIds = new Set<string>();
@@ -309,6 +318,16 @@ export async function compileBook(bookDir: string): Promise<CompiledBook> {
     }
   }
 
+  if (graphLayout) {
+    for (const entityId of Object.keys(graphLayout.nodes)) {
+      if (!entities[entityId]) {
+        throw new Error(
+          `Graph layout references unknown entity "${entityId}"`,
+        );
+      }
+    }
+  }
+
   const lowerTier = inferLowerTierConfig(meta, chapters);
 
   return {
@@ -320,6 +339,7 @@ export async function compileBook(bookDir: string): Promise<CompiledBook> {
     entities,
     entityOrder,
     relations,
+    graphLayout,
     map,
     collectibleEntityIds: bookCollectibles,
     knownSurfaces,

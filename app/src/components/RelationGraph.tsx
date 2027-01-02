@@ -12,63 +12,7 @@ interface RelationGraphProps {
   onInspectEntity: (entityId: string) => void;
 }
 
-/**
- * Clean tiered layout coordinates for Chapter 1 entities.
- * Series chapters without fixed overrides automatically fall back to a grid layout.
- */
-const NODE_POSITIONS: Record<string, { x: number; y: number }> = {
-  "place:takamagahara": { x: 200, y: 46 },
-  "concept:futomani": { x: 380, y: 46 },
-  "deity:izanagi": { x: 145, y: 138 },
-  "deity:izanami": { x: 375, y: 138 },
-  "item:amenonuboko": { x: 260, y: 212 },
-  "place:onogoro": { x: 110, y: 292 },
-  "item:amenomihashira": { x: 110, y: 368 },
-  "deity:hiruko": { x: 260, y: 292 },
-  "place:awashima": { x: 405, y: 292 },
-  "place:awaji": { x: 74, y: 468 },
-  "place:iyo-no-futana": { x: 198, y: 468 },
-  "place:oki": { x: 322, y: 468 },
-  "place:tsukushi": { x: 446, y: 468 },
-  "place:iki": { x: 74, y: 540 },
-  "place:tsushima": { x: 198, y: 540 },
-  "place:sado": { x: 322, y: 540 },
-  "place:oyamato": { x: 446, y: 540 },
-  "concept:oyashima": { x: 260, y: 612 },
-  // Shikoku & Kyushu 4 aspect deities
-  "deity:ehime": { x: 74, y: 694 },
-  "deity:iiyorihiko": { x: 198, y: 694 },
-  "deity:oogetsuhime": { x: 322, y: 694 },
-  "deity:takeyoriwake": { x: 446, y: 694 },
-  "deity:shirahiwake": { x: 74, y: 760 },
-  "deity:toyohiwake": { x: 198, y: 760 },
-  "deity:takehimukahi": { x: 322, y: 760 },
-  "deity:takehiwake": { x: 446, y: 760 },
-  // 6 smaller islands born on the return journey
-  "place:kibi-no-kojima": { x: 96, y: 856 },
-  "place:azukijima": { x: 260, y: 856 },
-  "place:ooshima": { x: 424, y: 856 },
-  "place:himejima": { x: 96, y: 924 },
-  "place:chika": { x: 260, y: 924 },
-  "place:futago": { x: 424, y: 924 },
-};
-
-const KARAMAZOV_NODE_POSITIONS: Record<string, { x: number; y: number }> = {
-  "concept:buffoonery": { x: 92, y: 62 },
-  "person:fyodor": { x: 260, y: 62 },
-  "place:karamazov-house": { x: 428, y: 62 },
-  "person:smerdyakov": { x: 428, y: 130 },
-  "person:dmitri": { x: 92, y: 222 },
-  "person:ivan": { x: 260, y: 222 },
-  "person:alexey": { x: 428, y: 222 },
-  "item:inheritance": { x: 76, y: 344 },
-  "person:grushenka": { x: 198, y: 332 },
-  "person:katerina": { x: 322, y: 332 },
-  "concept:everything-permitted": { x: 260, y: 404 },
-  "concept:starets": { x: 92, y: 504 },
-  "person:zosima": { x: 260, y: 504 },
-  "place:monastery": { x: 428, y: 504 },
-};
+const DEFAULT_VIEW_WIDTH = 520;
 
 export function RelationGraph({
   book,
@@ -79,24 +23,16 @@ export function RelationGraph({
   const collectedSet = new Set(progress.collectedIds);
   const visibleRelations = getVisibleRelations(book, chapter, progress);
 
-  const isKojikiLayout =
-    book.meta.book_id === "kojiki" &&
-    Object.keys(NODE_POSITIONS).some((id) => Boolean(book.entities[id]));
-  const isKaramazovLayout =
-    book.meta.book_id === "karamazov" &&
-    Object.keys(KARAMAZOV_NODE_POSITIONS).some((id) =>
-      Boolean(book.entities[id]),
-    );
+  const layout = book.graphLayout;
+  const layoutNodes = layout?.nodes;
+  const hasCustomLayout =
+    layoutNodes !== undefined &&
+    Object.keys(layoutNodes).some((id) => Boolean(book.entities[id]));
 
   // Determine ordered node list for the current book
   const nodeIds: string[] = (() => {
-    if (isKojikiLayout) {
-      return Object.keys(NODE_POSITIONS).filter((id) => Boolean(book.entities[id]));
-    }
-    if (isKaramazovLayout) {
-      return Object.keys(KARAMAZOV_NODE_POSITIONS).filter((id) =>
-        Boolean(book.entities[id]),
-      );
+    if (hasCustomLayout && layoutNodes) {
+      return Object.keys(layoutNodes).filter((id) => Boolean(book.entities[id]));
     }
     const ids: string[] = [];
     const seen = new Set<string>();
@@ -117,7 +53,7 @@ export function RelationGraph({
   })();
 
   const dynamicPositions = new Map<string, { x: number; y: number }>();
-  if (!isKojikiLayout && !isKaramazovLayout) {
+  if (!hasCustomLayout) {
     const cols = 3;
     const colXs = [94, 260, 426];
     nodeIds.forEach((id, idx) => {
@@ -131,10 +67,7 @@ export function RelationGraph({
   }
 
   const getPos = (id: string, fallbackIdx: number) => {
-    if (isKojikiLayout && NODE_POSITIONS[id]) return NODE_POSITIONS[id];
-    if (isKaramazovLayout && KARAMAZOV_NODE_POSITIONS[id]) {
-      return KARAMAZOV_NODE_POSITIONS[id];
-    }
+    if (hasCustomLayout && layoutNodes?.[id]) return layoutNodes[id];
     const dyn = dynamicPositions.get(id);
     if (dyn) return dyn;
     const col = fallbackIdx % 3;
@@ -142,10 +75,10 @@ export function RelationGraph({
     return { x: 94 + col * 166, y: 54 + row * 86 };
   };
 
-  const viewHeight = isKojikiLayout
-    ? 972
-    : isKaramazovLayout
-      ? 566
+  const viewWidth = hasCustomLayout && layout ? layout.width : DEFAULT_VIEW_WIDTH;
+  const viewHeight =
+    hasCustomLayout && layout
+      ? layout.height
       : Math.max(240, Math.ceil(nodeIds.length / 3) * 86 + 32);
 
   return (
@@ -153,107 +86,33 @@ export function RelationGraph({
       <div className="viz-frame">
         <svg
           className="viz-svg"
-          viewBox={`0 0 520 ${viewHeight}`}
+          viewBox={`0 0 ${viewWidth} ${viewHeight}`}
           role="img"
           aria-label={`${book.meta.title}の漸進的相関図`}
         >
-          {/* Tier backdrop bands (Kojiki Chapter 1 genealogy) */}
-          {isKojikiLayout && (
-            <>
-              <rect x="12" y="14" width="496" height="68" rx="6" fill="#efe6cf" />
-              <text
-                x="24"
-                y="34"
-                fontSize="11"
-                fill="#625c52"
-                fontFamily="var(--font-pixel)"
-              >
-                高天原・太占
-              </text>
-
-              <rect x="12" y="414" width="496" height="164" rx="6" fill="#e6f0e9" />
-              <text
-                x="24"
-                y="434"
-                fontSize="11"
-                fill="#2f7d57"
-                fontFamily="var(--font-pixel)"
-              >
-                大八島（8つの島）
-              </text>
-
-              <rect x="12" y="646" width="496" height="148" rx="6" fill="#f3ebe0" />
-              <text
-                x="24"
-                y="666"
-                fontSize="11"
-                fill="#8b5a2b"
-                fontFamily="var(--font-pixel)"
-              >
-                四国・九州の4つの顔（面ごとの神名）
-              </text>
-
-              <rect x="12" y="808" width="496" height="150" rx="6" fill="#e6eef3" />
-              <text
-                x="24"
-                y="828"
-                fontSize="11"
-                fill="#2b5b7a"
-                fontFamily="var(--font-pixel)"
-              >
-                帰り道の小島（6つの島）
-              </text>
-            </>
-          )}
-
-          {/* Tier backdrop bands (Karamazov Chapter 1 web of family, romance, and faith) */}
-          {isKaramazovLayout && (
-            <>
-              <rect x="12" y="14" width="496" height="144" rx="6" fill="#f3e6e2" />
-              <text
-                x="24"
-                y="32"
-                fontSize="11"
-                fill="#8b2635"
-                fontFamily="var(--font-pixel)"
-              >
-                カラマーゾフ家の父と屋敷の影
-              </text>
-
-              <rect x="12" y="170" width="496" height="92" rx="6" fill="#e6eef5" />
-              <text
-                x="24"
-                y="188"
-                fontSize="11"
-                fill="#2c5282"
-                fontFamily="var(--font-pixel)"
-              >
-                三兄弟（激情・理性・信仰）
-              </text>
-
-              <rect x="12" y="276" width="496" height="162" rx="6" fill="#f5eadc" />
-              <text
-                x="24"
-                y="294"
-                fontSize="11"
-                fill="#9c4221"
-                fontFamily="var(--font-pixel)"
-              >
-                遺産・恋愛・危険な思想
-              </text>
-
-              <rect x="12" y="452" width="496" height="96" rx="6" fill="#e7f1ea" />
-              <text
-                x="24"
-                y="470"
-                fontSize="11"
-                fill="#2f7d57"
-                fontFamily="var(--font-pixel)"
-              >
-                北の修道院と長老の教え
-              </text>
-            </>
-          )}
+          {/* Data-driven tier backdrop bands */}
+          {hasCustomLayout &&
+            layout?.bands.map((band, idx) => (
+              <g key={`${band.label}-${idx}`}>
+                <rect
+                  x={band.x}
+                  y={band.y}
+                  width={band.width}
+                  height={band.height}
+                  rx="6"
+                  fill={band.fill}
+                />
+                <text
+                  x={band.label_x ?? band.x + 12}
+                  y={band.label_y ?? band.y + 20}
+                  fontSize="11"
+                  fill={band.label_color}
+                  fontFamily="var(--font-pixel)"
+                >
+                  {band.label}
+                </text>
+              </g>
+            ))}
 
           {/* Visible relation edges */}
           {visibleRelations.map(({ relation, fromIds }) => {
