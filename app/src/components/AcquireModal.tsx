@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { ResolvedEntity } from "@dotbook/core";
+import { ROLE_LABELS } from "../lib/labels";
 import { PixelIcon } from "./PixelIcon";
 import { SpecimenView } from "./SpecimenView";
 
@@ -10,15 +11,6 @@ interface AcquireModalProps {
   discoveredSurface?: string | null;
   onClose: () => void;
 }
-
-const ROLE_LABELS: Record<string, string> = {
-  deity: "神",
-  person: "人",
-  place: "地名・島",
-  item: "アイテム",
-  concept: "ことば",
-  creature: "生き物",
-};
 
 export function AcquireModal({
   resolved,

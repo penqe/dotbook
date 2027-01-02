@@ -5,6 +5,7 @@ import type {
   ReadingProgress,
 } from "@dotbook/core";
 import { resolveEntity } from "@dotbook/core";
+import { ROLE_LABELS } from "../lib/labels";
 import { PixelIcon } from "./PixelIcon";
 import { SpecimenView } from "./SpecimenView";
 
@@ -14,15 +15,6 @@ interface EntityDexProps {
   progress: ReadingProgress;
   onInspectEntity: (entityId: string) => void;
 }
-
-const ROLE_LABELS: Record<string, string> = {
-  deity: "神",
-  person: "人",
-  place: "地名・島",
-  item: "アイテム",
-  concept: "ことば",
-  creature: "生き物",
-};
 
 export function EntityDex({
   book,

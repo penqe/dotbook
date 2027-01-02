@@ -28,16 +28,16 @@ function setPx(grid: string[][], x: number, y: number, ch: string) {
 
 /**
  * Generates strict 16x24 Pattern D (Pitch 24deg, 512-color) isometric SD sprites
- * for The Brothers Karamazov cast.
- * Every character has a bold, unmistakable silhouette & color palette matching their
- * 12x12 PixelIcon portrait 1-to-1:
- *  - fyodor:    bald shiny crown + white side tufts + white goatee + crimson velvet coat + gold vest
- *  - dmitri:    green peaked military cap w/ gold badge + chestnut mustache + bright emerald uniform + gold epaulets + crimson sash
- *  - ivan:      sleek black hair + gleaming cyan-white spectacles + bright silver-gray overcoat + white cravat + blue waistcoat
- *  - alyosha:   warm golden-amber hair + jet-black novice cassock + bright gold pectoral cross
- *  - zosima:    pure white hair + long cascading white beard + dark monastic robe + gold/white stole
- *  - grushenka: golden braided hair + vivid crimson Russian shawl & dress
- *  - katerina:  stately dark hair w/ ivory ribbon + royal blue aristocratic gown
+ * for The Brothers Karamazov cast, shared 1-to-1 across BitmapView and LORE
+ * miniature diorama specimens via `spriteRegistry.ts`:
+ *  - fyodor:     bald shiny crown + white side tufts + white goatee + crimson velvet coat + gold vest
+ *  - dmitri:     green peaked military cap w/ gold badge + chestnut mustache + bright emerald uniform + gold epaulets + crimson sash
+ *  - ivan:       sleek black hair + gleaming cyan-white spectacles + bright silver-gray overcoat + white cravat + blue waistcoat
+ *  - alyosha:    warm golden-amber hair + jet-black novice cassock + bright gold pectoral cross
+ *  - zosima:     pure white hair + long cascading white beard + dark monastic robe + gold/white stole
+ *  - grushenka:  golden braided hair + vivid crimson Russian shawl & dress
+ *  - katerina:   stately dark hair w/ ivory ribbon + royal blue aristocratic gown
+ *  - smerdyakov: slicked dark hair + slate coat + crisp white cook's apron
  */
 export function buildKaramazovSprites(
   maleBase: SpriteSet,

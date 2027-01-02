@@ -1,4 +1,9 @@
 import { BLOCK_CATALOG, c512, PAL512 } from "./blockCatalog";
+import {
+  drawIsoPrism,
+  fillIsoDiamond as drawIsoDiamond,
+  px,
+} from "./isoPrimitives";
 import { ISO_SPRITE_PALETTE, ISO_SPRITES, type SpriteKey } from "./isoSprites";
 import { ENTITY_TO_SPRITE } from "./spriteRegistry";
 import { PIXEL_ICON_PALETTE, resolvePixelIconRows } from "../components/PixelIcon";
@@ -136,87 +141,6 @@ export const ENTITY_SPECIMENS: Record<string, SpecimenSpec> = {
   "place:himejima": { kind: "kojiki_island", backdrop: "myth_sea", variant: "flower" },
   "place:chika": { kind: "kojiki_island", backdrop: "myth_sea", variant: "rock" },
 };
-
-function px(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  color: string,
-) {
-  ctx.fillStyle = color;
-  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-}
-
-function drawIsoPrism(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  topCy: number,
-  rx: number,
-  ry: number,
-  h: number,
-  topCol: string,
-  leftCol: string,
-  rightCol: string,
-  lineCol: string,
-) {
-  const icx = Math.round(cx);
-  const icy = Math.round(topCy);
-  const irx = Math.max(1, Math.round(rx));
-  const iry = Math.max(1, Math.round(ry));
-  const ih = Math.max(1, Math.round(h));
-
-  // Left & right side walls
-  for (let dx = -irx; dx <= irx; dx++) {
-    const edgeY = icy + Math.round(iry * (1 - Math.abs(dx) / irx));
-    const col = dx < 0 ? leftCol : rightCol;
-    px(ctx, icx + dx, edgeY, 1, ih, col);
-    px(ctx, icx + dx, edgeY + ih, 1, 1, lineCol);
-    if (dx === -irx || dx === irx) {
-      px(ctx, icx + dx, edgeY, 1, ih + 1, lineCol);
-    }
-  }
-  // Center front ridge
-  px(ctx, icx, icy + iry, 1, ih, lineCol);
-
-  // Top diamond
-  for (let dy = -iry; dy <= iry; dy++) {
-    const span = Math.round(irx * (1 - Math.abs(dy) / iry));
-    px(ctx, icx - span, icy + dy, span * 2 + 1, 1, topCol);
-    px(ctx, icx - span, icy + dy, 1, 1, lineCol);
-    px(ctx, icx + span, icy + dy, 1, 1, lineCol);
-    if (Math.abs(dy) === iry) {
-      px(ctx, icx - span, icy + dy, span * 2 + 1, 1, lineCol);
-    }
-  }
-}
-
-function drawIsoDiamond(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number,
-  fill: string,
-  outline?: string,
-) {
-  const icx = Math.round(cx);
-  const icy = Math.round(cy);
-  const irx = Math.max(1, Math.round(rx));
-  const iry = Math.max(1, Math.round(ry));
-  for (let dy = -iry; dy <= iry; dy++) {
-    const span = Math.round(irx * (1 - Math.abs(dy) / iry));
-    px(ctx, icx - span, icy + dy, span * 2 + 1, 1, fill);
-    if (outline) {
-      px(ctx, icx - span, icy + dy, 1, 1, outline);
-      px(ctx, icx + span, icy + dy, 1, 1, outline);
-      if (Math.abs(dy) === iry) {
-        px(ctx, icx - span, icy + dy, span * 2 + 1, 1, outline);
-      }
-    }
-  }
-}
 
 function drawBackdrop(
   ctx: CanvasRenderingContext2D,
