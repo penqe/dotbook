@@ -1,6 +1,6 @@
 ---
 name: dotbook-scene-review
-description: Three-layer storyboard, automated consistency verification, and independent blind third-party review workflow for adding or editing dotbook scenes, BitmapView stages, and LORE diorama specimens. Trigger whenever creating or modifying chapter YAML scenes, `*Stages.ts`, `*Sprites.ts`, or `specimenRenderer.ts`.
+description: Three-layer storyboard, automated consistency verification, and independent blind third-party review workflow for adding or editing dotbook scenes, BitmapView stages, and LORE diorama specimens. Trigger whenever creating or modifying chapter YAML scenes, `*Stages.ts`, `*Sprites.ts`, `specimens/*.ts`, `books/*.ts`, or `specimenRenderer.ts`.
 ---
 
 # dotbook Scene Consistency & Blind Third-Party Review Workflow
@@ -24,15 +24,16 @@ When drafting or editing a scene in `contents/<book>/<chapter>.yaml`, fill in **
 
 ## Phase 2: Single Source of Truth + Automated Gate (`pnpm test`)
 
-1. Register every stage character once in `app/src/stage/spriteRegistry.ts` (`ENTITY_TO_SPRITE`).
-2. Add their 16×24 isometric sprite in `app/src/stage/isoSprites.ts` (or a book-specific `*Sprites.ts` module).
-3. Register their matching miniature diorama specimen in `app/src/stage/specimenRenderer.ts` using `characterSpecimen(...)` so `BitmapView`, `EntityDex`, and `AcquireModal` share the exact same pixel art.
-4. Set explicit `entityId` on actors in `app/src/stage/<book>Stages.ts`.
+1. Add the book's 16×24 isometric sprites in `app/src/stage/<book>Sprites.ts` (using `SpriteKey`/`SpriteSet` from `app/src/stage/spriteTypes.ts`).
+2. Add the book's miniature diorama specimen recipes in `app/src/stage/specimens/<book>.ts` using `characterSpecimen(...)` / `customSpecimen(...)` from `app/src/stage/specimens/primitives.ts` so `BitmapView`, `EntityDex`, and `AcquireModal` share the exact same pixel art.
+3. Define scenes in `app/src/stage/<book>Stages.ts` (importing `fillBlockBox`/`stackBlocks` from `app/src/stage/blockBuilders.ts`) with explicit `entityId` on actors, and optionally add `contents/<book>/graph-layout.json` for tiered `RelationGraph` coordinates & bands.
+4. Bundle stages, sprites, `entityToSprite`, and specimens into a `BookStagePlugin` in `app/src/stage/books/<book>.ts` and register it once in `app/src/stage/books/registry.ts` (automatically populating `STAGE_REGISTRY`, `ISO_SPRITES`, `ENTITY_TO_SPRITE`, and `ENTITY_SPECIMENS`).
 5. Run the automated verification suite (also enforced in CI):
    ```bash
    pnpm test && pnpm typecheck && pnpm build
    ```
    `scripts/stage-consistency.test.ts` automatically verifies:
+   - Every `BookStagePlugin` in `books/registry.ts` has a unique `bookId` and registered stages.
    - Every scene declares `art.cast` and resolves to a registered `BlockStage`.
    - `stage.actors` matches `art.cast` 1-to-1 as a set (no mystery characters, no missing cast).
    - Every stage actor appears in `scene.modern` whenever the scene tags actor-capable characters.
